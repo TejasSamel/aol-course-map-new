@@ -736,9 +736,15 @@
       }).addTo(map);
 
      markerCluster = L.markerClusterGroup({
-	  showCoverageOnHover: false,
-	  maxClusterRadius: 45
-	});
+        showCoverageOnHover: false,
+        maxClusterRadius: 45,
+        spiderfyOnMaxZoom: true,
+        zoomToBoundsOnClick: true,
+        animate: false,
+        animateAddingMarkers: false,
+        chunkedLoading: true,
+        removeOutsideVisibleBounds: true
+      });
 
       map.addLayer(markerCluster);
     }
@@ -1140,9 +1146,14 @@
 
       if (searchTerm && visibleLatLngs.length > 1) {
         const bounds = L.latLngBounds(visibleLatLngs);
+        // Stop any in-progress map animation before applying the search bounds.
+        // Disabling fitBounds animation avoids repeated zoom/pan bouncing while
+        // the debounced search updates, especially for many courses at one venue.
+        map.stop();
         map.fitBounds(bounds, {
           padding: [60, 60],
-          maxZoom: 13
+          maxZoom: 13,
+          animate: false
         });
       }
     }
