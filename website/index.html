@@ -51,12 +51,12 @@
 	  z-index: 1000;
 	  width: min(520px, calc(100vw - 28px));
 	  display: grid;
-	  grid-template-columns: 1fr;
+	  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	  grid-template-areas:
-		"actions"
-		"search"
-		"count"
-		"credit";
+		"actions actions"
+		"search course-filter"
+		"count count"
+		"credit credit";
 	  gap: 8px;
 	  align-items: end;
 	  pointer-events: none;
@@ -198,6 +198,31 @@
 	
 	.search-card {
 	  grid-area: search;
+	}
+
+	.course-filter-card {
+	  grid-area: course-filter;
+	  background: white;
+	  border-radius: 18px;
+	  box-shadow: var(--shadow);
+	  overflow: hidden;
+	  pointer-events: auto;
+	  border: 1px solid rgba(255,255,255,0.7);
+	}
+
+	#courseFilter {
+	  display: block;
+	  width: 100%;
+	  min-width: 0;
+	  height: 49px;
+	  padding: 0 14px;
+	  border: 0;
+	  outline: none;
+	  background: white;
+	  color: #667085;
+	  font: inherit;
+	  font-size: 14px;
+	  cursor: pointer;
 	}
 
 	.map-actions {
@@ -473,12 +498,12 @@
 		  width: 70vw;
 		  max-width: 360px;
 		  min-width: 260px;
-		  grid-template-columns: 1fr;
+		  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		  grid-template-areas:
-			"actions"
-			"search"
-			"count"
-			"credit";
+			"actions actions"
+			"search course-filter"
+			"count count"
+			"credit credit";
 		  gap: 7px;
 		  background: transparent;
 		  padding: 0;
@@ -486,9 +511,16 @@
 		  border-radius: 0;
 		}
 		
-	  .search-card {
+	  .search-card,
+		.course-filter-card {
 		  width: 100%;
 		  min-width: 0;
+		}
+
+		#courseFilter {
+		  height: 46px;
+		  padding: 0 10px;
+		  font-size: 12px;
 		}
 
 		.search-card input {
@@ -613,9 +645,15 @@
 	  <div class="search-card">
 		<div class="search-row">
 		  <span class="search-icon">🔍</span>
-		  <input id="searchInput" type="text" placeholder="Search programs, city, teacher or PIN" />
+		  <input id="searchInput" type="text" placeholder="City" />
 		  <button id="clearSearchBtn" class="clear-search" onclick="resetFilters()" title="Clear search">×</button>
-		</div>
+	  </div>
+
+	  <div class="course-filter-card">
+		<select id="courseFilter" aria-label="Select Course">
+		  <option value="">Select Course</option>
+		  <option value="sahaj-samadhi">Sahaj Samadhi</option>
+		</select>
 	  </div>
 
 	  <div class="map-actions">
@@ -1042,8 +1080,11 @@
 
     function renderMarkers() {
       const searchInput = document.getElementById("searchInput");
+      const courseFilter = document.getElementById("courseFilter");
       const clearBtn = document.getElementById("clearSearchBtn");
       const searchTerm = clean(searchInput.value).toLowerCase();
+      const selectedCourse = courseFilter ? courseFilter.value : "";
+      const filterKey = searchTerm + "|" + selectedCourse;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
@@ -1058,8 +1099,8 @@
 
       // Input events can fire repeatedly with the same effective search term.
       // Keep the current markers and map position untouched in that case.
-      if (searchTerm === lastRenderedSearchTerm) return;
-      lastRenderedSearchTerm = searchTerm;
+      if (filterKey === lastRenderedSearchTerm) return;
+      lastRenderedSearchTerm = filterKey;
 
       let shown = 0;
       const visibleLatLngs = [];
@@ -1067,6 +1108,7 @@
 
       courseMarkerEntries.forEach(entry => {
         if (!courseMatches(entry.course, searchTerm)) return;
+        if (selectedCourse === "sahaj-samadhi" && !/sahaj\s+samadhi/i.test(clean(entry.course.title))) return;
 
         visibleMarkers.push(entry.marker);
         visibleLatLngs.push([entry.lat, entry.lng]);
@@ -1108,6 +1150,8 @@
 
     function resetFilters() {
       document.getElementById("searchInput").value = "";
+      const courseFilter = document.getElementById("courseFilter");
+      if (courseFilter) courseFilter.value = "";
       renderMarkers();
       map.setView([22.9734, 78.6569], 5);
     }
@@ -1134,6 +1178,8 @@
 		  clearTimeout(searchDebounceTimer);
 		  searchDebounceTimer = setTimeout(renderMarkers, 350);
 		});
+
+        document.getElementById("courseFilter").addEventListener("change", renderMarkers);
 
       } catch (error) {
         document.getElementById("stats").innerHTML =
