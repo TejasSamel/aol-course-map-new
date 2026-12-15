@@ -222,7 +222,82 @@
     }
 
 
-.leaflet-tooltip.date-label-tooltip {
+    
+    .course-marker-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, 0.42);
+    }
+
+    .course-colour-legend {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 1000;
+      width: 190px;
+      max-width: calc(100vw - 28px);
+      color: #263445;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(21, 70, 111, 0.12);
+      border-radius: 13px;
+      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.16);
+      font-size: 12px;
+      pointer-events: auto;
+      backdrop-filter: blur(8px);
+    }
+
+    .course-colour-legend summary {
+      cursor: pointer;
+      list-style: none;
+      padding: 10px 12px;
+      font-weight: 800;
+      color: #15466f;
+      user-select: none;
+    }
+
+    .course-colour-legend summary::-webkit-details-marker { display: none; }
+    .course-colour-legend summary::after {
+      content: "+";
+      float: right;
+      font-size: 16px;
+      line-height: 12px;
+    }
+    .course-colour-legend[open] summary::after { content: "−"; }
+
+    .course-colour-items {
+      max-height: 38vh;
+      overflow-y: auto;
+      padding: 0 12px 10px;
+      border-top: 1px solid #edf1f5;
+    }
+
+    .course-colour-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 27px;
+      line-height: 1.2;
+    }
+
+    .course-colour-swatch {
+      width: 11px;
+      height: 11px;
+      flex: 0 0 11px;
+      border-radius: 50%;
+      border: 1.5px solid white;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.18);
+    }
+
+    .course-colour-more {
+      color: #667085;
+      font-size: 10px;
+      line-height: 1.35;
+      padding-top: 5px;
+    }
+
+    .leaflet-tooltip.date-label-tooltip {
       background: #ffffff;
       color: #15466f;
       border: 1px solid rgba(21, 70, 111, 0.15);
@@ -527,6 +602,12 @@
 
 <body>
   <div id="map"></div>
+
+  <details class="course-colour-legend">
+    <summary>Course colours</summary>
+    <div id="courseColourItems" class="course-colour-items"></div>
+  </details>
+
 
 	  <div class="top-panel">
 	  <div class="search-card">
@@ -870,6 +951,43 @@
       return true;
     }
 
+    function getCourseMarkerColor(course) {
+      const key = clean(course.ctype) || getCourseType(course);
+      let hash = 0;
+      for (let i = 0; i < key.length; i++) {
+        hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
+      }
+      // Golden-angle spacing gives course types consistently separated hues.
+      const hue = Math.round((hash * 137.508) % 360);
+      return `hsl(${hue}, 72%, 42%)`;
+    }
+
+    function buildCourseColourLegend() {
+      const counts = new Map();
+      const labels = new Map();
+
+      allCourses.forEach(course => {
+        const key = clean(course.ctype) || getCourseType(course);
+        counts.set(key, (counts.get(key) || 0) + 1);
+        if (!labels.has(key)) {
+          labels.set(key, clean(getCourseType(course)).replace(/\\s*\\([^)]*(?:19|20)\\d{2}[^)]*\\)\\s*$/, "").trim());
+        }
+      });
+
+      const items = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+      const visibleItems = items.slice(0, 12);
+      const container = document.getElementById("courseColourItems");
+      if (!container) return;
+
+      container.innerHTML = visibleItems.map(([key]) => {
+        const color = getCourseMarkerColor({ ctype: key });
+        const label = escapeHtml(labels.get(key) || "Other course");
+        return `<div class="course-colour-item"><span class="course-colour-swatch" style="background:${color}"></span><span>${label}</span></div>`;
+      }).join("") + (items.length > visibleItems.length
+        ? `<div class="course-colour-more">And ${items.length - visibleItems.length} more course types, each with its own colour.</div>`
+        : "");
+    }
+
     function buildMarkerCache() {
       courseMarkerEntries = [];
 
@@ -879,7 +997,14 @@
 
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
-        const marker = L.marker([lat, lng]);
+        const markerColor = getCourseMarkerColor(course);
+        const markerIcon = L.divIcon({
+          className: "",
+          html: `<div class="course-marker-dot" style="background:${markerColor}"></div>`,
+          iconSize: [19, 19],
+          iconAnchor: [9.5, 9.5]
+        });
+        const marker = L.marker([lat, lng], { icon: markerIcon });
         marker.bindPopup(createPopup(course), {
           autoPan: false,
           keepInView: false,
@@ -999,6 +1124,7 @@
         allCourses = fetchedCourses.filter(course => !isAshramVenue(course));
 
         prepareSearchIndexes();
+        buildCourseColourLegend();
         buildMarkerCache();
         renderMarkers();
 
