@@ -10,7 +10,8 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Add only verified corrections to `manual_location_fixes.csv`; retain notes explaining the evidence.
 - [ ] Re-run the location merge and validation pipeline locally or in a controlled staging run.
 - [ ] Inspect duplicate/overlapping markers and course records where useful.
-- [ ] Validate search, country/location filters, marker colours, clustering, popups and registration links.
+- [ ] Validate the new City search and Sahaj Samadhi course dropdown on desktop and mobile staging.
+- [ ] Validate marker colours, clustering, popups and registration links.
 
 ## Ashram phase — deferred
 
