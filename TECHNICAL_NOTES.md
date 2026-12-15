@@ -36,16 +36,18 @@ The workflow is configured for manual dispatch and has write permission to repos
 | `ashrams.json` | Separate Ashram-related source/reference data. |
 | `.github/workflows/update-map.yml` | Manual data-refresh/build workflow. |
 
-## Ashram handling — important
+## Ashram handling — current exclusion policy
 
-- Ashram-hosted courses must remain in the full source/master dataset.
-- Current requirement: do not show Ashram-hosted courses on the map yet.
-- Implement this as a filter while building the public/display JSON, not by deleting source records.
-- `build_public_map_data.py` currently has `INCLUDE_ASHRAM_COURSES = False` and applies `is_ashram_venue()` while creating the public output.
-- The venue detector examines the first address segment and includes special handling for International Centre names, proximity wording and locality terms such as Ashram Road/Chowk/Para.
-- Revisit this detector before the future Ashram phase; address text heuristics can produce false positives/negatives.
-- A stale public JSON can still contain Ashram entries until the build pipeline is run again. Check the generated output rather than assuming the source script has already updated it.
-
+- Ashram-hosted courses are excluded from all active Course Finder data for now.
+- `ashram_filter.py` is the shared detector used by the fetch, preparation, manual-location merge and public-data build scripts.
+- `fetch_all_india_hp.py` excludes Ashram courses before saving either the normalized offline CSV/JSON or the raw downloaded-course CSV. It separately counts all downloaded API rows so completeness checks still compare against the website's reported total.
+- `prepare_map_ready_courses.py` and `merge_manual_locations.py` filter again as safeguards against stale or manually supplied intermediate files.
+- `build_public_map_data.py` filters again before writing the website JSON.
+- Both frontend copies retain a defensive venue check and build the course dropdown dynamically from the filtered course dataset. Do not hardcode course options.
+- The detector checks the first address segment, first address-short segment and center name; it recognizes International Centre/Center campuses and Ashram venue names while avoiding proximity/locality wording such as “near an Ashram”, “Ashram Road” and “Ashram Chowk”.
+- Any original source retained for future restoration must be kept separately and must not feed the active Course Finder pipeline.
+- The checked-in public JSON is still a previously generated snapshot until the updated data workflow is run. Do not claim staging has been cleaned until the regenerated JSON is verified.
+- Revisit detector edge cases before the future Ashram phase.
 ## Coordinate handling
 
 - The preparation script converts API coordinate order into `map_latitude` and `map_longitude`.
