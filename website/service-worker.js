@@ -1,4 +1,4 @@
-const CACHE_NAME = "aol-course-map-v2";
+const CACHE_NAME = "aol-course-map-v3";
 const CACHE_PREFIX = "aol-course-map-";
 
 const CORE_ASSETS = [
@@ -6,7 +6,6 @@ const CORE_ASSETS = [
   "/index.html",
   "/manifest.json",
   "/courses_for_map_final.json",
-  "/ashrams.json",
   "/icons/icon-192.png",
   "/icons/icon-512.png"
 ];
