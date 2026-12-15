@@ -33,11 +33,13 @@ jobs:
       - name: Apply manual location fixes
         run: python merge_manual_locations.py
 
+      - name: Build minimized public map data
+        run: python build_public_map_data.py
+
       - name: Prepare public website folder
         run: |
           mkdir -p website
           cp index.html website/index.html
-          cp courses_for_map_final.json website/courses_for_map_final.json
           cp ashrams.json website/ashrams.json
 
       - name: Get course count
