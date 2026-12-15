@@ -392,7 +392,7 @@
 
     .popup .buttons {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       margin-top: 12px;
     }
@@ -419,9 +419,32 @@
       color: white;
     }
 
-    .popup a.share {
-      background: #128c7e;
-      color: white;
+    .popup a.course-share {
+      position: absolute;
+      top: 42px;
+      right: 19px;
+      width: 29px;
+      height: 29px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: #128c7e;
+      background: #e8f7f3;
+      border: 1px solid #c8ebe2;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .popup a.course-share:hover {
+      background: #d5f1e9;
+      transform: scale(1.06);
+    }
+
+    .popup a.course-share svg {
+      width: 16px;
+      height: 16px;
+      display: block;
     }
 
     .popup a.call {
@@ -524,7 +547,7 @@
 
      .popup .buttons {
 	  display: grid;
-	  grid-template-columns: 1fr 1fr;
+	  grid-template-columns: repeat(3, minmax(0, 1fr));
 	  gap: 8px;
 	  margin-top: 10px;
 	}
@@ -895,7 +918,15 @@
       return `
         <div class="popup">
           ${courseCode ? `<div class="course-code">${courseCode}</div>` : ""}
-          
+          <a class="course-share" href="${shareUrl}" target="_blank" rel="noopener noreferrer" onclick="trackEvent('course_share_click', { course_id: '${escapeHtml(course.course_id || course.id || course.sao_id || '')}' })" aria-label="Share this course on WhatsApp" title="Share course on WhatsApp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <path d="M8.7 10.6 15.3 6.4M8.7 13.4l6.6 4.2"></path>
+            </svg>
+          </a>
+
           <h3>${title}</h3>
 
           <div class="summary">
@@ -915,7 +946,6 @@
 			  ${phoneLink ? `<a class="btn call" href="tel:+${phoneLink}"><span class="btn-icon">📞</span><span class="btn-text">Call</span></a>` : `<a class="btn disabled"><span class="btn-icon">📞</span><span class="btn-text">Call</span></a>`}
 
 			  <a class="btn whatsapp" href="${whatsappUrl}" target="_blank" rel="noopener noreferrer"><span class="btn-icon">💬</span><span class="btn-text">WhatsApp</span></a>
-              <a class="btn share" href="${shareUrl}" target="_blank" rel="noopener noreferrer" onclick="trackEvent('course_share_click', { course_id: '${escapeHtml(course.course_id || course.id || course.sao_id || '')}' })" aria-label="Share this course on WhatsApp"><span class="btn-icon">↗</span><span class="btn-text">Share</span></a>
 			</div>
         </div>
       `;
