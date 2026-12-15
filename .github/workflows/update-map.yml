@@ -2,6 +2,11 @@ name: Update AOL Course Map
 
 'on':
   workflow_dispatch:
+  push:
+    branches:
+      - optimization
+    paths:
+      - ".trigger-all-courses-once"
 permissions:
   contents: write
 jobs:
