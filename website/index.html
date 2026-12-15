@@ -392,7 +392,7 @@
 
     .popup .buttons {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 8px;
       margin-top: 12px;
     }
@@ -416,6 +416,11 @@
 
     .popup a.whatsapp {
       background: var(--whatsapp);
+      color: white;
+    }
+
+    .popup a.share {
+      background: #128c7e;
       color: white;
     }
 
@@ -519,7 +524,7 @@
 
      .popup .buttons {
 	  display: grid;
-	  grid-template-columns: 1fr 1fr 1fr;
+	  grid-template-columns: 1fr 1fr;
 	  gap: 8px;
 	  margin-top: 10px;
 	}
@@ -836,6 +841,30 @@
 	  return encodeURIComponent(message);
 	}
 
+    function createShareMessage(course) {
+      const title = clean(course.title || getCourseType(course));
+      const startDate = clean(course.start_date);
+      const endDate = clean(course.end_date);
+      const timings = clean(course.weekday_timings || course.weekend_timings);
+      const address = clean(course.address);
+      const city = clean(course.city);
+      const lat = clean(course.final_map_latitude);
+      const lng = clean(course.final_map_longitude);
+
+      const lines = [
+        "Art of Living Course",
+        title,
+        startDate ? "Date: " + startDate + (endDate && endDate !== startDate ? " to " + endDate : "") : "",
+        timings ? "Time: " + timings : "",
+        address ? "Address: " + address : "",
+        city ? "City: " + city : "",
+        lat && lng ? "Location: https://www.google.com/maps?q=" + encodeURIComponent(lat + "," + lng) : "",
+        "Find courses: https://coursefinder2.pages.dev/"
+      ];
+
+      return lines.filter(Boolean).join("\\n");
+    }
+
     function createPopup(course) {
       const titleRaw = clean(course.title || getCourseType(course));
 		const title = escapeHtml(titleRaw);
@@ -861,6 +890,7 @@
       const whatsappUrl = phoneLink
         ? `https://wa.me/${phoneLink}?text=${whatsappMessage}`
         : `https://wa.me/?text=${whatsappMessage}`;
+      const shareUrl = `https://wa.me/?text=${encodeURIComponent(createShareMessage(course))}`;
 
       return `
         <div class="popup">
@@ -885,6 +915,7 @@
 			  ${phoneLink ? `<a class="btn call" href="tel:+${phoneLink}"><span class="btn-icon">📞</span><span class="btn-text">Call</span></a>` : `<a class="btn disabled"><span class="btn-icon">📞</span><span class="btn-text">Call</span></a>`}
 
 			  <a class="btn whatsapp" href="${whatsappUrl}" target="_blank" rel="noopener noreferrer"><span class="btn-icon">💬</span><span class="btn-text">WhatsApp</span></a>
+              <a class="btn share" href="${shareUrl}" target="_blank" rel="noopener noreferrer" onclick="trackEvent('course_share_click', { course_id: '${escapeHtml(course.course_id || course.id || course.sao_id || '')}' })" aria-label="Share this course on WhatsApp"><span class="btn-icon">↗</span><span class="btn-text">Share</span></a>
 			</div>
         </div>
       `;
