@@ -10,17 +10,16 @@ from datetime import date, timedelta
 
 BASE_URL = "https://www.artofliving.org/new-search-course"
 
-# Program filter from website:
-# Happiness Program / OMBW
-CTYPE_HP_OMBW = "313040,12371,338000,510212,74889,12519,56368,847760,337993,377155"
+# No ctype filter: fetch every program type returned by the AOL course search.
+# Online-only programs are excluded below because the map is for physical venues.
 
 # Date range: today to 1 year later
 FROM_DATE = date.today().isoformat()
 TO_DATE = (date.today() + timedelta(days=365)).isoformat()
 
-OUTPUT_CSV = "all_india_happiness_programs_offline.csv"
-OUTPUT_JSON = "all_india_happiness_programs_offline.json"
-RAW_JSON_CSV = "all_india_happiness_programs_raw.csv"
+OUTPUT_CSV = "all_india_programs_offline.csv"
+OUTPUT_JSON = "all_india_programs_offline.json"
+RAW_JSON_CSV = "all_india_programs_raw.csv"
 
 REQUEST_DELAY_SECONDS = 0.4
 MAX_RETRIES = 3
@@ -42,7 +41,6 @@ def fetch_page(offset):
     """
 
     params = {
-        "ctype": CTYPE_HP_OMBW,
         "is_online_event": "0",
         "start-date-format": "02 Jan 2006",
         "end-date-format": "02 Jan 2006",
@@ -191,10 +189,11 @@ def add_courses(data):
 # -------------------------------------------------
 
 def main():
-    print("Starting Art of Living India Happiness Program fetch...")
+    print("Starting Art of Living India all-programs fetch...")
     print(f"Date range: {FROM_DATE} to {TO_DATE}")
     print("Mode: In Person only")
-    print("Program: Happiness Program / OMBW")
+    print("Program types: ALL (no ctype filter)")
+    print("Scope: India, in-person, next 365 days")
     print()
 
     # First page tells us total and limit
@@ -269,8 +268,12 @@ def main():
 
     if not df.empty:
         print()
-        print("Course type counts:")
-        print(df["ctype"].value_counts())
+        print("Program title counts:")
+        print(df["title"].value_counts().head(40))
+        if "ctype" in df.columns:
+            print()
+            print("Course type ID counts:")
+            print(df["ctype"].value_counts())
         print()
         print("Top cities:")
         print(df["city"].value_counts().head(30))
