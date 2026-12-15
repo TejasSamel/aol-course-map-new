@@ -248,12 +248,18 @@
 
 
     
-    .course-marker-dot {
-      width: 17px;
-      height: 17px;
-      border-radius: 50%;
-      border: 2.5px solid #ffffff;
-      box-shadow: 0 2px 7px rgba(15, 23, 42, 0.42);
+    .course-marker-pin {
+      display: block;
+      width: 26px;
+      height: 34px;
+      filter: drop-shadow(0 2px 3px rgba(15, 23, 42, 0.38));
+    }
+
+    .course-marker-pin svg {
+      display: block;
+      width: 26px;
+      height: 34px;
+      overflow: visible;
     }
 
     .course-colour-legend {
@@ -486,9 +492,11 @@
     .marker-cluster-small div,
     .marker-cluster-medium div,
     .marker-cluster-large div {
-      background: linear-gradient(135deg, #ffd54f, #ff9f43);
-      color: #27364a;
+      background: #1d7ed0;
+      color: #ffffff;
       font-weight: 800;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 7px rgba(15, 23, 42, 0.22);
     }
 
     @media (max-width: 800px) {
@@ -1044,9 +1052,9 @@
         const markerColor = getCourseMarkerColor(course);
         const markerIcon = L.divIcon({
           className: "",
-          html: `<div class="course-marker-dot" style="background:${markerColor}"></div>`,
-          iconSize: [19, 19],
-          iconAnchor: [9.5, 9.5]
+          html: `<span class="course-marker-pin"><svg viewBox="0 0 26 34" aria-hidden="true"><path d="M13 1.5C6.65 1.5 1.5 6.65 1.5 13c0 8.2 11.5 19.3 11.5 19.3S24.5 21.2 24.5 13C24.5 6.65 19.35 1.5 13 1.5Z" fill="${markerColor}" stroke="#fff" stroke-width="1.8"/><circle cx="13" cy="13" r="4.1" fill="#fff"/></svg></span>`,
+          iconSize: [26, 34],
+          iconAnchor: [13, 32]
         });
         const marker = L.marker([lat, lng], { icon: markerIcon });
         marker.bindPopup(createPopup(course), {
