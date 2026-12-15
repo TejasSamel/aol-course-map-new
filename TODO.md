@@ -1,0 +1,40 @@
+# Course Finder — TODO
+
+Tasks are grouped by priority. Update checkboxes as work is completed and keep this list aligned with `PROJECT_STATUS.md`.
+
+## Now — regular/non-Ashram courses
+
+- [ ] Re-check current branch head and confirm all work remains on `optimization`.
+- [ ] Re-run coordinate validation and confirm the number of unresolved anomalies (the previous handover noted 8).
+- [ ] Review each anomaly against the course address, pincode and reliable location evidence before changing coordinates.
+- [ ] Add only verified corrections to `manual_location_fixes.csv`; retain notes explaining the evidence.
+- [ ] Re-run the location merge and validation pipeline locally or in a controlled staging run.
+- [ ] Inspect duplicate/overlapping markers and course records where useful.
+- [ ] Validate search, country/location filters, marker colours, clustering, popups and registration links.
+
+## Ashram phase — deferred
+
+- [ ] Keep Ashram-hosted records in all source/master data.
+- [ ] Keep Ashram exclusion limited to the public/map display dataset for the current phase.
+- [ ] Later design and implement Ashram display as a distinct feature, after regular-course optimisation is complete.
+- [ ] Before that phase, review the Ashram venue-detection rules for false positives and false negatives.
+
+## Data and performance
+
+- [ ] Verify public JSON contains only the fields required by the frontend.
+- [ ] Measure generated JSON size and page load/marker rendering performance.
+- [ ] Confirm the map does not download or render Ashram courses during the current phase.
+- [ ] Confirm source data remains recoverable and complete after every build.
+
+## Release / operations
+
+- [ ] Regenerate public map data on `optimization` only when ready and approved.
+- [ ] Verify staging after each meaningful change.
+- [ ] Do not merge, deploy or modify production without explicit approval.
+- [ ] Record completed work in `CHANGELOG.md` and update `PROJECT_STATUS.md`.
+
+## Backlog
+
+- [ ] Revisit the globe/Earth-style course browsing experience and country filter requirements.
+- [ ] Review mobile layout and usability on a real phone.
+- [ ] Add automated checks for record counts, required fields, coordinate bounds and Ashram display exclusion.
