@@ -2,8 +2,6 @@ name: Update AOL Course Map
 
 'on':
   workflow_dispatch:
-  schedule:
-    - cron: "15 10 * * *"
 permissions:
   contents: write
 jobs:
