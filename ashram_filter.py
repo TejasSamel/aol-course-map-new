@@ -1,13 +1,13 @@
 import re
 
-ASHRAM_WORD = re.compile(r"\\bashram(?:am)?\\b", re.IGNORECASE)
-INTERNATIONAL_CENTRE = re.compile(r"\\binternational cent(?:re|er)\\b", re.IGNORECASE)
+ASHRAM_WORD = re.compile(r"\bashram(?:am)?\b", re.IGNORECASE)
+INTERNATIONAL_CENTRE = re.compile(r"\binternational cent(?:re|er)\b", re.IGNORECASE)
 PROXIMITY_WORDING = re.compile(
-    r"\\b(near|next\\s+to|beside|opposite|behind|in front of)\\b.*\\bashram",
+    r"\b(near|next\s+to|beside|opposite|behind|in front of)\b.*\bashram",
     re.IGNORECASE,
 )
 ASHRAM_LOCALITY = re.compile(
-    r"\\b(?:ashram|ashramam)\\s+(?:road|chowk|para)\\s*$",
+    r"\b(?:ashram|ashramam)\s+(?:road|chowk|para)\s*$",
     re.IGNORECASE,
 )
 
