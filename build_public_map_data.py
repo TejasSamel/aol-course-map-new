@@ -25,6 +25,7 @@ PUBLIC_FIELDS = (
     "final_map_latitude",
     "final_map_longitude",
     "teachers",
+    "contact_name",
     "phone",
     "course_fee",
     "currency",
@@ -34,7 +35,7 @@ PUBLIC_FIELDS = (
 )
 
 # Fields intentionally excluded from the public map file include email,
-# contact_name, manual location notes, raw API payload metadata and
+# manual location notes, raw API payload metadata and
 # pre-rendered popup HTML. They are not needed by the current frontend.
 
 
