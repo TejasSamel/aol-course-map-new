@@ -1,3 +1,10 @@
+# 15 December 2026
+
+- Changed Ashram handling: Ashram-hosted courses are now excluded at fetch time from normalized and raw fetched course outputs, filtered again during map preparation and manual-location merge, and excluded from public JSON generation using one shared `ashram_filter.py` detector.
+- Updated both frontend copies to apply the same venue check defensively and populate the course dropdown dynamically from the filtered dataset, so Ashram-only titles no longer appear as stale hardcoded options.
+- Updated the active data policy: no Ashram-hosted course records in the Course Finder's active datasets for now; retain any original source separately only for possible future restoration. Existing checked-in public JSON still needs a fresh data build to apply the filter to the live course list.
+- Validation to complete after a controlled data refresh: compare source download totals against downloaded row totals, report excluded Ashram count, verify zero Ashram venue records in prepared/final/public datasets, and check dropdown titles on staging.
+
 ## 15 December 2026
 
 - Added a City search field and a matching Select Course dropdown beside it on the map. Selecting Sahaj Samadhi filters markers by course title; the city search and course filter work together. Updated both root and website HTML copies. Validation: confirmed the two HTML files are identical and the controls are wired to the existing incremental marker renderer.
