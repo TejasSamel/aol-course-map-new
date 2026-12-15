@@ -1,24 +1,9 @@
 import json
-import re
+from ashram_filter import is_ashram_venue
 from pathlib import Path
 
 INPUT = Path("courses_for_map_final.json")
 OUTPUT = Path("website/courses_for_map_final.json")
-
-# Temporarily keep Ashram-hosted courses out of the public map.
-# The complete source dataset remains intact for reintroducing Ashrams later.
-INCLUDE_ASHRAM_COURSES = False
-
-ASHRAM_WORD = re.compile(r"\bashram(?:am)?\b", re.IGNORECASE)
-INTERNATIONAL_CENTRE = re.compile(r"\binternational cent(?:re|er)\b", re.IGNORECASE)
-PROXIMITY_WORDING = re.compile(
-    r"\b(near|next\s+to|beside|opposite|behind|in front of)\b.*\bashram",
-    re.IGNORECASE,
-)
-ASHRAM_LOCALITY = re.compile(
-    r"\b(?:ashram|ashramam)\s+(?:road|chowk|para)\s*$",
-    re.IGNORECASE,
-)
 
 # These are the only course fields required by the current map UI:
 # marker coordinates, search, popup details, analytics and action links.
@@ -56,38 +41,6 @@ PUBLIC_FIELDS = (
 # pre-rendered popup HTML. They are not needed by the current frontend.
 
 
-def is_ashram_venue(course):
-    """
-    Identify a course hosted at an Ashram, not merely near an Ashram landmark.
-
-    Use the first address segment as the venue name. Keep entries where
-    Ashram is only a nearby landmark or locality (for example, Ashram Chowk,
-    Ashram Road, or 'next to an Ashram').
-    The Art of Living International Centre is the Bengaluru Ashram campus.
-    """
-    address = str(course.get("address") or "").strip()
-    if not address:
-        return False
-
-    venue = address.split(",", 1)[0].strip()
-    if not venue:
-        return False
-
-    if INTERNATIONAL_CENTRE.search(venue):
-        return True
-
-    if not ASHRAM_WORD.search(venue):
-        return False
-
-    if PROXIMITY_WORDING.search(venue):
-        return False
-
-    if ASHRAM_LOCALITY.search(venue):
-        return False
-
-    return True
-
-
 def main():
     if not INPUT.exists():
         raise FileNotFoundError(
@@ -117,7 +70,7 @@ def main():
                 + ", ".join(missing_coordinates)
             )
 
-        if not INCLUDE_ASHRAM_COURSES and is_ashram_venue(course):
+        if is_ashram_venue(course):
             ashram_courses_excluded += 1
             continue
 
@@ -138,8 +91,7 @@ def main():
 
     size_bytes = OUTPUT.stat().st_size
     print(f"Public courses: {len(public_courses)}")
-    if not INCLUDE_ASHRAM_COURSES:
-        print(f"Ashram-hosted courses temporarily excluded: {ashram_courses_excluded}")
+    print(f"Ashram-hosted courses excluded: {ashram_courses_excluded}")
     print(f"Public fields per course: {len(PUBLIC_FIELDS)}")
     print(f"Public JSON size: {size_bytes:,} bytes")
     print(f"Saved: {OUTPUT}")
