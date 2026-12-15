@@ -27,6 +27,7 @@ MAX_RETRIES = 3
 
 all_courses = {}
 raw_rows = []
+failed_pages = []
 
 
 # -------------------------------------------------
@@ -80,7 +81,12 @@ def fetch_page(offset):
             )
 
             response.raise_for_status()
-            return response.json(), response.url
+            data = response.json()
+
+            if not isinstance(data, dict) or not isinstance(data.get("courses"), list):
+                raise ValueError(f"Unexpected API response for offset={offset}")
+
+            return data, response.url
 
         except Exception as e:
             last_error = e
@@ -121,54 +127,45 @@ def normalize_course(course):
         "course_id": course.get("course_id"),
         "ctype": course.get("ctype"),
         "mctype": course.get("mctype"),
-
         "title": course.get("title"),
         "start_date": course.get("start_date"),
         "end_date": course.get("end_date"),
         "weekday_timings": course.get("weekday_timings"),
         "weekend_timings": course.get("weekend_timings"),
         "timezone": course.get("timezone"),
-
         "city": course.get("city"),
         "center_name": course.get("center_name"),
         "state": course.get("state"),
         "country": course.get("country"),
         "pincode": course.get("zip_postal_code"),
-
         "address": course.get("address"),
         "address_short": course.get("address_short"),
         "street_address_1": course.get("street_address_1"),
         "street_address_2": course.get("street_address_2"),
-
         "latitude_from_api": latitude,
         "longitude_from_api": longitude,
         "wkt": course.get("wkt"),
-
         "contact_name": course.get("contact_name"),
         "phone": safe_join(course.get("phones")),
         "email": course.get("email"),
         "teachers": safe_join(course.get("teachers")),
-
         "course_fee": course.get("course_fee"),
         "currency": course.get("currency"),
         "language": safe_join(course.get("course_language")),
-
         "register_url": course.get("register_url"),
         "link": course.get("link"),
         "local_center_url": course.get("local_center_url"),
-
         "is_online_event": course.get("is_online_event"),
         "is_private": course.get("is_private"),
         "registration_required": course.get("registration_required"),
         "is_event_capacity_full": course.get("is_event_capacity_full"),
-
         "last_updated_date": course.get("last_updated_date"),
         "created_date": course.get("created_date"),
     }
 
 
 def add_courses(data):
-    courses = data.get("courses", [])
+    courses = data["courses"]
 
     for course in courses:
         raw_rows.append(course)
@@ -205,7 +202,10 @@ def main():
 
     website_total = int(first_data.get("total", 0))
     limit = int(first_data.get("limit", 100))
-    total_pages = math.ceil(website_total / limit) if limit else 1
+    if limit <= 0:
+        raise RuntimeError(f"Invalid API page limit: {limit}")
+
+    total_pages = math.ceil(website_total / limit) if website_total else 1
 
     print(f"Website total: {website_total}")
     print(f"Limit per page: {limit}")
@@ -224,14 +224,29 @@ def main():
             time.sleep(REQUEST_DELAY_SECONDS)
 
         except Exception as e:
+            failed_pages.append(page)
             print(f"Page {page} failed completely: {e}")
             time.sleep(2)
 
-    # Save cleaned unique courses
+    # Never replace the last known-good dataset with an incomplete fetch.
+    if failed_pages:
+        raise RuntimeError(
+            "Course fetch incomplete. Failed page(s): "
+            + ", ".join(map(str, failed_pages))
+            + ". Existing output files have been left untouched."
+        )
+
+    if len(raw_rows) < website_total:
+        raise RuntimeError(
+            f"Course fetch incomplete: API reported {website_total} records, "
+            f"but only {len(raw_rows)} were downloaded. Existing output files "
+            "have been left untouched."
+        )
+
+    # Save only after all pages and basic completeness checks pass.
     df = pd.DataFrame(all_courses.values())
 
     if not df.empty:
-        # Sort by date/title/city for readability
         sort_cols = [col for col in ["start_date", "city", "title"] if col in df.columns]
         if sort_cols:
             df = df.sort_values(by=sort_cols, na_position="last")
@@ -239,7 +254,6 @@ def main():
     df.to_csv(OUTPUT_CSV, index=False, encoding="utf-8-sig")
     df.to_json(OUTPUT_JSON, orient="records", indent=2, force_ascii=False)
 
-    # Also save raw rows for checking/debugging
     raw_df = pd.DataFrame(raw_rows)
     raw_df.to_csv(RAW_JSON_CSV, index=False, encoding="utf-8-sig")
 
@@ -257,7 +271,6 @@ def main():
         print()
         print("Course type counts:")
         print(df["ctype"].value_counts())
-
         print()
         print("Top cities:")
         print(df["city"].value_counts().head(30))
@@ -276,14 +289,6 @@ def main():
         ]
         sample_cols = [c for c in sample_cols if c in df.columns]
         print(df[sample_cols].head(20))
-
-    # Warning if count mismatch is large
-    if website_total and len(df) < website_total * 0.8:
-        print()
-        print("WARNING:")
-        print("Saved count is much lower than website total.")
-        print("This may mean pagination still needs adjustment or the API is returning duplicates/empty pages.")
-        print("Check the printed page counts above.")
 
 
 if __name__ == "__main__":
