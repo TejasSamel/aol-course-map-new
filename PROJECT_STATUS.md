@@ -12,8 +12,8 @@ Maintain the Art of Living Course Finder map: a simple, attractive way to explor
 
 - Work on the `optimization` branch only unless the user explicitly approves another branch.
 - Do not modify or deploy production as part of this work.
-- Preserve the complete source/master course dataset.
-- Ashram-hosted courses must remain in the source data. For the current phase, exclude them only from the map's public/display dataset. Revisit Ashram display as a later phase.
+- Exclude Ashram-hosted course records from all active Course Finder datasets for now, including fetched normalized/raw outputs, prepared/final data, public JSON, markers and dropdown options.
+- Keep any original source/archive separate and out of the active pipeline so Ashram courses can be reconsidered in a later phase.
 - Prefer small, reviewable changes. Verify generated data and staging before considering a task complete.
 - Do not trigger the data-refresh workflow unless the user asks or approves.
 
@@ -23,7 +23,8 @@ Maintain the Art of Living Course Finder map: a simple, attractive way to explor
 - `fetch_all_india_hp.py` fetches in-person program data.
 - `prepare_map_ready_courses.py` normalizes source records and prepares map coordinates and fields.
 - `merge_manual_locations.py` applies approved manual coordinate corrections.
-- `build_public_map_data.py` creates a minimized public JSON file for the website.
+- `ashram_filter.py` provides the shared Ashram venue detector used throughout the pipeline.
+- `build_public_map_data.py` creates a minimized public JSON file for the website and enforces Ashram exclusion.
 - `website/index.html` is the website copy used for the public/staging folder.
 - `website/courses_for_map_final.json` is the map's public course data.
 - `.github/workflows/update-map.yml` runs the fetch, prepare, merge, public-data build and website-copy steps when manually dispatched.
@@ -45,16 +46,15 @@ These are snapshot observations, not guaranteed live counts. Re-check branch hea
 - Keep the map easy to use as a course viewer, not a cinematic experience.
 - Retain the Earth/globe-style direction discussed for the course viewer, with country filtering where applicable.
 - Keep the interface clear, vibrant and usable; avoid an overly dark or cluttered presentation.
-- Ashram-hosted courses are deferred from map display, not removed from the master dataset.
+- Ashram-hosted courses are excluded from all active Course Finder data for now; original records, if retained separately, are not consumed by the active pipeline.
 
 ## Immediate work queue
 
 1. Continue optimising regular/non-Ashram courses.
 2. Review the coordinate anomalies identified in the previous working session (the earlier handover recorded 8; re-run checks to confirm the current count).
-3. Check that the Ashram filter is applied only in public/display data generation and that source/master data remains complete.
-4. Regenerate the public data on the optimization branch only when ready and approved.
-5. Verify counts, map behaviour, filters, markers, popups and registration links on staging.
-6. Revisit Ashram courses as a separate later phase.
+3. Run the updated fetch/preparation/final/public pipeline and confirm Ashram records are absent at every active stage.
+4. Verify counts, map behaviour, dynamic dropdown options, markers, popups and registration links on staging.
+5. Revisit Ashram courses as a separate later phase.
 
 ## How to resume in a new chat
 
