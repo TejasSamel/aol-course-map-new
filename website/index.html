@@ -661,6 +661,8 @@
     let allAshrams = [];
     let markerCluster;
     let map;
+    let courseMarkerEntries = [];
+    let ashramMarkerEntries = [];
 	let searchTrackTimer = null;
 	let lastTrackedSearch = "";
 
@@ -946,94 +948,31 @@
       return !searchTerm || (ashram._searchText || "").includes(searchTerm);
     }
 
-    function renderAshramMarkers(searchTerm, visibleLatLngs) {
-      allAshrams.forEach(ashram => {
-        if (!ashramMatches(ashram, searchTerm)) return;
-
-        const lat = parseFloat(ashram.latitude);
-        const lng = parseFloat(ashram.longitude);
-
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-       const marker = L.marker([lat, lng], { icon: ashramIcon });
-
-		marker.bindTooltip(escapeHtml(ashram.name), {
-		  permanent: true,
-		  direction: "bottom",
-		  offset: [0, 14],
-		  className: "ashram-name-tooltip",
-		  opacity: 1,
-		  interactive: true
-		});
-
-		marker.on("click", () => {
-		  trackEvent("ashram_programs_click", {
-			ashram_name: clean(ashram.name),
-			city: clean(ashram.city)
-		  });
-
-		  if (ashram.programs_url) {
-			window.open(ashram.programs_url, "_blank");
-		  }
-		});
-
-        markerCluster.addLayer(marker);
-        visibleLatLngs.push([lat, lng]);
-      });
-    }
-
-    function courseMatches(course, searchTerm) {
-      return !searchTerm || (course._searchText || "").includes(searchTerm);
-    }
-
-    function renderMarkers() {
-      const searchInput = document.getElementById("searchInput");
-      const clearBtn = document.getElementById("clearSearchBtn");
-      const searchTerm = clean(searchInput.value).toLowerCase();
-	if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
-	  clearTimeout(searchTrackTimer);
-
-	  searchTrackTimer = setTimeout(() => {
-		lastTrackedSearch = searchTerm;
-
-		trackEvent("area_search", {
-		  search_term: searchTerm
-		});
-	  }, 900);
-	}
-      clearBtn.classList.toggle("show", !!searchTerm);
-      markerCluster.clearLayers();
-
-      let shown = 0;
-      let visibleLatLngs = [];
+    function buildMarkerCache() {
+      courseMarkerEntries = [];
+      ashramMarkerEntries = [];
 
       allCourses.forEach(course => {
-        if (!courseMatches(course, searchTerm)) return;
-
         const lat = parseFloat(course.final_map_latitude);
         const lng = parseFloat(course.final_map_longitude);
 
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
-          return;
-        }
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
         const marker = L.marker([lat, lng]);
         marker.bindPopup(createPopup(course), {
-			  autoPan: false,
-			  keepInView: false,
-			  maxHeight: 360
-			});
+          autoPan: false,
+          keepInView: false,
+          maxHeight: 360
+        });
 
-		marker.on("popupopen", () => {
-		  trackEvent("course_view", {
-			course_id: clean(course.course_id || course.id || course.sao_id),
-			course_title: clean(course.title),
-			city: clean(course.city),
-			pincode: clean(course.pincode)
-		  });
-		});
-
-        visibleLatLngs.push([lat, lng]);
+        marker.on("popupopen", () => {
+          trackEvent("course_view", {
+            course_id: clean(course.course_id || course.id || course.sao_id),
+            course_title: clean(course.title),
+            city: clean(course.city),
+            pincode: clean(course.pincode)
+          });
+        });
 
         const dateText = shortDateLabel(course.start_date, course.end_date);
         if (dateText) {
@@ -1046,21 +985,100 @@
           });
         }
 
-        markerCluster.addLayer(marker);
+        courseMarkerEntries.push({ course, marker, lat, lng });
+      });
+
+      allAshrams.forEach(ashram => {
+        const lat = parseFloat(ashram.latitude);
+        const lng = parseFloat(ashram.longitude);
+
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+        const marker = L.marker([lat, lng], { icon: ashramIcon });
+
+        marker.bindTooltip(escapeHtml(ashram.name), {
+          permanent: true,
+          direction: "bottom",
+          offset: [0, 14],
+          className: "ashram-name-tooltip",
+          opacity: 1,
+          interactive: true
+        });
+
+        marker.on("click", () => {
+          trackEvent("ashram_programs_click", {
+            ashram_name: clean(ashram.name),
+            city: clean(ashram.city)
+          });
+
+          if (ashram.programs_url) {
+            window.open(ashram.programs_url, "_blank");
+          }
+        });
+
+        ashramMarkerEntries.push({ ashram, marker, lat, lng });
+      });
+    }
+
+    function renderAshramMarkers(searchTerm, visibleLatLngs, visibleMarkers) {
+      ashramMarkerEntries.forEach(entry => {
+        if (!ashramMatches(entry.ashram, searchTerm)) return;
+
+        visibleMarkers.push(entry.marker);
+        visibleLatLngs.push([entry.lat, entry.lng]);
+      });
+    }
+
+    function courseMatches(course, searchTerm) {
+      return !searchTerm || (course._searchText || "").includes(searchTerm);
+    }
+
+    function renderMarkers() {
+      const searchInput = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      const searchTerm = clean(searchInput.value).toLowerCase();
+
+      if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
+        clearTimeout(searchTrackTimer);
+
+        searchTrackTimer = setTimeout(() => {
+          lastTrackedSearch = searchTerm;
+          trackEvent("area_search", { search_term: searchTerm });
+        }, 900);
+      }
+
+      clearBtn.classList.toggle("show", !!searchTerm);
+      markerCluster.clearLayers();
+
+      let shown = 0;
+      const visibleLatLngs = [];
+      const visibleMarkers = [];
+
+      courseMarkerEntries.forEach(entry => {
+        if (!courseMatches(entry.course, searchTerm)) return;
+
+        visibleMarkers.push(entry.marker);
+        visibleLatLngs.push([entry.lat, entry.lng]);
         shown++;
       });
 
-      renderAshramMarkers(searchTerm, visibleLatLngs);
+      renderAshramMarkers(searchTerm, visibleLatLngs, visibleMarkers);
+
+      if (visibleMarkers.length) {
+        markerCluster.addLayers(visibleMarkers);
+      }
 
       document.getElementById("stats").textContent =
         `${shown} of ${allCourses.length} courses`;
-		if (searchTerm && visibleLatLngs.length > 1) {
-		  const bounds = L.latLngBounds(visibleLatLngs);
-		  map.fitBounds(bounds, {
-			padding: [60, 60],
-			maxZoom: 13
-		  });
-		}    }
+
+      if (searchTerm && visibleLatLngs.length > 1) {
+        const bounds = L.latLngBounds(visibleLatLngs);
+        map.fitBounds(bounds, {
+          padding: [60, 60],
+          maxZoom: 13
+        });
+      }
+    }
 
     function resetFilters() {
       document.getElementById("searchInput").value = "";
@@ -1088,6 +1106,7 @@
         }
 
         prepareSearchIndexes();
+        buildMarkerCache();
         renderMarkers();
 
         let searchDebounceTimer = null;
