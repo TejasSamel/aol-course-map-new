@@ -664,7 +664,7 @@
 	  <div class="search-card">
 		<div class="search-row">
 		  <span class="search-icon">🔍</span>
-		  <input id="searchInput" type="text" placeholder="Search city/pin" />
+		  <input id="searchInput" type="text" placeholder="Search programs, city, teacher or PIN" />
 		  <button id="clearSearchBtn" class="clear-search" onclick="resetFilters()" title="Clear search">×</button>
 		</div>
 	  </div>
@@ -862,11 +862,11 @@
     }
 
     function createWhatsAppMessage(course) {
-	  const title = clean(course.title || getCourseType(course) || "Happiness Program");
+	  const title = clean(course.title || getCourseType(course) || "Art of Living Program");
 	  const startDate = clean(course.start_date);
 	  const address = clean(course.address);
 
-	  let message = "Hi, I want to know more about this Happiness Program.";
+	  let message = "Hi, I want to know more about this Art of Living program.";
 	  message += "\n\nCourse: " + title;
 
 	  if (startDate) message += "\nDate: " + startDate;
@@ -999,6 +999,8 @@
           course.id,
           course.sao_id,
           course.title,
+          course.ctype,
+          course.mctype,
           course.city,
           course.center_name,
           course.address,
