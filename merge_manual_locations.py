@@ -1,6 +1,8 @@
 import os
 import pandas as pd
 
+from ashram_filter import is_ashram_venue
+
 # ---------------- SETTINGS ----------------
 
 INPUT_COURSES_CSV = "courses_for_map.csv"
@@ -46,7 +48,10 @@ def main():
     if not os.path.exists(MANUAL_FIXES_CSV):
         raise FileNotFoundError(f"Missing {MANUAL_FIXES_CSV}")
 
-    courses = pd.read_csv(INPUT_COURSES_CSV)
+    courses = pd.read_csv(INPUT_COURSES_CSV, dtype=str, keep_default_na=False)
+    before_filter = len(courses)
+    courses = courses[~courses.apply(lambda row: is_ashram_venue(row.to_dict()), axis=1)].copy()
+    print(f"Ashram-hosted courses excluded: {before_filter - len(courses)}")
     manual = pd.read_csv(MANUAL_FIXES_CSV)
 
     # Ensure manual columns exist
