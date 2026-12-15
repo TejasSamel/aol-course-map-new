@@ -1,0 +1,81 @@
+# Course Finder — Technical Notes
+
+## Repository and branch
+
+- Repository: `TejasSamel/aol-course-map-new`
+- Active development branch: `optimization`
+- Production must remain untouched unless the user explicitly approves a production change.
+
+## Data pipeline
+
+The workflow in `.github/workflows/update-map.yml` currently runs these steps:
+
+1. Checkout repository.
+2. Set up Python 3.11 and install `requirements.txt`.
+3. Run `fetch_all_india_hp.py`.
+4. Run `prepare_map_ready_courses.py`.
+5. Run `merge_manual_locations.py`.
+6. Run `build_public_map_data.py`.
+7. Copy website assets into `website/`.
+8. Count public courses and commit updated website data.
+
+The workflow is configured for manual dispatch and has write permission to repository contents. Do not dispatch it casually: it fetches data and can commit changes.
+
+## Important files
+
+| File | Role |
+| --- | --- |
+| `fetch_all_india_hp.py` | Fetches in-person program/course data. |
+| `prepare_map_ready_courses.py` | Cleans source fields, prepares coordinates, labels and intermediate map data. |
+| `merge_manual_locations.py` | Applies manual coordinate overrides by `course_id`. |
+| `manual_location_fixes.csv` | Human-reviewed coordinate overrides. |
+| `build_public_map_data.py` | Selects frontend fields and builds minimized public JSON. |
+| `website/courses_for_map_final.json` | Public map data consumed by the website. |
+| `index.html` | Main website source in repository root. |
+| `website/index.html` | Website copy used for the public/staging folder. |
+| `ashrams.json` | Separate Ashram-related source/reference data. |
+| `.github/workflows/update-map.yml` | Manual data-refresh/build workflow. |
+
+## Ashram handling — important
+
+- Ashram-hosted courses must remain in the full source/master dataset.
+- Current requirement: do not show Ashram-hosted courses on the map yet.
+- Implement this as a filter while building the public/display JSON, not by deleting source records.
+- `build_public_map_data.py` currently has `INCLUDE_ASHRAM_COURSES = False` and applies `is_ashram_venue()` while creating the public output.
+- The venue detector examines the first address segment and includes special handling for International Centre names, proximity wording and locality terms such as Ashram Road/Chowk/Para.
+- Revisit this detector before the future Ashram phase; address text heuristics can produce false positives/negatives.
+- A stale public JSON can still contain Ashram entries until the build pipeline is run again. Check the generated output rather than assuming the source script has already updated it.
+
+## Coordinate handling
+
+- The preparation script converts API coordinate order into `map_latitude` and `map_longitude`.
+- It initializes `final_map_latitude` / `final_map_longitude` from API coordinates.
+- Manual overrides are keyed by `course_id` in `merge_manual_locations.py`.
+- The pincode review script compares course coordinates with pincode reference coordinates using Haversine distance. Pincode-centre distance is a screening signal, not proof that a course marker is wrong.
+- Verify an address and venue before adding a manual coordinate fix.
+
+## Public data minimisation
+
+- `build_public_map_data.py` defines `PUBLIC_FIELDS` for fields needed by the current frontend.
+- Email, internal notes, raw metadata and pre-rendered popup HTML are intentionally excluded from the public output.
+- Keep this allowlist deliberate: only add fields after confirming the frontend needs them.
+
+## Frontend
+
+- The inspected website uses Leaflet and marker clustering.
+- Course marker colours are generated consistently from course type keys.
+- A collapsible legend displays the most common course types.
+- The website includes search, course popups and action links; verify these after frontend changes.
+- Keep the interface practical and readable on mobile. Avoid adding decorative complexity that makes course discovery harder.
+
+## Safe change procedure
+
+1. Confirm the active branch is `optimization`.
+2. Read the target file and its current implementation before editing.
+3. Make the smallest change that meets the request.
+4. Preserve source/master records and manual corrections.
+5. Run relevant checks and inspect generated outputs.
+6. Verify staging behaviour.
+7. Record the change and validation in `CHANGELOG.md`.
+8. Update `PROJECT_STATUS.md` and `TODO.md`.
+9. Do not merge/deploy to production without explicit user approval.
