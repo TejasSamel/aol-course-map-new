@@ -15,8 +15,8 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 
 ## Ashram phase — deferred
 
-- [ ] Keep Ashram-hosted records in all source/master data.
-- [ ] Keep Ashram exclusion limited to the public/map display dataset for the current phase.
+- [ ] Keep any retained original Ashram source separate from the active Course Finder pipeline.
+- [ ] Ensure no Ashram-hosted course records enter any active Course Finder dataset.
 - [ ] Later design and implement Ashram display as a distinct feature, after regular-course optimisation is complete.
 - [ ] Before that phase, review the Ashram venue-detection rules for false positives and false negatives.
 
@@ -29,7 +29,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 
 ## Release / operations
 
-- [ ] Regenerate public map data on `optimization` only when ready and approved.
+- [ ] Run the updated fetch/preparation/final/public pipeline on `optimization`.
+- [ ] Confirm Ashram courses are absent from raw active output, normalized output, prepared data, final data and public JSON.
+- [ ] Verify the course dropdown is populated dynamically and contains no Ashram-only course titles.
 - [ ] Verify staging after each meaningful change.
 - [ ] Do not merge, deploy or modify production without explicit approval.
 - [ ] Record completed work in `CHANGELOG.md` and update `PROJECT_STATUS.md`.
