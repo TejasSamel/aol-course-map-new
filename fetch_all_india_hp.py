@@ -4,6 +4,8 @@ import math
 import time
 from datetime import date, timedelta
 
+from ashram_filter import is_ashram_venue
+
 # -------------------------------------------------
 # SETTINGS
 # -------------------------------------------------
@@ -27,6 +29,8 @@ MAX_RETRIES = 3
 all_courses = {}
 raw_rows = []
 failed_pages = []
+downloaded_rows = 0
+ashram_excluded = 0
 
 
 # -------------------------------------------------
@@ -163,9 +167,15 @@ def normalize_course(course):
 
 
 def add_courses(data):
+    global downloaded_rows, ashram_excluded
     courses = data["courses"]
+    downloaded_rows += len(courses)
 
     for course in courses:
+        if is_ashram_venue(course):
+            ashram_excluded += 1
+            continue
+
         raw_rows.append(course)
 
         # Safety filter: only offline / in-person
@@ -235,10 +245,10 @@ def main():
             + ". Existing output files have been left untouched."
         )
 
-    if len(raw_rows) < website_total:
+    if downloaded_rows < website_total:
         raise RuntimeError(
             f"Course fetch incomplete: API reported {website_total} records, "
-            f"but only {len(raw_rows)} were downloaded. Existing output files "
+            f"but only {downloaded_rows} were downloaded. Existing output files "
             "have been left untouched."
         )
 
@@ -259,7 +269,8 @@ def main():
     print()
     print("DONE")
     print(f"Website total: {website_total}")
-    print(f"Raw rows downloaded: {len(raw_rows)}")
+    print(f"Raw non-Ashram rows saved: {len(raw_rows)}")
+    print(f"Ashram-hosted rows excluded: {ashram_excluded}")
     print(f"Unique offline courses saved: {len(df)}")
     print("Saved:")
     print(f" - {OUTPUT_CSV}")
