@@ -2,6 +2,8 @@ import pandas as pd
 import json
 from pathlib import Path
 
+from ashram_filter import is_ashram_venue
+
 # -------------------------------------------------
 # SETTINGS
 # -------------------------------------------------
@@ -115,6 +117,9 @@ def main():
     # Read as string first, then numeric lat/lng separately.
     # This avoids phone/pincode becoming 1.23E+09.
     df = pd.read_csv(INPUT, dtype=str, keep_default_na=False)
+    before_filter = len(df)
+    df = df[~df.apply(lambda row: is_ashram_venue(row.to_dict()), axis=1)].copy()
+    print(f"Ashram-hosted courses excluded: {before_filter - len(df)}")
 
     # Make numeric coords safely.
     df["map_latitude"] = pd.to_numeric(df.get("latitude_from_api", ""), errors="coerce")
