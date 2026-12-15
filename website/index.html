@@ -876,18 +876,22 @@
       const registerUrl = clean(course.register_url);
 
       const lines = [
-        "Art of Living Course",
-        title,
-        startDate ? "Date: " + startDate + (endDate && endDate !== startDate ? " to " + endDate : "") : "",
-        timings ? "Time: " + timings : "",
-        address ? "Address: " + address : "",
+        "🌿 ART OF LIVING COURSE",
+        "✨ " + title,
+        "",
+        startDate ? "📅 Date: " + startDate + (endDate && endDate !== startDate ? " to " + endDate : "") : "",
+        timings ? "🕒 Time: " + timings : "",
+        address ? "📍 Address: " + address : "",
         city ? "City: " + city : "",
-        contactName ? "Contact: " + contactName : "",
+        "",
+        contactName || phone ? "📞 CONTACT" : "",
+        contactName ? "Contact person: " + contactName : "",
         phone ? "Phone: " + phone : "",
-        registerUrl ? "Register: " + registerUrl : ""
+        "",
+        registerUrl ? "🔗 Register here: " + registerUrl : ""
       ];
 
-      return lines.filter(Boolean).join("\\n");
+      return lines.filter((line, index) => line || (index > 0 && lines[index - 1] && lines.slice(index + 1).some(Boolean))).join("\n");
     }
 
     function createPopup(course) {
