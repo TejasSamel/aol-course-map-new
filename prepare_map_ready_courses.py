@@ -6,7 +6,7 @@ from pathlib import Path
 # SETTINGS
 # -------------------------------------------------
 
-INPUT = Path("all_india_happiness_programs_offline.csv")
+INPUT = Path("all_india_programs_offline.csv")
 
 OUT_CSV = Path("courses_for_map.csv")
 OUT_JSON = Path("courses_for_map.json")
