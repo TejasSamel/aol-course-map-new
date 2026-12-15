@@ -32,6 +32,7 @@ PUBLIC_FIELDS = (
     "language",
     "register_url",
     "ctype",
+    "mctype",
 )
 
 # Fields intentionally excluded from the public map file include email,
