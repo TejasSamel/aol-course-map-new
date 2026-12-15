@@ -871,6 +871,9 @@
       const timings = clean(course.weekday_timings || course.weekend_timings);
       const address = clean(course.address);
       const city = clean(course.city);
+      const contactName = clean(course.contact_name);
+      const phone = clean(course.phone);
+      const teachers = clean(course.teachers);
       const registerUrl = clean(course.register_url);
       const lat = clean(course.final_map_latitude);
       const lng = clean(course.final_map_longitude);
@@ -882,6 +885,9 @@
         timings ? "Time: " + timings : "",
         address ? "Address: " + address : "",
         city ? "City: " + city : "",
+        contactName ? "Contact: " + contactName : "",
+        phone ? "Phone: " + phone : "",
+        teachers ? "Teacher: " + teachers : "",
         registerUrl ? "Register: " + registerUrl : "",
         lat && lng ? "Location: https://www.google.com/maps?q=" + encodeURIComponent(lat + "," + lng) : "",
         "Find courses: https://coursefinder2.pages.dev/"
