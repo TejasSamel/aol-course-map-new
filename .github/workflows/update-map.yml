@@ -41,6 +41,7 @@ jobs:
           mkdir -p website
           cp index.html website/index.html
           cp ashrams.json website/ashrams.json
+          cp service-worker.js website/service-worker.js
 
       - name: Get course count
         id: course_count
@@ -51,30 +52,10 @@ jobs:
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           echo "updated_at=$UPDATED_AT" >> "$GITHUB_OUTPUT"
 
-      - name: Send update email
-        uses: dawidd6/action-send-mail@v3
-        with:
-          server_address: smtp.gmail.com
-          server_port: 465
-          secure: true
-          username: ${{ secrets.MAIL_USERNAME }}
-          password: ${{ secrets.MAIL_PASSWORD }}
-          subject: AOL Course Map Updated - ${{ steps.course_count.outputs.count }} courses
-          to: ${{ secrets.MAIL_TO }}
-          from: AOL Course Map Bot <${{ secrets.MAIL_USERNAME }}>
-          body: |
-            Course map updated successfully.
-
-            Current courses: ${{ steps.course_count.outputs.count }}
-            Updated at: ${{ steps.course_count.outputs.updated_at }}
-
-            Website:
-            https://aol-course-map.pages.dev
-
       - name: Commit updated website data
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add website/index.html website/courses_for_map_final.json website/ashrams.json
+          git add website/index.html website/courses_for_map_final.json website/ashrams.json website/service-worker.js
           git commit -m "Auto update map data" || echo "No changes to commit"
           git push
