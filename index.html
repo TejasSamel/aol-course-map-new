@@ -316,6 +316,7 @@
       line-height: 1;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
       white-space: nowrap;
+      contain: layout paint;
     }
 	
 
@@ -691,6 +692,10 @@
     let map;
     let courseMarkerEntries = [];
     let ashramMarkerEntries = [];
+    // Keep the currently displayed marker set so searches only add/remove
+    // changed markers instead of clearing and rebuilding the whole cluster.
+    let activeMapMarkers = new Set();
+    let lastRenderedSearchTerm = null;
 	let searchTrackTimer = null;
 	let lastTrackedSearch = "";
 
@@ -1121,7 +1126,11 @@
       }
 
       clearBtn.classList.toggle("show", !!searchTerm);
-      markerCluster.clearLayers();
+
+      // Input events can fire repeatedly with the same effective search term.
+      // Keep the current markers and map position untouched in that case.
+      if (searchTerm === lastRenderedSearchTerm) return;
+      lastRenderedSearchTerm = searchTerm;
 
       let shown = 0;
       const visibleLatLngs = [];
@@ -1137,18 +1146,30 @@
 
       renderAshramMarkers(searchTerm, visibleLatLngs, visibleMarkers);
 
-      if (visibleMarkers.length) {
-        markerCluster.addLayers(visibleMarkers);
-      }
+      // Incremental cluster update: preserve existing marker instances and
+      // only remove/add the markers whose visibility changed.
+      const nextMarkerSet = new Set(visibleMarkers);
+      const markersToRemove = [];
+      const markersToAdd = [];
+
+      activeMapMarkers.forEach(marker => {
+        if (!nextMarkerSet.has(marker)) markersToRemove.push(marker);
+      });
+      nextMarkerSet.forEach(marker => {
+        if (!activeMapMarkers.has(marker)) markersToAdd.push(marker);
+      });
+
+      if (markersToRemove.length) markerCluster.removeLayers(markersToRemove);
+      if (markersToAdd.length) markerCluster.addLayers(markersToAdd);
+      activeMapMarkers = nextMarkerSet;
 
       document.getElementById("stats").textContent =
         `${shown} of ${allCourses.length} courses`;
 
       if (searchTerm && visibleLatLngs.length > 1) {
         const bounds = L.latLngBounds(visibleLatLngs);
-        // Stop any in-progress map animation before applying the search bounds.
-        // Disabling fitBounds animation avoids repeated zoom/pan bouncing while
-        // the debounced search updates, especially for many courses at one venue.
+        // Only a genuinely changed search reaches this point. Avoid animated
+        // zoom transitions that can feel like bouncing in dense locations.
         map.stop();
         map.fitBounds(bounds, {
           padding: [60, 60],
