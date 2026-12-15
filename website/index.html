@@ -687,11 +687,9 @@
 
   <script>
     let allCourses = [];
-    let allAshrams = [];
     let markerCluster;
     let map;
     let courseMarkerEntries = [];
-    let ashramMarkerEntries = [];
     // Keep the currently displayed marker set so searches only add/remove
     // changed markers instead of clearing and rebuilding the whole cluster.
     let activeMapMarkers = new Set();
@@ -969,29 +967,6 @@
     }
 
 
-    const ashramIcon = L.divIcon({
-      className: "",
-      html: '<div class="ashram-marker"></div>',
-      iconSize: [34, 34],
-      iconAnchor: [17, 17],
-      popupAnchor: [0, -18]
-    });
-
-    function createAshramPopup(ashram) {
-      const name = escapeHtml(ashram.name);
-      const city = escapeHtml(ashram.city);
-      const programsUrl = clean(ashram.programs_url);
-
-      return `
-        <div class="ashram-popup">
-          <span class="ashram-badge">ASHRAM</span>
-          <h3>${name}</h3>
-          ${city ? `<div class="row"><strong>City:</strong> ${city}</div>` : ""}
-          ${programsUrl ? `<a class="ashram-btn" href="${programsUrl}" target="_blank" rel="noopener noreferrer" onclick="trackEvent('ashram_programs_click', { ashram_name: '${name}', city: '${city}' })">View Programs</a>` : ""}
-        </div>
-      `;
-    }
-
     function prepareSearchIndexes() {
       allCourses.forEach(course => {
         course._searchText = [
@@ -1013,22 +988,10 @@
         ].map(clean).join(" ").toLowerCase();
       });
 
-      allAshrams.forEach(ashram => {
-        ashram._searchText = [
-          ashram.name,
-          ashram.city,
-          ashram.programs_url
-        ].map(clean).join(" ").toLowerCase();
-      });
-    }
-
-    function ashramMatches(ashram, searchTerm) {
-      return !searchTerm || (ashram._searchText || "").includes(searchTerm);
     }
 
     function buildMarkerCache() {
       courseMarkerEntries = [];
-      ashramMarkerEntries = [];
 
       allCourses.forEach(course => {
         const lat = parseFloat(course.final_map_latitude);
@@ -1066,45 +1029,6 @@
         courseMarkerEntries.push({ course, marker, lat, lng });
       });
 
-      allAshrams.forEach(ashram => {
-        const lat = parseFloat(ashram.latitude);
-        const lng = parseFloat(ashram.longitude);
-
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-        const marker = L.marker([lat, lng], { icon: ashramIcon });
-
-        marker.bindTooltip(escapeHtml(ashram.name), {
-          permanent: true,
-          direction: "bottom",
-          offset: [0, 14],
-          className: "ashram-name-tooltip",
-          opacity: 1,
-          interactive: true
-        });
-
-        marker.on("click", () => {
-          trackEvent("ashram_programs_click", {
-            ashram_name: clean(ashram.name),
-            city: clean(ashram.city)
-          });
-
-          if (ashram.programs_url) {
-            window.open(ashram.programs_url, "_blank");
-          }
-        });
-
-        ashramMarkerEntries.push({ ashram, marker, lat, lng });
-      });
-    }
-
-    function renderAshramMarkers(searchTerm, visibleLatLngs, visibleMarkers) {
-      ashramMarkerEntries.forEach(entry => {
-        if (!ashramMatches(entry.ashram, searchTerm)) return;
-
-        visibleMarkers.push(entry.marker);
-        visibleLatLngs.push([entry.lat, entry.lng]);
-      });
     }
 
     function courseMatches(course, searchTerm) {
@@ -1143,8 +1067,6 @@
         visibleLatLngs.push([entry.lat, entry.lng]);
         shown++;
       });
-
-      renderAshramMarkers(searchTerm, visibleLatLngs, visibleMarkers);
 
       // Incremental cluster update: preserve existing marker instances and
       // only remove/add the markers whose visibility changed.
@@ -1194,15 +1116,6 @@
         }
 
         allCourses = await response.json();
-
-        try {
-          const ashramResponse = await fetch("ashrams.json");
-          if (ashramResponse.ok) {
-            allAshrams = await ashramResponse.json();
-          }
-        } catch (ashramError) {
-          console.log("Ashram data not loaded.", ashramError);
-        }
 
         prepareSearchIndexes();
         buildMarkerCache();
