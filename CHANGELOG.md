@@ -1,9 +1,6 @@
-# Course Finder — Changelog
-
-This log records meaningful project changes. Add newest entries first. Keep entries factual and link them to commits when known.
-
 ## 15 December 2026
 
+- Added a City search field and a matching Select Course dropdown beside it on the map. Selecting Sahaj Samadhi filters markers by course title; the city search and course filter work together. Updated both root and website HTML copies. Validation: confirmed the two HTML files are identical and the controls are wired to the existing incremental marker renderer.
 - Added project handover documentation: `PROJECT_STATUS.md`, `CHANGELOG.md`, `TODO.md` and `TECHNICAL_NOTES.md`.
 - Confirmed the working branch is `optimization`; production is out of scope.
 - Confirmed Ashram-hosted courses must remain in the complete source/master data. They are deferred only from current map display.
