@@ -66,26 +66,7 @@
 	  border-radius: 0;
 	}
 	
-	.leaflet-tooltip.ashram-name-tooltip {
-	  background: white;
-	  color: #6d28d9;
-	  border: 1px solid rgba(109, 40, 217, 0.15);
-	  border-radius: 999px;
-	  padding: 3px 7px;
-	  font-size: 10.5px;
-	  font-weight: 900;
-	  line-height: 1;
-	  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
-	  white-space: nowrap;
-	  pointer-events: auto;
-	  cursor: pointer;
-	}
-
-	.leaflet-tooltip.ashram-name-tooltip::before {
-	  display: none;
-	}
-
-	.search-card {
+.search-card {
 	  background: white;
 	  border-radius: 18px;
 	  box-shadow: var(--shadow);
@@ -241,71 +222,7 @@
     }
 
 
-    .ashram-marker {
-	  width: 36px;
-	  height: 36px;
-	  border-radius: 50%;
-	  background: linear-gradient(135deg, #7c3aed, #f59e0b);
-	  border: 3px solid white;
-	  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.28);
-	  display: grid;
-	  place-items: center;
-	}
-
-	.ashram-marker::after {
-	  content: "★";
-	  color: white;
-	  font-size: 18px;
-	  font-weight: 900;
-	  line-height: 1;
-	  text-shadow: 0 1px 3px rgba(0,0,0,0.25);
-	}
-
-    .ashram-popup {
-      padding: 14px 16px;
-      max-width: 310px;
-    }
-
-    .ashram-popup .ashram-badge {
-      display: inline-block;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: #fff7ed;
-      color: #9a3412;
-      font-size: 11px;
-      font-weight: 900;
-      margin-bottom: 8px;
-    }
-
-    .ashram-popup h3 {
-      margin: 0 0 8px;
-      font-size: 18px;
-      line-height: 1.18;
-      color: #6d28d9;
-      padding-right: 0;
-    }
-
-    .ashram-popup .row {
-      font-size: 13.4px;
-      line-height: 1.28;
-      color: #344054;
-      margin-bottom: 9px;
-    }
-
-    .ashram-popup a.ashram-btn {
-      display: block;
-      text-align: center;
-      padding: 9px 10px;
-      border-radius: 11px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 900;
-      color: white;
-      background: linear-gradient(135deg, #7c3aed, #f59e0b);
-      box-shadow: 0 2px 7px rgba(0,0,0,0.10);
-    }
-
-    .leaflet-tooltip.date-label-tooltip {
+.leaflet-tooltip.date-label-tooltip {
       background: #ffffff;
       color: #15466f;
       border: 1px solid rgba(21, 70, 111, 0.15);
@@ -579,56 +496,7 @@
 	 
 
   
-    .ashram-marker {
-	  width: 34px;
-	  height: 34px;
-	}
-
-    .ashram-popup {
-      padding: 14px 16px;
-      max-width: 310px;
-    }
-
-    .ashram-popup .ashram-badge {
-      display: inline-block;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: #fff7ed;
-      color: #9a3412;
-      font-size: 11px;
-      font-weight: 900;
-      margin-bottom: 8px;
-    }
-
-    .ashram-popup h3 {
-      margin: 0 0 8px;
-      font-size: 18px;
-      line-height: 1.18;
-      color: #6d28d9;
-      padding-right: 0;
-    }
-
-    .ashram-popup .row {
-      font-size: 13.4px;
-      line-height: 1.28;
-      color: #344054;
-      margin-bottom: 9px;
-    }
-
-    .ashram-popup a.ashram-btn {
-      display: block;
-      text-align: center;
-      padding: 9px 10px;
-      border-radius: 11px;
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 900;
-      color: white;
-      background: linear-gradient(135deg, #7c3aed, #f59e0b);
-      box-shadow: 0 2px 7px rgba(0,0,0,0.10);
-    }
-
-    .leaflet-tooltip.date-label-tooltip {
+.leaflet-tooltip.date-label-tooltip {
         font-size: 10px;
         padding: 4px 7px;
       }
@@ -990,21 +858,7 @@
 
     }
 
-    function isAshramVenue(course) {
-      const venue = clean(course.address).split(",")[0].trim();
-      if (!venue) return false;
-
-      if (/\binternational cent(?:re|er)\b/i.test(venue)) return true;
-      if (!/\bashram(?:am)?\b/i.test(venue)) return false;
-
-      // Keep venues where Ashram is only a nearby landmark or locality.
-      if (/\b(near|next\s+to|beside|opposite|behind|in front of)\b.*\bashram/i.test(venue)) return false;
-      if (/\b(?:ashram|ashramam)\s+(?:road|chowk|para)\s*$/i.test(venue)) return false;
-
-      return true;
-    }
-
-    function buildMarkerCache() {
+        function buildMarkerCache() {
       courseMarkerEntries = [];
 
       allCourses.forEach(course => {
@@ -1130,9 +984,7 @@
         }
 
         const fetchedCourses = await response.json();
-        // Temporarily show only regular local-venue courses. Ashram courses
-        // remain in the source data so they can be restored later.
-        allCourses = fetchedCourses.filter(course => !isAshramVenue(course));
+        allCourses = fetchedCourses;
 
         prepareSearchIndexes();
         buildMarkerCache();
