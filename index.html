@@ -858,7 +858,19 @@
 
     }
 
-        function buildMarkerCache() {
+        // Safety filter for the currently published dataset. The build script also
+    // excludes these venues; remove this guard after the next data rebuild.
+    function isAshramVenue(course) {
+      const venue = clean(course.address).split(",")[0].trim();
+      if (!venue) return false;
+      if (/\\binternational cent(?:re|er)\\b/i.test(venue)) return true;
+      if (!/\\bashram(?:am)?\\b/i.test(venue)) return false;
+      if (/\\b(near|next\\s+to|beside|opposite|behind|in front of)\\b.*\\bashram/i.test(venue)) return false;
+      if (/\\b(?:ashram|ashramam)\\s+(?:road|chowk|para)\\s*$/i.test(venue)) return false;
+      return true;
+    }
+
+    function buildMarkerCache() {
       courseMarkerEntries = [];
 
       allCourses.forEach(course => {
@@ -984,7 +996,7 @@
         }
 
         const fetchedCourses = await response.json();
-        allCourses = fetchedCourses;
+        allCourses = fetchedCourses.filter(course => !isAshramVenue(course));
 
         prepareSearchIndexes();
         buildMarkerCache();
