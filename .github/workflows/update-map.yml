@@ -24,7 +24,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Fetch latest courses
+      - name: Fetch all in-person program types across India
         run: python fetch_all_india_hp.py
 
       - name: Prepare map data
