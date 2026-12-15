@@ -990,6 +990,20 @@
 
     }
 
+    function isAshramVenue(course) {
+      const venue = clean(course.address).split(",")[0].trim();
+      if (!venue) return false;
+
+      if (/\binternational cent(?:re|er)\b/i.test(venue)) return true;
+      if (!/\bashram(?:am)?\b/i.test(venue)) return false;
+
+      // Keep venues where Ashram is only a nearby landmark or locality.
+      if (/\b(near|next\s+to|beside|opposite|behind|in front of)\b.*\bashram/i.test(venue)) return false;
+      if (/\b(?:ashram|ashramam)\s+(?:road|chowk|para)\s*$/i.test(venue)) return false;
+
+      return true;
+    }
+
     function buildMarkerCache() {
       courseMarkerEntries = [];
 
@@ -1115,7 +1129,10 @@
           throw new Error("Could not load courses_for_map_final.json");
         }
 
-        allCourses = await response.json();
+        const fetchedCourses = await response.json();
+        // Temporarily show only regular local-venue courses. Ashram courses
+        // remain in the source data so they can be restored later.
+        allCourses = fetchedCourses.filter(course => !isAshramVenue(course));
 
         prepareSearchIndexes();
         buildMarkerCache();
