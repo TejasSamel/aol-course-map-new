@@ -912,14 +912,38 @@
       `;
     }
 
-    function ashramMatches(ashram, searchTerm) {
-      const combined = [
-        ashram.name,
-        ashram.city,
-        ashram.programs_url
-      ].map(clean).join(" ").toLowerCase();
+    function prepareSearchIndexes() {
+      allCourses.forEach(course => {
+        course._searchText = [
+          course.course_id,
+          course.id,
+          course.sao_id,
+          course.title,
+          course.city,
+          course.center_name,
+          course.address,
+          course.address_short,
+          course.street_address_1,
+          course.street_address_2,
+          course.pincode,
+          course.teachers,
+          course.phone,
+          course.language,
+          course.register_url
+        ].map(clean).join(" ").toLowerCase();
+      });
 
-      return !searchTerm || combined.includes(searchTerm);
+      allAshrams.forEach(ashram => {
+        ashram._searchText = [
+          ashram.name,
+          ashram.city,
+          ashram.programs_url
+        ].map(clean).join(" ").toLowerCase();
+      });
+    }
+
+    function ashramMatches(ashram, searchTerm) {
+      return !searchTerm || (ashram._searchText || "").includes(searchTerm);
     }
 
     function renderAshramMarkers(searchTerm, visibleLatLngs) {
@@ -959,26 +983,8 @@
     }
 
     function courseMatches(course, searchTerm) {
-	  const combined = [
-		course.course_id,
-		course.id,
-		course.sao_id,
-		course.title,
-		course.city,
-		course.center_name,
-		course.address,
-		course.address_short,
-		course.street_address_1,
-		course.street_address_2,
-		course.pincode,
-		course.teachers,
-		course.phone,
-		course.language,
-		course.register_url
-	  ].map(clean).join(" ").toLowerCase();
-
-	  return !searchTerm || combined.includes(searchTerm);
-}
+      return !searchTerm || (course._searchText || "").includes(searchTerm);
+    }
 
     function renderMarkers() {
       const searchInput = document.getElementById("searchInput");
@@ -1081,6 +1087,7 @@
           console.log("Ashram data not loaded.", ashramError);
         }
 
+        prepareSearchIndexes();
         renderMarkers();
 
         let searchDebounceTimer = null;
