@@ -1615,15 +1615,27 @@
       });
     }
 
+    function parseSearchDate(value) {
+      const text = clean(value);
+      const match = text.match(/^(\d{1,2})\s+([a-z]{3,9})\s+(\d{4})$/i);
+      if (!match) return null;
+      const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+      const month = months.findIndex(item => item === match[2].slice(0,3).toLowerCase());
+      if (month < 0) return null;
+      return new Date(Number(match[3]), month, Number(match[1]));
+    }
+
     function parseSmartCourseSearch(rawQuery) {
-      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").split(" ").filter(Boolean).join(" ");
+      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").split(/\s+/).filter(Boolean).join(" ");
       if (!raw) return null;
 
-      // Extract duration independently so queries such as "7 day AMP" work
-      // regardless of whether the duration appears before or after the course.
-      const durationMatch = raw.match(/\b([1-9])\s*[- ]?\s*days?\b/);
-      const durationDays = durationMatch ? Number(durationMatch[1]) : null;
-      const searchable = durationMatch ? raw.replace(durationMatch[0], " ").replace(/\\s+/g, " ").trim() : raw;
+      let remaining = " " + raw + " ";
+      let durationDays = null;
+      const durationMatch = remaining.match(/\b([1-9])\s*[- ]?\s*days?\b/);
+      if (durationMatch) {
+        durationDays = Number(durationMatch[1]);
+        remaining = remaining.replace(durationMatch[0], " ");
+      }
 
       const aliases = [
         { category: "Advance Meditation Program", terms: ["advanced meditation program", "advance meditation program", "advanced meditation", "advance meditation", "advanced course", "advance course", "amp"] },
@@ -1632,7 +1644,7 @@
         { category: "DSN", terms: ["dsn"] },
         { category: "VTP", terms: ["vtp"] },
         { category: "Kids Programs", terms: ["kids programs", "ip kids", "ip junior", "ip teens", "medha yoga"] },
-        { category: "Sri Sri Yoga Courses", terms: ["sri sri yoga", "yoga ttc"] },
+        { category: "Sri Sri Yoga Courses", terms: ["sri sri yoga", "yoga ttc", "ssy"] },
         { category: "SSSK", terms: ["sri sri sanskar", "sssk"] },
         { category: "Blessings Program", terms: ["blessings program", "blessing program", "blessings course", "blessing course", "blessings", "blessing"] },
         { category: "Wellness Program", terms: ["wellness program", "quit tobacco"] },
@@ -1640,34 +1652,117 @@
         { category: "Shakti Kriya", terms: ["shakti kriya"] }
       ];
 
+      let category = null;
       for (const alias of aliases) {
-        for (const term of alias.terms) {
-          const padded = " " + searchable + " ";
-          const needle = " " + term + " ";
-          if (!padded.includes(needle)) continue;
-
-          let remainder = padded.replace(needle, " ").trim();
-          let teacher = "";
-          const teacherMatch = remainder.match(/\b(?:with|by|teacher)\s+(.+)$/);
-          if (teacherMatch) {
-            teacher = teacherMatch[1].replace(/\b(?:teacher|instructor)\b/g, " ").trim();
-            remainder = remainder.slice(0, teacherMatch.index).trim();
-          } else {
-            // While the user is still typing "DSN with ...", do not treat
-            // the unfinished connector as a location filter.
-            remainder = remainder.replace(/\b(?:with|by|teacher)\s*$/i, "").trim();
-          }
-
-          let location = " " + remainder + " ";
-          ["in", "at", "near", "around", "within", "course", "courses", "program", "programs", "city", "district", "area"]
-            .forEach(word => {
-              location = location.replace(new RegExp("\\b" + word + "\\b", "g"), " ");
-            });
-          location = location.split(" ").filter(Boolean).join(" ").trim();
-          return { category: alias.category, location, durationDays, teacher };
+        const term = alias.terms.sort((x, y) => y.length - x.length).find(item =>
+          (" " + remaining + " ").includes(" " + item + " ")
+        );
+        if (term) {
+          category = alias.category;
+          remaining = remaining.replace(" " + term + " ", " ");
+          break;
         }
       }
-      return null;
+
+      let teacher = "";
+      const teacherMatch = remaining.match(/\b(?:with|by|teacher|instructor)\s+(.+)$/i);
+      if (teacherMatch) {
+        teacher = teacherMatch[1].trim();
+        remaining = remaining.slice(0, teacherMatch.index);
+      } else {
+        remaining = remaining.replace(/\b(?:with|by|teacher|instructor)\s*$/i, " ");
+      }
+
+      const languageAliases = {
+        english: "en", hindi: "hi", marathi: "mr", gujarati: "gu",
+        bengali: "bn", kannada: "kn", tamil: "ta", telugu: "te",
+        malayalam: "ml", odia: "or", punjabi: "pa", assamese: "as",
+        nepali: "ne", konkani: "kok", manipuri: "mni", sanskrit: "sa"
+      };
+      let language = "";
+      for (const [name, code] of Object.entries(languageAliases)) {
+        const pattern = new RegExp("\\\\b(?:in\\\\s+)?" + name + "\\\\b", "i");
+        if (pattern.test(remaining)) {
+          language = code;
+          remaining = remaining.replace(pattern, " ");
+          break;
+        }
+      }
+
+      let dateRange = null;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const addDays = (date, days) => { const next = new Date(date); next.setDate(next.getDate() + days); return next; };
+      if (/\btomorrow\b/.test(remaining)) {
+        const d = addDays(today, 1); dateRange = { from: d, to: d };
+        remaining = remaining.replace(/\btomorrow\b/, " ");
+      } else if (/\btoday\b/.test(remaining)) {
+        dateRange = { from: today, to: today };
+        remaining = remaining.replace(/\btoday\b/, " ");
+      } else if (/\bthis weekend\b/.test(remaining)) {
+        const daysToSaturday = (6 - today.getDay() + 7) % 7;
+        const saturday = addDays(today, daysToSaturday);
+        dateRange = { from: saturday, to: addDays(saturday, 1) };
+        remaining = remaining.replace(/\bthis weekend\b/, " ");
+      } else if (/\bnext week\b/.test(remaining)) {
+        const daysToMonday = (8 - today.getDay()) % 7 || 7;
+        const monday = addDays(today, daysToMonday);
+        dateRange = { from: monday, to: addDays(monday, 6) };
+        remaining = remaining.replace(/\bnext week\b/, " ");
+      } else if (/\bnext month\b/.test(remaining)) {
+        const first = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+        dateRange = { from: first, to: new Date(first.getFullYear(), first.getMonth() + 1, 0) };
+        remaining = remaining.replace(/\bnext month\b/, " ");
+      }
+
+      if (!dateRange) {
+        const monthNames = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+        const monthIndex = monthNames.findIndex(name => new RegExp("\\\\b" + name + "\\\\b", "i").test(remaining));
+        if (monthIndex >= 0) {
+          let year = today.getFullYear();
+          if (monthIndex < today.getMonth()) year++;
+          dateRange = { from: new Date(year, monthIndex, 1), to: new Date(year, monthIndex + 1, 0) };
+          remaining = remaining.replace(new RegExp("\\\\b" + monthNames[monthIndex] + "\\\\b", "i"), " ");
+        } else {
+          const dateMatch = remaining.match(/\b(?:from|starting|starts?)?\s*(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?\b/i);
+          if (dateMatch) {
+            const monthShort = dateMatch[2].slice(0,3).toLowerCase();
+            const monthIndex2 = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(monthShort);
+            let year = dateMatch[3] ? Number(dateMatch[3]) : today.getFullYear();
+            let d = new Date(year, monthIndex2, Number(dateMatch[1]));
+            if (!dateMatch[3] && d < today) d = new Date(year + 1, monthIndex2, Number(dateMatch[1]));
+            dateRange = { from: d, to: d };
+            remaining = remaining.replace(dateMatch[0], " ");
+          }
+        }
+      }
+
+      let location = remaining
+        .replace(/\b(?:in|at|near|around|within|course|courses|program|programs|city|district|area|on|starting|starts|from)\b/gi, " ")
+        .split(/\s+/).filter(Boolean).join(" ").trim();
+
+      if (!category && !teacher && !language && !dateRange && !durationDays) return null;
+      return { category, location, durationDays, teacher, language, dateRange };
+    }
+
+    function fuzzyWordMatch(queryWord, candidateWord) {
+      if (queryWord === candidateWord) return true;
+      if (queryWord.length < 5 || candidateWord.length < 5 || Math.abs(queryWord.length - candidateWord.length) > 1) return false;
+      let previous = Array.from({ length: candidateWord.length + 1 }, (_, i) => i);
+      for (let i = 1; i <= queryWord.length; i++) {
+        const current = [i];
+        for (let j = 1; j <= candidateWord.length; j++) {
+          current[j] = Math.min(current[j - 1] + 1, previous[j] + 1, previous[j - 1] + (queryWord[i - 1] === candidateWord[j - 1] ? 0 : 1));
+        }
+        previous = current;
+      }
+      return previous[candidateWord.length] <= 1;
+    }
+
+    function matchesFuzzySearch(course, searchTerm) {
+      const queryWords = clean(searchTerm).toLowerCase().split(/\s+/).filter(Boolean);
+      const searchableWords = (courseSearchTextCache.get(course) || "").split(/[^a-z0-9]+/).filter(Boolean);
+      return queryWords.length > 0 && queryWords.every(word => searchableWords.some(candidate => fuzzyWordMatch(word, candidate)));
     }
 
     function courseMatchesSearchLocation(course, location) {
@@ -1699,20 +1794,29 @@
 
     function courseMatches(course, searchTerm, smartSearch) {
       if (smartSearch) {
-        const presentation = getCoursePresentation(course);
-        if (!presentation || presentation.category !== smartSearch.category) return false;
+        if (smartSearch.category) {
+          const presentation = getCoursePresentation(course);
+          if (!presentation || presentation.category !== smartSearch.category) return false;
+        }
         if (smartSearch.durationDays) {
           const durationPattern = new RegExp("\\b" + smartSearch.durationDays + "\\s*[- ]?\\s*days?\\b", "i");
           if (!durationPattern.test(clean(course.title))) return false;
         }
-        if (smartSearch.teacher) {
-          const teacherText = clean(course.teachers).toLowerCase();
-          if (!teacherText.includes(smartSearch.teacher)) return false;
+        if (smartSearch.teacher && !clean(course.teachers).toLowerCase().includes(smartSearch.teacher)) return false;
+        if (smartSearch.language) {
+          const languages = clean(course.language).toLowerCase().split(/[,\s]+/).filter(Boolean);
+          if (!languages.includes(smartSearch.language)) return false;
         }
-        if (!smartSearch.location) return true;
-        return courseMatchesSearchLocation(course, smartSearch.location);
+        if (smartSearch.dateRange) {
+          const start = parseSearchDate(course.start_date);
+          const end = parseSearchDate(course.end_date) || start;
+          if (!start || !end || end < smartSearch.dateRange.from || start > smartSearch.dateRange.to) return false;
+        }
+        if (smartSearch.location && !courseMatchesSearchLocation(course, smartSearch.location)) return false;
+        if (smartSearch.category || smartSearch.teacher || smartSearch.language || smartSearch.dateRange || smartSearch.durationDays || smartSearch.location) return true;
       }
-      return !searchTerm || (courseSearchTextCache.get(course) || "").includes(searchTerm);
+      if (!searchTerm) return true;
+      return (courseSearchTextCache.get(course) || "").includes(searchTerm) || matchesFuzzySearch(course, searchTerm);
     }
 
     function renderMarkers() {
@@ -1722,7 +1826,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.location, smartSearch.teacher, smartSearch.durationDays].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.location, smartSearch.teacher, smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
