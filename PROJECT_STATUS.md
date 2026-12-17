@@ -159,3 +159,7 @@ Use the user's exact instruction:
 
 ## Cluster zoom connector fix — 17 December 2026
 - Individual label layout is suppressed below zoom 9 and connector lines are cleared at those zoom levels. At closer zoom, clustered child markers are excluded using the cluster group's visible-parent check. Browser/staging verification pending.
+
+
+## Unified teacher query parsing — 17 December 2026
+- Teacher names are now identified through one indexed full/partial-name path after optional connector words (`with`, `by`, `teacher`, `instructor`) are removed. Honorific and connector variants should therefore behave consistently. Data inspection found one Gujarat match for Alka Patel in Vadodara. Browser verification pending.
