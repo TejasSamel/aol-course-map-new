@@ -90,3 +90,10 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ## Teacher honorific normalization — 2026-12-17
 - [ ] Browser-test `DSN Amol`, `DSN Amol bhaiya`, `DSN Amol ji`, and `DSN Amol didi` where the matching teacher exists.
 - [ ] Confirm honorific removal does not interfere with city, language or date terms.
+
+
+## Course label collision layout — 2026-12-17
+- [ ] Test dense clusters at multiple zoom levels and confirm labels remain close to their own pins.
+- [ ] Verify labels do not cover nearby pins and connectors point to the correct marker.
+- [ ] Check map edges and mobile viewport for label clipping.
+- [ ] Investigate any marker without a visible course/date label in the supplied screenshot.
