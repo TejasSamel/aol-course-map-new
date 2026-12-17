@@ -1177,15 +1177,35 @@
       });
     }
 
+    const COURSE_CATEGORY_COLORS = {
+      "Happiness Program": "#2563EB",
+      "Sahaj Samadhi": "#65A30D",
+      "Kids Programs": "#9333EA",
+      "Advance Meditation Program": "#EA580C",
+      "DSN": "#DC2626",
+      "VTP": "#0891B2",
+      "Sanyam 1": "#DB2777",
+      "Sanyam 2": "#A16207",
+      "Sri Sri Yoga Courses": "#0F766E",
+      "Blessings Program": "#7C3AED",
+      "Wellness Program": "#475569",
+      "Eternity": "#C2410C",
+      "Shakti Kriya": "#0E7490",
+      "SSSK": "#4D7C0F"
+    };
+
     function getCourseMarkerColor(course) {
+      const presentation = getCoursePresentation(course);
+      const categoryColor = presentation && COURSE_CATEGORY_COLORS[presentation.category];
+      if (categoryColor) return categoryColor;
+
       const key = clean(course.ctype) || getCourseType(course);
       let hash = 0;
       for (let i = 0; i < key.length; i++) {
         hash = (hash * 31 + key.charCodeAt(i)) >>> 0;
       }
-      // Golden-angle spacing gives course types consistently separated hues.
       const hue = Math.round((hash * 137.508) % 360);
-      return `hsl(${hue}, 72%, 42%)`;
+      return `hsl(${hue}, 72%, 38%)`;
     }
 
     function buildMarkerCache() {
