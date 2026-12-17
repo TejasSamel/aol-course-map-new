@@ -1681,6 +1681,8 @@
         // Match against actual teacher names in the loaded course data so city
         // and other remaining filters are not mistaken for instructor names.
         const normalizedRemaining = " " + remaining.replace(/\s+/g, " ").trim() + " ";
+        // Prefer a complete indexed teacher name; otherwise accept a distinctive
+        // name token (for example, "Amol") and filter the teacher field by substring.
         const directTeacher = knownTeacherSearchNames.find(name =>
           normalizedRemaining.includes(" " + name + " ")
         );
@@ -1689,6 +1691,14 @@
           const teacherIndex = remaining.toLowerCase().indexOf(directTeacher);
           if (teacherIndex >= 0) {
             remaining = remaining.slice(0, teacherIndex) + " " + remaining.slice(teacherIndex + directTeacher.length);
+          }
+        } else {
+          const remainingWords = remaining.toLowerCase().match(/[a-z]+/g) || [];
+          const teacherWords = new Set(knownTeacherSearchNames.flatMap(name => name.split(/\s+/)));
+          const partialTeacher = remainingWords.find(word => word.length >= 3 && teacherWords.has(word));
+          if (partialTeacher) {
+            teacher = partialTeacher;
+            remaining = remaining.replace(new RegExp("\\b" + partialTeacher + "\\b", "i"), " ");
           }
         }
       }
