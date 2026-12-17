@@ -1518,7 +1518,26 @@
       // increasing distance from the natural position; the least-displaced
       // position that avoids other labels wins. Pins themselves never move.
       const placed = [];
-      const rings = [0, 18, 36, 54, 72, 92, 116];
+      const cellSize = 128;
+      const placedCells = new Map();
+      const pinCells = new Map();
+      const cellKey = (x, y) => Math.floor(x / cellSize) + ":" + Math.floor(y / cellSize);
+      const addToCells = (cells, item, x, y) => {
+        const key = cellKey(x, y);
+        if (!cells.has(key)) cells.set(key, []);
+        cells.get(key).push(item);
+      };
+      const nearbyCells = (cells, left, top, right, bottom) => {
+        const found = new Set();
+        for (let cx = Math.floor(left / cellSize); cx <= Math.floor(right / cellSize); cx++) {
+          for (let cy = Math.floor(top / cellSize); cy <= Math.floor(bottom / cellSize); cy++) {
+            (cells.get(cx + ":" + cy) || []).forEach(item => found.add(item));
+          }
+        }
+        return found;
+      };
+      items.forEach(item => addToCells(pinCells, item, item.pin.x, item.pin.y));
+      const rings = [0, 22, 44, 66, 90];
       const directions = [
         [0, 0],
         [0, -1], [1, -1], [1, 0], [1, 1],
@@ -1545,16 +1564,16 @@
             const overflow = leftOverflow + rightOverflow + topOverflow + bottomOverflow;
 
             let overlapArea = 0;
-            placed.forEach(other => {
+            const nearbyLabels = nearbyCells(placedCells, x, y, x + item.width, y + item.height);
+            nearbyLabels.forEach(other => {
               const overlapWidth = Math.max(0, Math.min(x + item.width, other.x + other.width) - Math.max(x, other.x));
               const overlapHeight = Math.max(0, Math.min(y + item.height, other.y + other.height) - Math.max(y, other.y));
               overlapArea += overlapWidth * overlapHeight;
             });
 
             let coversPin = 0;
-            items.forEach(other => {
-              if (other === item) return;
-              if (other.pin.x >= x - 3 && other.pin.x <= x + item.width + 3 &&
+            nearbyCells(pinCells, x - 3, y - 3, x + item.width + 3, y + item.height + 3).forEach(other => {
+              if (other !== item && other.pin.x >= x - 3 && other.pin.x <= x + item.width + 3 &&
                   other.pin.y >= y - 3 && other.pin.y <= y + item.height + 3) coversPin++;
             });
 
@@ -1567,6 +1586,7 @@
         item.x = best ? best.x : baseX;
         item.y = best ? best.y : baseY;
         placed.push(item);
+        addToCells(placedCells, item, item.x + item.width / 2, item.y + item.height / 2);
       });
 
       // Connect shifted labels to their own true pin coordinates.
