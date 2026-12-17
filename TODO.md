@@ -133,3 +133,11 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Confirm Intuition Process appears as its own Course Type selection and distinct marker colour, separately from Kids Programs.
 - [ ] Confirm clearing search and changing filters do not retain stale subtype results; verify PWA cache refresh on Android/iOS.
 - [ ] Decide separately whether the 13 currently unclassified source titles (650 records) should become selectable categories; do not add them without reviewing their intended map relevance.
+
+
+## Teacher alias search regression tests — 2026-12-17
+- [ ] Search `Bawa` and confirm Khurshed Batliwala courses appear.
+- [ ] Search `Bawa Dinesh` and confirm only courses listing both Khurshed Batliwala and Dinesh Ghodke appear.
+- [ ] Search `Khurshed Batliwala` and `Dinesh Ghodke` independently.
+- [ ] Search `Kashi`, `Kashi Bhaiya`, `Dinesh Kashikar`, and `Swami Kaushik`; confirm they resolve to Swami Kaushik's courses.
+- [ ] Combine aliases with city and course terms, e.g. `Bawa Dinesh in Pune` and `IP with Kashi Bhaiya`.
