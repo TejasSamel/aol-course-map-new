@@ -1641,9 +1641,13 @@
     }
 
     function courseMatchesSearchLocation(course, location) {
-      const locationText = [course.city, course.address, course.venue, course.location]
-        .map(value => clean(value).toLowerCase()).join(" ");
-      if (locationText.includes(location)) return true;
+      const cityText = clean(course.city).toLowerCase();
+      const addressText = [course.address, course.venue, course.location]
+        .map(value => clean(value).toLowerCase()).join(" ")
+        // Do not treat a district reference (for example "Indapur, Dist Pune")
+        // as if the course were located in Pune city.
+        .replace(/\\bdist(?:rict)?\\s+pune\\b/g, " ");
+      if (cityText.includes(location) || addressText.includes(location)) return true;
 
       // Many Pune courses use suburb names (for example Kothrud) in the
       // city/address fields rather than the parent city. Include the Pune
