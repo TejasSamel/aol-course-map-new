@@ -795,6 +795,7 @@
       });
 
       map.addLayer(markerCluster);
+      map.on("zoomend moveend", arrangeVisibleCourseLabels);
     }
 
     function startLiveLocation() {
@@ -1229,7 +1230,27 @@
             direction: "top",
             offset: [0, -8],
             className: "date-label-tooltip",
-            opacity: 1
+            opacity: 1,
+            interactive: true
+          });
+          marker.on("tooltipopen", event => {
+            const element = event.tooltip.getElement();
+            if (!element || element.dataset.courseClickBound === "true") return;
+            element.dataset.courseClickBound = "true";
+            element.style.cursor = "pointer";
+            element.setAttribute("role", "button");
+            element.setAttribute("tabindex", "0");
+            element.addEventListener("click", clickEvent => {
+              clickEvent.preventDefault();
+              clickEvent.stopPropagation();
+              marker.openPopup();
+            });
+            element.addEventListener("keydown", keyEvent => {
+              if (keyEvent.key === "Enter" || keyEvent.key === " ") {
+                keyEvent.preventDefault();
+                marker.openPopup();
+              }
+            });
           });
         }
 
@@ -1237,6 +1258,45 @@
       });
     }
 
+    function arrangeVisibleCourseLabels() {
+      if (!map || !courseMarkerEntries.length) return;
+      const visible = courseMarkerEntries.filter(entry => activeMapMarkers.has(entry.marker) && entry.marker.getTooltip() && map.getBounds().pad(0.05).contains([entry.lat, entry.lng]));
+      const groups = new Map();
+      visible.forEach(entry => {
+        const point = map.latLngToContainerPoint([entry.lat, entry.lng]);
+        const key = Math.round(point.x / 52) + ":" + Math.round(point.y / 52);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push({entry, point});
+      });
+      groups.forEach(group => {
+        if (group.length === 1) {
+          const tooltip = group[0].entry.marker.getTooltip();
+          tooltip.options.offset = L.point(0, -8);
+          tooltip.update();
+          return;
+        }
+        const ordered = group.slice().sort((a,b) => {
+          const ta = getCoursePresentation(a.entry.course)?.label || "";
+          const tb = getCoursePresentation(b.entry.course)?.label || "";
+          return tb.length - ta.length;
+        });
+        const columns = Math.min(3, Math.ceil(Math.sqrt(ordered.length)));
+        const cellWidth = 150;
+        const cellHeight = 58;
+        const centerX = group.reduce((sum,item) => sum + item.point.x,0) / group.length;
+        const centerY = group.reduce((sum,item) => sum + item.point.y,0) / group.length;
+        ordered.forEach((item,index) => {
+          const row = Math.floor(index / columns);
+          const col = index % columns;
+          const rows = Math.ceil(ordered.length / columns);
+          const targetX = centerX + (col - (Math.min(columns, ordered.length) - 1) / 2) * cellWidth;
+          const targetY = centerY - 64 - row * cellHeight - (rows - 1) * 12;
+          const tooltip = item.entry.marker.getTooltip();
+          tooltip.options.offset = L.point(targetX - item.point.x, targetY - item.point.y + cellHeight);
+          tooltip.update();
+        });
+      });
+    }
     function courseMatches(course, searchTerm) {
       return !searchTerm || (courseSearchTextCache.get(course) || "").includes(searchTerm);
     }
@@ -1295,6 +1355,7 @@
       if (markersToRemove.length) markerCluster.removeLayers(markersToRemove);
       if (markersToAdd.length) markerCluster.addLayers(markersToAdd);
       activeMapMarkers = nextMarkerSet;
+      arrangeVisibleCourseLabels();
 
       document.getElementById("stats").textContent =
         `${shown} of ${selectableCourseCount} courses`;
