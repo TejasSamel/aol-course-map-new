@@ -187,6 +187,10 @@
   }
   .course-filter-option:hover { background:#f3f7fb; }
   .course-filter-option input { width:17px; height:17px; margin:0; accent-color:#1671b8; flex:0 0 auto; }
+  .course-filter-swatch {
+    width:11px; height:11px; margin:3px 0 0 1px; border-radius:50%;
+    flex:0 0 11px; box-shadow:0 0 0 2px rgba(255,255,255,.95), 0 0 0 3px rgba(16,24,40,.10);
+  }
 
   .map-actions {
 	  pointer-events: auto;
@@ -1441,15 +1445,27 @@
         checkbox.value = category;
         checkbox.checked = selectedCourseCategories.has(category);
         checkbox.id = "courseFilterOption" + index;
+        // Use a real marker colour from this category so the selector visually
+        // connects to the colours users see on the map.
+        const representativeCourse = allCourses.find(course => {
+          const presentation = getCoursePresentation(course);
+          return presentation && presentation.category === category;
+        });
+        const categoryColor = representativeativeCourseColor(representativeCourse);
+        checkbox.style.accentColor = categoryColor;
         checkbox.addEventListener("change", () => {
           if (checkbox.checked) selectedCourseCategories.add(category);
           else selectedCourseCategories.delete(category);
           updateCourseFilterLabel();
           renderMarkers();
         });
+        const swatch = document.createElement("span");
+        swatch.className = "course-filter-swatch";
+        swatch.style.backgroundColor = categoryColor;
         const text = document.createElement("span");
         text.textContent = category;
         label.appendChild(checkbox);
+        label.appendChild(swatch);
         label.appendChild(text);
         optionsContainer.appendChild(label);
       });
