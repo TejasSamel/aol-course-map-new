@@ -80,3 +80,8 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ## Direct teacher-name search — 2026-12-17
 - [ ] Browser-test `DSN Anand Rajendran` and `Anand Rajendran` without a `with`/`by` connector.
 - [ ] Compare with `DSN with Anand Rajendran` and test direct teacher + city combinations.
+
+
+## Partial direct teacher-name matching — 2026-12-17
+- [ ] Browser-test `DSN Amol`, `DSN Amol Wagle`, `DSN with Amol`, and `Amol Pune`.
+- [ ] Check whether common first names produce multiple relevant results without harming city parsing.
