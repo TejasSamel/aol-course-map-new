@@ -97,3 +97,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify labels do not cover nearby pins and connectors point to the correct marker.
 - [ ] Check map edges and mobile viewport for label clipping.
 - [ ] Investigate any marker without a visible course/date label in the supplied screenshot.
+
+
+## Cluster zoom connector fix — 2026-12-17
+- [ ] Clear search at country zoom and confirm no connector lines remain.
+- [ ] Zoom into a city and confirm only individual visible markers receive collision labels/connectors.
+- [ ] Check transition around zoom 8–10 and mobile map behaviour.
