@@ -767,6 +767,7 @@
     let selectedCourseCategories = new Set();
     const coursePresentationCache = new WeakMap();
     const courseSearchTextCache = new WeakMap();
+    let knownTeacherSearchNames = [];
     let selectableCourseCount = 0;
     let markerCluster;
     let map;
@@ -1311,7 +1312,11 @@
     }
 
     function prepareSearchIndexes() {
+      const teacherNames = new Set();
       allCourses.forEach(course => {
+        clean(course.teachers).split(/[,;|&]+/).map(name => clean(name)).filter(name => name.length >= 3).forEach(name => {
+          teacherNames.add(name.toLowerCase());
+        });
         const searchText = [
           course.course_id,
           course.id,
@@ -1331,6 +1336,7 @@
         ].map(clean).join(" ").toLowerCase();
         courseSearchTextCache.set(course, searchText);
       });
+      knownTeacherSearchNames = [...teacherNames].sort((a, b) => b.length - a.length);
     }
 
         // Safety filter for the currently published dataset. The build script also
@@ -1671,6 +1677,22 @@
         remaining = remaining.replace(teacherMatch[0], " ");
       } else {
         remaining = remaining.replace(/\b(?:with|by|teacher|instructor)\s*$/i, " ");
+        // Also recognise a teacher name typed directly, without "with" or "by".
+        // Match against actual teacher names in the loaded course data so city
+        // and other remaining filters are not mistaken for instructor names.
+        const normalizedRemaining = " " + remaining.replace(/\s+/g, " ").trim() + " ";
+        const directTeacher = knownTeacherSearchNames.find(name =>
+          normalizedRemaining.includes(" " + name + " ")
+        );
+        if (directTeacher) {
+          teacher = directTeacher;
+          remaining = remaining.replace(new RegExp("\\b" + directTeacher.split(" ").map(word => word.replace(/[.*+?^$\{\}()|[\]\\]/g, "\\      if (teacherMatch) {
+        teacher = teacherMatch[1].trim();
+        remaining = remaining.replace(teacherMatch[0], " ");
+      } else {
+        remaining = remaining.replace(/\b(?:with|by|teacher|instructor)\s*$/i, " ");
+      }")).join("\\s+") + "\\b", "i"), " ");
+        }
       }
 
       const languageAliases = {
