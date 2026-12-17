@@ -111,3 +111,8 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 
 ## Gujarat spelling normalization — 2026-12-17
 - [ ] Browser-test `with Alka didi in Gujarat`, `with Alka didi in Gujrat`, and `Alka in Gujrat`; verify identical Vadodara match counts.
+
+
+## IP teacher search alias — 2026-12-17
+- [ ] Browser-test `IP with Shreya`, `IP Shreya`, and `IP with Shreya in Mumbai`.
+- [ ] Confirm IP matches IP Junior, IP Kids, IP Teens and IP2, without matching unrelated courses.
