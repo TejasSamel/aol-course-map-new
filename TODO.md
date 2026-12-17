@@ -116,3 +116,10 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ## IP teacher search alias — 2026-12-17
 - [ ] Browser-test `IP with Shreya`, `IP Shreya`, and `IP with Shreya in Mumbai`.
 - [ ] Confirm IP matches IP Junior, IP Kids, IP Teens and IP2, without matching unrelated courses.
+
+
+## Mobile readiness — 2026-12-17
+- [ ] Test Android Chrome portrait/landscape: keyboard opens/closes, search, course dropdown, Near Me, zoom and popups.
+- [ ] Test iPhone Safari portrait/landscape: safe-area spacing, no input auto-zoom, keyboard-aware panel, map gestures and zoom controls.
+- [ ] Test narrow 320px viewport and short landscape viewport; check no clipping or overlapping controls.
+- [ ] Confirm PWA install/standalone display and service-worker update behaviour on both platforms.
