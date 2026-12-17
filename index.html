@@ -734,6 +734,7 @@
     let indiaFocusOverlay = null;
     let indiaBoundaryLayer = null;
     let indiaBoundaryFeature = null;
+    let indiaBoundaryReady = null;
     // Keep the currently displayed marker set so searches only add/remove
     // changed markers instead of clearing and rebuilding the whole cluster.
     let activeMapMarkers = new Set();
@@ -841,7 +842,7 @@
         attribution: "&copy; OpenStreetMap contributors"
       }).addTo(map);
 
-      initIndiaFocus();
+      indiaBoundaryReady = initIndiaFocus();
 
      markerCluster = L.markerClusterGroup({
         showCoverageOnHover: false,
@@ -1194,6 +1195,21 @@
 
         // Safety filter for the currently published dataset. The build script also
     // excludes these venues; remove this guard after the next data rebuild.
+    function isInsideIndia(course) {
+      const lat = parseFloat(course.final_map_latitude);
+      const lng = parseFloat(course.final_map_longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng) || !indiaBoundaryFeature || !window.turf) return false;
+
+      // Use the dissolved India national boundary, not a rectangular
+      // latitude/longitude box, so coastlines and Ladakh are handled correctly.
+      try {
+        return turf.booleanPointInPolygon(turf.point([lng, lat]), indiaBoundaryFeature);
+      } catch (error) {
+        console.warn("Could not validate course coordinates against India boundary:", error);
+        return false;
+      }
+    }
+
     function isAshramVenue(course) {
       const venues = [
         clean(course.address).split(",")[0].trim(),
@@ -1589,7 +1605,16 @@
         }
 
         const fetchedCourses = await response.json();
-        allCourses = fetchedCourses.filter(course => !isAshramVenue(course));
+
+        // The map is India-only. Validate plotted coordinates against the
+        // actual national boundary to exclude overseas and mis-geocoded records.
+        // Wait for the boundary geometry before filtering, so no outside markers
+        // can flash briefly while the map is loading.
+        if (indiaBoundaryReady) await indiaBoundaryReady;
+        const nonAshramCourses = fetchedCourses.filter(course => !isAshramVenue(course));
+        allCourses = nonAshramCourses.filter(isInsideIndia);
+        const outsideIndiaCount = nonAshramCourses.length - allCourses.length;
+        console.info(`India-only map: ${allCourses.length} courses retained; ${outsideIndiaCount} records outside India or with invalid coordinates excluded.`);
         selectableCourseCount = allCourses.filter(course => !!getCoursePresentation(course)).length;
         populateCourseFilter();
 
