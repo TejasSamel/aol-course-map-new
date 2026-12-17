@@ -1353,16 +1353,22 @@
 
       const occupied = [];
       const candidatesFor = (point, width, height) => [
-        { x: point.x - width / 2, y: point.y - height - 24 },
-        { x: point.x - width - 20, y: point.y - height / 2 },
-        { x: point.x + 20, y: point.y - height / 2 },
-        { x: point.x - width / 2, y: point.y + 22 },
-        { x: point.x - width - 22, y: point.y - height - 20 },
-        { x: point.x + 22, y: point.y - height - 20 },
-        { x: point.x - width - 22, y: point.y + 20 },
-        { x: point.x + 22, y: point.y + 20 },
-        { x: point.x - width / 2, y: point.y - height - 48 },
-        { x: point.x - width / 2, y: point.y + 42 }
+        // First try compact placements close to the pin.
+        { x: point.x - width / 2, y: point.y - height - 8 },
+        { x: point.x - width - 8, y: point.y - height / 2 },
+        { x: point.x + 8, y: point.y - height / 2 },
+        { x: point.x - width / 2, y: point.y + 8 },
+        { x: point.x - width - 10, y: point.y - height - 8 },
+        { x: point.x + 10, y: point.y - height - 8 },
+        { x: point.x - width - 10, y: point.y + 8 },
+        { x: point.x + 10, y: point.y + 8 },
+        // Expand only when the nearby positions are occupied.
+        { x: point.x - width / 2, y: point.y - height - 22 },
+        { x: point.x - width - 18, y: point.y - height / 2 },
+        { x: point.x + 18, y: point.y - height / 2 },
+        { x: point.x - width / 2, y: point.y + 20 },
+        { x: point.x - width / 2, y: point.y - height - 42 },
+        { x: point.x - width / 2, y: point.y + 38 }
       ];
 
       const intersects = (a, b) =>
@@ -1407,12 +1413,16 @@
           let bestScore = Infinity;
           options.forEach(candidate => {
             const box = { ...candidate, width: item.width, height: item.height };
-            const score = occupied.reduce((total, other) => {
-              if (!intersects(box, other)) return total;
+            const overlapPenalty = occupied.reduce((total, other) => {
               const overlapX = Math.max(0, Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x));
               const overlapY = Math.max(0, Math.min(box.y + box.height, other.y + other.height) - Math.max(box.y, other.y));
               return total + overlapX * overlapY;
             }, 0);
+            const dx = candidate.x + item.width / 2 - markerPoint.x;
+            const dy = candidate.y + item.height + 10 - markerPoint.y;
+            // Prefer staying near the marker, while strongly discouraging
+            // large overlaps that would make another course label unreadable.
+            const score = overlapPenalty * 12 + dx * dx + dy * dy;
             if (score < bestScore) { bestScore = score; chosen = candidate; }
           });
         }
@@ -1425,8 +1435,8 @@
         ]);
         item.tooltip.setLatLng(labelAnchor);
 
-        const moved = Math.abs((chosen.x + item.width / 2) - markerPoint.x) > 8 ||
-          Math.abs((chosen.y + item.height + 10) - markerPoint.y) > 22;
+        const moved = Math.abs((chosen.x + item.width / 2) - markerPoint.x) > 12 ||
+          Math.abs((chosen.y + item.height + 10) - markerPoint.y) > 18;
         if (moved) {
           const edgePoint = map.containerPointToLatLng([
             Math.max(chosen.x, Math.min(markerPoint.x, chosen.x + item.width)),
