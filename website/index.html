@@ -1681,7 +1681,7 @@
       };
       let language = "";
       for (const [name, code] of Object.entries(languageAliases)) {
-        const pattern = new RegExp("\\\\b(?:in\\\\s+)?" + name + "\\\\b", "i");
+        const pattern = new RegExp("\\b(?:in\\\\s+)?" + name + "\\\\b", "i");
         if (pattern.test(remaining)) {
           language = code;
           remaining = remaining.replace(pattern, " ");
@@ -1717,12 +1717,12 @@
 
       if (!dateRange) {
         const monthNames = ["january","february","march","april","may","june","july","august","september","october","november","december"];
-        const monthIndex = monthNames.findIndex(name => new RegExp("\\\\b" + name + "\\\\b", "i").test(remaining));
+        const monthIndex = monthNames.findIndex(name => new RegExp("\\b" + name + "\\\\b", "i").test(remaining));
         if (monthIndex >= 0) {
           let year = today.getFullYear();
           if (monthIndex < today.getMonth()) year++;
           dateRange = { from: new Date(year, monthIndex, 1), to: new Date(year, monthIndex + 1, 0) };
-          remaining = remaining.replace(new RegExp("\\\\b" + monthNames[monthIndex] + "\\\\b", "i"), " ");
+          remaining = remaining.replace(new RegExp("\\b" + monthNames[monthIndex] + "\\\\b", "i"), " ");
         } else {
           const dateMatch = remaining.match(/\b(?:from|starting|starts?)?\s*(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?\b/i);
           if (dateMatch) {
