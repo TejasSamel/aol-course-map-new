@@ -1678,8 +1678,8 @@
       // Treat connector words and common AOL honorifics as optional decoration.
       // Teacher identification then follows one consistent path, whether the
       // query says "Alka", "with Alka", or "Alka didi".
-      remaining = remaining.replace(/\\b(?:with|by|teacher|instructor)\\b/gi, " ");
-      const normalizedRemaining = " " + remaining.replace(/\\s+/g, " ").trim() + " ";
+      remaining = remaining.replace(/\b(?:with|by|teacher|instructor)\b/gi, " ");
+      const normalizedRemaining = " " + remaining.replace(/\s+/g, " ").trim() + " ";
       const directTeacher = knownTeacherSearchNames.find(name =>
         normalizedRemaining.includes(" " + name + " ")
       );
@@ -1691,11 +1691,11 @@
         }
       } else {
         const remainingWords = remaining.toLowerCase().match(/[a-z]+/g) || [];
-        const teacherWords = new Set(knownTeacherSearchNames.flatMap(name => name.split(/\\s+/)));
+        const teacherWords = new Set(knownTeacherSearchNames.flatMap(name => name.split(/\s+/)));
         const partialTeacher = remainingWords.find(word => word.length >= 3 && teacherWords.has(word));
         if (partialTeacher) {
           teacher = partialTeacher;
-          remaining = remaining.replace(new RegExp("\\\\b" + partialTeacher + "\\\\b", "i"), " ");
+          remaining = remaining.replace(new RegExp("\\b" + partialTeacher + "\\b", "i"), " ");
         }
       }
 
