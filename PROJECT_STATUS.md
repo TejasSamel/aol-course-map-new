@@ -171,3 +171,7 @@ Use the user's exact instruction:
 
 ## IP teacher search alias — 17 December 2026
 - Added standalone `IP` as a smart-search alias for the existing `Kids Programs` category so it can be combined with teacher and city filters. Browser verification pending.
+
+
+## Mobile usability pass — 17 December 2026
+- Added safe-area and dynamic viewport support, keyboard-aware floating controls, larger touch targets, visible touch-friendly zoom controls, map resize/orientation handling, and compact portrait/landscape rules. Root and website HTML copies synchronized. Must still verify on real Android and iPhone devices; production untouched.
