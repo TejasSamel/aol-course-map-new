@@ -391,12 +391,24 @@
     }
     .course-marker-dot {
       display:block;
-      width:16px;
-      height:16px;
-      border:2.5px solid #fff;
+      width:17px;
+      height:17px;
+      border:1.5px solid rgba(255,255,255,.98);
       border-radius:50%;
       box-sizing:border-box;
-      box-shadow:0 1px 4px rgba(15,23,42,.42);
+      background-image:
+        radial-gradient(circle at 32% 26%,
+          rgba(255,255,255,.98) 0%,
+          rgba(255,255,255,.58) 13%,
+          rgba(255,255,255,0) 34%),
+        radial-gradient(circle at 68% 76%,
+          rgba(0,0,0,.38) 0%,
+          rgba(0,0,0,.12) 34%,
+          rgba(0,0,0,0) 68%);
+      box-shadow:
+        inset 0 1px 2px rgba(255,255,255,.65),
+        inset 0 -2px 3px rgba(0,0,0,.2),
+        0 1px 4px rgba(15,23,42,.38);
     }
     .pin-course-label { display:block; font-size:10px; font-weight:800; color:#183b56; }
     .pin-date-label { display:block; margin-top:2px; font-size:8.5px; font-weight:650; color:#667085; }
