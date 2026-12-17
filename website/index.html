@@ -1665,7 +1665,7 @@
       }
 
       let teacher = "";
-      const teacherMatch = remaining.match(/\b(?:with|by|teacher|instructor)\s+(.+)$/i);
+      const teacherMatch = remaining.match(/\b(?:with|by|teacher|instructor)\s+(.+?)(?=\s+(?:in|at|near|around|within|english|hindi|marathi|gujarati|bengali|kannada|tamil|telugu|malayalam|odia|punjabi|assamese|nepali|konkani|manipuri|today|tomorrow|this|next|from|starting)\b|$)/i);
       if (teacherMatch) {
         teacher = teacherMatch[1].trim();
         remaining = remaining.slice(0, teacherMatch.index);
@@ -1760,7 +1760,7 @@
     }
 
     function matchesFuzzySearch(course, searchTerm) {
-      const queryWords = clean(searchTerm).toLowerCase().split(/\s+/).filter(Boolean);
+      const queryWords = clean(searchTerm).toLowerCase().split(/\s+/).filter(word => word && !["in","at","near","with","by","the","a","an","course","courses","program","programs","for","on","from","starting"].includes(word));
       const searchableWords = (courseSearchTextCache.get(course) || "").split(/[^a-z0-9]+/).filter(Boolean);
       return queryWords.length > 0 && queryWords.every(word => searchableWords.some(candidate => fuzzyWordMatch(word, candidate)));
     }
