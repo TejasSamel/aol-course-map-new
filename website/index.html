@@ -831,23 +831,7 @@
           style: { color: "#174d37", weight: 2, opacity: 0.9, fillOpacity: 0 }
         }).addTo(map);
 
-        indiaFocusOverlay = document.createElement("div");
-        indiaFocusOverlay.setAttribute("aria-hidden", "true");
-        Object.assign(indiaFocusOverlay.style, {
-          position: "absolute",
-          inset: "0",
-          // Above Leaflet tile/overlay panes (200/400), below boundary and markers.
-          zIndex: "450",
-          pointerEvents: "none",
-          background: "rgba(245, 247, 249, 0.08)",
-          backdropFilter: "blur(4px) saturate(0.62) brightness(0.9)",
-          webkitBackdropFilter: "blur(4px) saturate(0.62) brightness(0.9)",
-          maskRepeat: "no-repeat",
-          webkitMaskRepeat: "no-repeat"
-        });
-        map.getContainer().appendChild(indiaFocusOverlay);
-        updateIndiaFocusMask();
-        map.on("moveend zoomend resize", updateIndiaFocusMask);
+        // Outside-country blur intentionally disabled; keep only the India outline.
       } catch (error) {
         console.error("India focus effect could not be applied:", error);
       }
