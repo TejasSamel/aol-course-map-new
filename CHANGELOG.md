@@ -147,3 +147,10 @@
 - Root and website HTML copies synchronized; PWA cache bumped to v4. Static source/data audit complete; live browser/staging verification remains required. Production untouched.
 
 - Added explicit vacation-only matching for searches such as `IP Junior Vacation Program` and `IP Kids Vacation`, so the remaining word is not misread as a city. Generic `IP` still returns all seven variants.
+
+
+## 17 December 2026 — AOL teacher community-name aliases
+- Added teacher query aliases: Bawa → Khurshed Batliwala; Bawa Dinesh → Khurshed Batliwala AND Dinesh Ghodke; Kashi / Kashi Bhaiya / Dinesh Kashikar → Swami Kaushik.
+- The Bawa Dinesh pair requires both canonical teacher names to be present in the course's teacher field, preventing a broad false match. Alias matching runs before generic honorific stripping so Kashi Bhaiya remains searchable.
+- Verified against current source data: Khurshed Batliwala and Dinesh Ghodke appear together in the same four course records; Swami Kaushik appears in two records. These are query aliases only; source records remain unchanged.
+- Root and website HTML copies synchronized. Static code/data checks passed; browser regression testing remains outstanding. Production untouched.
