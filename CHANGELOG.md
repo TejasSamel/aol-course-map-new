@@ -104,3 +104,8 @@
 ## 17 December 2026 — Teacher honorific normalization
 - Search input now ignores common Art of Living forms of address `ji`, `didi`, and `bhaiya` before parsing teacher names and other filters. For example, `Amol bhaiya`, `Amol ji`, and `Amol` resolve to the same teacher-name query. This affects query normalization only; source teacher names are not changed.
 - Root and website HTML copies synchronized. Static source validation only; staging/browser tests remain pending.
+
+
+## 17 December 2026 — Course label collision layout
+- Replaced group-centred grid placement with per-label candidate positioning around each label's own marker. Labels prefer the natural position and move only as far as needed to avoid other labels, avoid covering nearby pins, and remain within the map viewport. Connector lines point from shifted labels to their own pins; marker coordinates remain unchanged.
+- Root and website HTML copies synchronized. Browser/staging verification remains pending.
