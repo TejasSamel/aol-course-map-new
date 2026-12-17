@@ -73,3 +73,5 @@
 - Pune city matching now prioritizes coordinates when available, preventing out-of-city records (such as Lonavala labelled under Pune) from matching Pune-city searches.
 
 - Added `advance course`, `advanced course`, `advance meditation`, and `advanced meditation` as natural-language aliases for the existing Advance Meditation Program category; AMP behavior and source data remain unchanged.
+
+- Smart course search now parses `with`, `by`, and `teacher` clauses as instructor filters, separately from course and location filters. Combined course + teacher + location + duration filters are supported.
