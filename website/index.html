@@ -1599,30 +1599,35 @@
     }
 
     function parseSmartCourseSearch(rawQuery) {
-      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").split(" ").filter(Boolean).join(" ").trim();
+      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").split(" ").filter(Boolean).join(" ");
       if (!raw) return null;
-      const padded = " " + raw + " ";
       const aliases = [
         { category: "Advance Meditation Program", terms: ["advanced meditation program", "advance meditation program", "amp"] },
-        { category: "Happiness Program", terms: ["happiness program", "rural happiness", "rural hp", "hp"] },
+        { category: "Happiness Program", terms: ["happiness program", "rural happiness program", "rural happiness", "rural hp", "hp"] },
         { category: "Sahaj Samadhi", terms: ["sahaj samadhi", "dhyana yoga", "sahaj"] },
         { category: "DSN", terms: ["dsn"] },
         { category: "VTP", terms: ["vtp"] },
         { category: "Kids Programs", terms: ["kids programs", "ip kids", "ip junior", "ip teens", "medha yoga"] },
         { category: "Sri Sri Yoga Courses", terms: ["sri sri yoga", "yoga ttc"] },
-        { category: "SSSK", terms: ["sri sri sanskar", "sssk"] }
+        { category: "SSSK", terms: ["sri sri sanskar", "sssk"] },
+        { category: "Blessings Program", terms: ["blessings program", "blessing program", "blessings course", "blessing course", "blessings", "blessing"] },
+        { category: "Wellness Program", terms: ["wellness program", "quit tobacco"] },
+        { category: "Eternity", terms: ["eternity process", "eternity"] },
+        { category: "Shakti Kriya", terms: ["shakti kriya"] }
       ];
 
       for (const alias of aliases) {
         for (const term of alias.terms) {
-          if (!padded.includes(" " + term + " ")) continue;
-          let remainder = padded.replace(" " + term + " ", " ");
-          ["in", "at", "near", "around", "for", "course", "courses"].forEach(word => {
-            remainder = remainder.replace(" " + word + " ", " ");
+          const padded = " " + raw + " ";
+          const needle = " " + term + " ";
+          if (!padded.includes(needle)) continue;
+          let location = padded.replace(needle, " ");
+          ["in", "at", "near", "around", "within", "course", "courses", "program", "programs"].forEach(word => {
+            location = location.replace(new RegExp("\\b" + word + "\\b", "g"), " ");
           });
-          remainder = remainder.split(" ").filter(Boolean).join(" ").trim();
-          const cityMatch = citySuggestionIndex.find(item => item.city.toLowerCase() === remainder);
-          if (cityMatch) return { category: alias.category, city: cityMatch.city };
+          location = location.split(" ").filter(Boolean).join(" ").trim();
+          if (location) return { category: alias.category, location };
+          return { category: alias.category, location: "" };
         }
       }
       return null;
@@ -1632,7 +1637,10 @@
       if (smartSearch) {
         const presentation = getCoursePresentation(course);
         if (!presentation || presentation.category !== smartSearch.category) return false;
-        return clean(course.city).toLowerCase() === smartSearch.city.toLowerCase();
+        if (!smartSearch.location) return true;
+        const locationText = [course.city, course.address, course.venue, course.location]
+          .map(value => clean(value).toLowerCase()).join(" ");
+        return locationText.includes(smartSearch.location);
       }
       return !searchTerm || (courseSearchTextCache.get(course) || "").includes(searchTerm);
     }
@@ -1644,7 +1652,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + (smartSearch ? smartSearch.category + "@" + smartSearch.city : "") + "|" + selectedCategoriesKey;
+      const filterKey = searchTerm + "|" + (smartSearch ? smartSearch.category + "@" + smartSearch.location : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
