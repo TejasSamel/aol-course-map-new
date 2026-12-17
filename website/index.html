@@ -886,7 +886,6 @@
       "VTP",
       "Sanyam 1",
       "Sanyam 2",
-      "YLTP / WLTP",
       "Sri Sri Yoga Courses",
       "Blessings Program",
       "Wellness Program",
@@ -906,6 +905,8 @@
           : /foundation/.test(t) ? "SSSK Foundation" : "SSSK Program";
         return { category: "SSSK", label };
       }
+      if (/^yltp\b/.test(t)) return { category: "Happiness Program", label: "YLTP" };
+      if (/^wltp\b/.test(t)) return { category: "Happiness Program", label: "WLTP" };
       if (/happiness/.test(t)) {
         return { category: "Happiness Program", label: /youth/.test(t) ? "Happiness – Youth" : /rural/.test(t) ? "Rural Happiness" : "Happiness Program" };
       }
@@ -934,9 +935,6 @@
       if (/^dsn\b/.test(t) || /\bdsn youth\b/.test(t)) return { category: "DSN", label: /youth/.test(t) ? "DSN Youth" : "DSN" };
       if (/^vtp\b|rural vtp/.test(t)) return { category: "VTP", label: /rural/.test(t) ? "Rural VTP" : "VTP" };
       if (/sanyam/.test(t)) return { category: /\blevel\s*2\b|\bsanyam\s*2\b/.test(t) ? "Sanyam 2" : "Sanyam 1", label: /\blevel\s*2\b|\bsanyam\s*2\b/.test(t) ? "Sanyam 2" : "Sanyam 1" };
-      if (/^yltp\b/.test(t)) return { category: "YLTP / WLTP", label: "YLTP" };
-      if (/^wltp\b/.test(t)) return { category: "YLTP / WLTP", label: "WLTP" };
-
       if (/blessing/.test(t)) return { category: "Blessings Program", label: "Blessings Program" };
       if (/wellness program|wp-su/.test(t)) return { category: "Wellness Program", label: /substance|wp-su|rehab/.test(t) ? "Wellness – Substance Users" : "Wellness Program" };
       if (/eternity process/.test(t)) return { category: "Eternity", label: "Eternity" };
