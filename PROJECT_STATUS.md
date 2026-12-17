@@ -136,3 +136,8 @@ Use the user's exact instruction:
 - Expanded course-title classification so `Advance Course` and both `Advance/Advanced Meditation Program` title variants map to the Advance Meditation Program category.
 - Corrected teacher-clause extraction so trailing location, language and date filters are preserved instead of being discarded.
 - Root and website HTML copies are synchronized. Static validation is complete; browser/staging verification remains outstanding. No refresh workflow or production files were touched.
+
+
+## Direct teacher-name search — 17 December 2026
+- Smart search now indexes instructor names from loaded course records and recognizes direct-name queries after a course alias, without requiring `with` or `by`.
+- The parser preserves trailing location, language and date filters after extracting a known instructor. Browser/staging verification remains pending.
