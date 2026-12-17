@@ -67,3 +67,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify search placeholder and single-line Course Type control on narrow Android/iOS screens.
 
 - [ ] Browser-test `DSN`, `DSN with`, and `DSN with Amol Wagle` after regex correction.
+
+- [ ] Browser-test teacher-only, language, date-range, and typo-tolerant searches across representative courses.
