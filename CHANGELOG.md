@@ -178,3 +178,9 @@
 - Root cause: Cloudflare Pages serves the `website/` output directory, but the new `ashrams.json` and `ashram-landmark.jpg` had only been added at the repository root. The deployed site therefore could not fetch the registry or marker image.
 - Copied both assets into `website/`, preserving the root copies as well.
 - No course data, map search, course markers, production repository or production deployment was changed.
+
+## 17 December 2026 — Ashram landmark image rendering fix
+- Replaced the relative image URL inside Leaflet div icons with an embedded JPEG data URI. This removes path and stale-asset-cache dependency for the shared Vishalakshi Mantap marker image.
+- Synchronized root and `website/index.html`; both contain the same embedded image.
+- Bumped the PWA cache to v5 and synchronized service-worker copies so clients discard the previous cache.
+- Confirmed the embedded source image is a valid JPEG thumbnail. Await staging browser verification of the rendered circular photo markers.
