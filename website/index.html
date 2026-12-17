@@ -839,17 +839,14 @@
     }
 
     function initMap() {
+      // Start focused on India, but allow users to pan out to neighbouring
+      // countries. The India mask keeps the national territory crisp.
       map = L.map("map", {
-		zoomControl: false,
-        // Keep navigation focused on India, including island territories.
-        maxBounds: [
-          [5.0, 67.0],
-          [38.0, 99.0]
-        ],
-        maxBoundsViscosity: 1      }).setView([22.8, 82.0], 5);
+        zoomControl: false
+      }).setView([22.8, 82.0], 5);
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        minZoom: 4.5,
+        minZoom: 3,
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap contributors"
       }).addTo(map);
