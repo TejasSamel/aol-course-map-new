@@ -153,3 +153,5 @@ Use the user's exact instruction:
 
 ## Course label collision layout — 17 December 2026
 - Replaced group-centred grid positioning with least-displacement candidate placement around each marker. Labels avoid overlapping other labels and covering nearby pins where possible; shifted labels receive connectors to their own markers. Browser/staging verification pending.
+
+- Collision detection uses spatial buckets to limit checks to nearby labels and pins; full-dataset scans are avoided for each candidate position. Browser/staging performance verification remains pending.
