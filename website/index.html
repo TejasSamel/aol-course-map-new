@@ -994,9 +994,9 @@
       if (/^yltp\b/.test(t)) return { category: "Happiness Program", label: "YLTP" };
       if (/^wltp\b/.test(t)) return { category: "Happiness Program", label: "WLTP" };
       if (/happiness/.test(t)) {
-        return { category: "Happiness Program", label: /youth/.test(t) ? "Happiness – Youth" : /rural/.test(t) ? "Rural Happiness" : "Happiness Program" };
+        return { category: "Happiness Program", label: /youth/.test(t) ? "HP – Youth" : /rural/.test(t) ? "Rural HP" : "HP" };
       }
-      if (/sahaj samadhi|dhyana yoga/.test(t)) return { category: "Sahaj Samadhi", label: "Sahaj Samadhi" };
+      if (/sahaj samadhi|dhyana yoga/.test(t)) return { category: "Sahaj Samadhi", label: "Sahaj" };
       if (/^(ip\s?(kids|junior|teens|2)|ip\s?(kids|junior|teens)|ip2)\b/.test(t) || /\bip\s?(kids|junior|teens|2)\b/.test(t)) {
         const label = /ip\s?kids/.test(t) ? "IP Kids" : /ip\s?junior/.test(t) ? "IP Junior" : /ip\s?teens/.test(t) ? "IP Teens" : "IP2";
         return { category: "Kids Programs", label };
@@ -1015,7 +1015,7 @@
           : /rural/.test(t) ? "Rural AMP"
           : /youth/.test(t) ? "Youth AMP"
           : /weekly/.test(t) ? "Weekly AMP"
-          : duration ? duration[1] + "-Day AMP" : "AMP";
+          : duration && duration[1] !== "4" ? duration[1] + "-Day AMP" : "AMP";
         return { category: "Advance Meditation Program", label };
       }
       if (/^dsn\b/.test(t) || /\bdsn youth\b/.test(t)) return { category: "DSN", label: /youth/.test(t) ? "DSN Youth" : "DSN" };
@@ -1699,7 +1699,7 @@
         swatch.className = "course-filter-swatch";
         swatch.style.backgroundColor = categoryColor;
         const text = document.createElement("span");
-        text.textContent = category;
+        text.textContent = category === "SSSK" ? "Sri Sri Sanskar" : category;
         label.appendChild(checkbox);
         label.appendChild(swatch);
         label.appendChild(text);
