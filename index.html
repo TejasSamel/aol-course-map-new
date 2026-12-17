@@ -1706,7 +1706,8 @@
     }
 
     function parseSmartCourseSearch(rawQuery) {
-      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").replace(/\b(?:ji|didi|bhaiya)\b/g, " ").split(/\s+/).filter(Boolean).join(" ");
+      // Keep "bhaiya" until teacher aliases are checked (e.g. "Kashi Bhaiya").
+      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").replace(/\b(?:ji|didi)\b/g, " ").split(/\s+/).filter(Boolean).join(" ");
       if (!raw) return null;
 
       let remaining = " " + raw + " ";
@@ -1759,29 +1760,44 @@
       }
 
       let teacher = "";
-      // Treat connector words and common AOL honorifics as optional decoration.
-      // Teacher identification then follows one consistent path, whether the
-      // query says "Alka", "with Alka", or "Alka didi".
+      let teacherAll = [];
+      // AOL community names map to canonical teacher names in the course data.
+      // Check the longest alias first: Bawa Dinesh refers to both teachers.
+      const teacherAliases = [
+        { query: "bawa dinesh", teachers: ["khurshed batliwala", "dinesh ghodke"] },
+        { query: "dinesh kashikar", teachers: ["swami kaushik"] },
+        { query: "kashi bhaiya", teachers: ["swami kaushik"] },
+        { query: "kashi", teachers: ["swami kaushik"] },
+        { query: "bawa", teachers: ["khurshed batliwala"] }
+      ];
       remaining = remaining.replace(/\b(?:with|by|teacher|instructor)\b/gi, " ");
-      const normalizedRemaining = " " + remaining.replace(/\s+/g, " ").trim() + " ";
-      const directTeacher = knownTeacherSearchNames.find(name =>
-        normalizedRemaining.includes(" " + name + " ")
-      );
-      if (directTeacher) {
-        teacher = directTeacher;
-        const teacherIndex = remaining.toLowerCase().indexOf(directTeacher);
-        if (teacherIndex >= 0) {
-          remaining = remaining.slice(0, teacherIndex) + " " + remaining.slice(teacherIndex + directTeacher.length);
-        }
+      let normalizedRemaining = " " + remaining.replace(/\s+/g, " ").trim() + " ";
+      const matchedAlias = teacherAliases.find(alias => normalizedRemaining.includes(" " + alias.query + " "));
+      if (matchedAlias) {
+        teacherAll = matchedAlias.teachers;
+        teacher = teacherAll[0];
+        const aliasIndex = remaining.toLowerCase().indexOf(matchedAlias.query);
+        if (aliasIndex >= 0) remaining = remaining.slice(0, aliasIndex) + " " + remaining.slice(aliasIndex + matchedAlias.query.length);
       } else {
-        const remainingWords = remaining.toLowerCase().match(/[a-z]+/g) || [];
-        const teacherWords = new Set(knownTeacherSearchNames.flatMap(name => name.split(/\s+/)));
-        const partialTeacher = remainingWords.find(word => word.length >= 3 && teacherWords.has(word));
-        if (partialTeacher) {
-          teacher = partialTeacher;
-          remaining = remaining.replace(new RegExp("\\b" + partialTeacher + "\\b", "i"), " ");
+        const directTeacher = knownTeacherSearchNames.find(name => normalizedRemaining.includes(" " + name + " "));
+        if (directTeacher) {
+          teacher = directTeacher;
+          teacherAll = [directTeacher];
+          const teacherIndex = remaining.toLowerCase().indexOf(directTeacher);
+          if (teacherIndex >= 0) remaining = remaining.slice(0, teacherIndex) + " " + remaining.slice(teacherIndex + directTeacher.length);
+        } else {
+          const remainingWords = remaining.toLowerCase().match(/[a-z]+/g) || [];
+          const teacherWords = new Set(knownTeacherSearchNames.flatMap(name => name.split(/\s+/)));
+          const partialTeacher = remainingWords.find(word => word.length >= 3 && teacherWords.has(word));
+          if (partialTeacher) {
+            teacher = partialTeacher;
+            teacherAll = [partialTeacher];
+            remaining = remaining.replace(new RegExp("\\b" + partialTeacher + "\\b", "i"), " ");
+          }
         }
       }
+      // Strip honorifics after checking aliases that contain them.
+      remaining = remaining.replace(/\b(?:ji|didi|bhaiya)\b/gi, " ");
 
       const languageAliases = {
         english: "en", hindi: "hi", marathi: "mr", gujarati: "gu",
@@ -1856,7 +1872,7 @@
       location = locationAliases[location] || location;
 
       if (!category && !teacher && !language && !dateRange && !durationDays) return null;
-      return { category, subtype, vacationOnly, location, durationDays, teacher, language, dateRange };
+      return { category, subtype, vacationOnly, location, durationDays, teacher, teacherAll, language, dateRange };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -1921,7 +1937,10 @@
           const durationPattern = new RegExp("\\b" + smartSearch.durationDays + "\\s*[- ]?\\s*days?\\b", "i");
           if (!durationPattern.test(clean(course.title))) return false;
         }
-        if (smartSearch.teacher && !clean(course.teachers).toLowerCase().includes(smartSearch.teacher)) return false;
+        if (smartSearch.teacherAll && smartSearch.teacherAll.length) {
+          const courseTeachers = clean(course.teachers).toLowerCase();
+          if (!smartSearch.teacherAll.every(name => courseTeachers.includes(name))) return false;
+        } else if (smartSearch.teacher && !clean(course.teachers).toLowerCase().includes(smartSearch.teacher)) return false;
         if (smartSearch.language) {
           const languages = clean(course.language).toLowerCase().split(/[,\s]+/).filter(Boolean);
           if (!languages.includes(smartSearch.language)) return false;
@@ -1945,7 +1964,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.vacationOnly, smartSearch.location, smartSearch.teacher, smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.vacationOnly, smartSearch.location, smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
