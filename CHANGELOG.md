@@ -111,3 +111,8 @@
 - Root and website HTML copies synchronized. Browser/staging verification remains pending.
 
 - Optimized collision checks with a screen-space spatial grid so each candidate position checks only nearby labels and pins rather than scanning the full marker set. This avoids multiplying the existing layout cost on large maps.
+
+
+## 17 December 2026 — Cluster zoom connector fix
+- Individual course-label collision layout now runs only at zoom 9 and above. At country/region zoom, the connector layer is cleared so clustered courses do not produce long cross-map lines. At closer zoom, only markers currently visible as individual markers are included; clustered child markers are excluded.
+- Root and website HTML copies synchronized. Browser/staging verification remains pending.
