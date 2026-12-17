@@ -107,3 +107,7 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 
 ## Unified teacher query parsing — 2026-12-17
 - [ ] Browser-test `alka didi in gujarat`, `with alka didi in gujarat`, `alka in gujarat`, and `with Alka Patel in Gujarat`; all should return the same Vadodara course.
+
+
+## Gujarat spelling normalization — 2026-12-17
+- [ ] Browser-test `with Alka didi in Gujarat`, `with Alka didi in Gujrat`, and `Alka in Gujrat`; verify identical Vadodara match counts.
