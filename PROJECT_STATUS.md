@@ -149,3 +149,7 @@ Use the user's exact instruction:
 
 ## Teacher honorific normalization — 17 December 2026
 - Smart search strips common address terms `ji`, `didi`, and `bhaiya` from the query before identifying teacher names or parsing remaining filters. Course source records remain unchanged. Browser/staging verification pending.
+
+
+## Course label collision layout — 17 December 2026
+- Replaced group-centred grid positioning with least-displacement candidate placement around each marker. Labels avoid overlapping other labels and covering nearby pins where possible; shifted labels receive connectors to their own markers. Browser/staging verification pending.
