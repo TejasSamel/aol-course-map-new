@@ -1,3 +1,11 @@
+# 17 December 2026
+
+- Replaced the single-choice course selector with a checkbox-based multi-select dropdown in both `index.html` and `website/index.html`.
+- Multiple course titles can be selected together; the map displays courses matching any selected title while retaining the City search.
+- Added selected-course count, a course-only Clear action, outside-click dismissal and reset behaviour.
+- Validation: both HTML copies are byte-identical; old single-select element is absent; multi-select state, union matching, checkbox population and reset wiring are present. Browser/staging interaction testing remains pending.
+- Work confined to `optimization`; production and data-refresh workflow untouched.
+
 # 15 December 2026
 
 - Changed Ashram handling: Ashram-hosted courses are now excluded at fetch time from normalized and raw fetched course outputs, filtered again during map preparation and manual-location merge, and excluded from public JSON generation using one shared `ashram_filter.py` detector.
