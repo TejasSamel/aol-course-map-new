@@ -1,18 +1,30 @@
 name: Update AOL Course Map
 
-'on':
+on:
   workflow_dispatch:
+  schedule:
+    # Daily at 8:00 AM India time (02:30 UTC)
+    - cron: "30 2 * * *"
+
+# Prevent overlapping refreshes from racing to publish the same data file.
+concurrency:
+  group: course-map-data-refresh
+  cancel-in-progress: false
+
 permissions:
   contents: write
+
 jobs:
   update-map:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout repo
+      - name: Checkout latest branch
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref_name }}
           token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -36,12 +48,6 @@ jobs:
       - name: Build minimized public map data
         run: python build_public_map_data.py
 
-      - name: Prepare public website folder
-        run: |
-          mkdir -p website
-          cp index.html website/index.html
-          cp service-worker.js website/service-worker.js
-
       - name: Get course count
         id: course_count
         shell: bash
@@ -50,11 +56,22 @@ jobs:
           UPDATED_AT=$(TZ='Asia/Kolkata' date '+%d %b %Y, %I:%M %p IST')
           echo "count=$COUNT" >> "$GITHUB_OUTPUT"
           echo "updated_at=$UPDATED_AT" >> "$GITHUB_OUTPUT"
+          echo "Prepared $COUNT courses at $UPDATED_AT"
 
-      - name: Commit updated website data
+      - name: Commit and publish refreshed data
+        shell: bash
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add website/index.html website/courses_for_map_final.json website/service-worker.js
-          git commit -m "Auto update map data" || echo "No changes to commit"
-          git push
+          git add website/courses_for_map_final.json
+
+          if git diff --cached --quiet; then
+            echo "No data changes to publish."
+            exit 0
+          fi
+
+          git commit -m "Auto update map data"
+
+          # Incorporate any UI or documentation commits made while data was being fetched.
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
