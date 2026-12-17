@@ -76,6 +76,14 @@ The workflow is configured for manual dispatch and has write permission to repos
 
 ## Frontend
 
+### India focus mask (17 December 2026)
+
+- `india-boundary-simplified.geojson` is loaded by both website copies. It contains 36 state/UT features; `turf.union(turf.featureCollection(...))` dissolves them into a national outline so state boundaries do not create seams.
+- The map initially opens centered on India at zoom 5. Do not add an India-only `maxBounds`: the map must allow panning to neighbouring countries so the outside-India blur is visible. Tile minimum zoom is 3.
+- `updateIndiaFocusMask()` projects the dissolved boundary into container pixels and applies an SVG mask to a viewport-sized backdrop-filter overlay. It refreshes on `moveend`, `zoomend` and `resize`; verify alignment during/after pan and zoom in a real browser.
+- `indiaBoundaryLayer` draws the national outline above the blurred surroundings. Verify the full northern outline, including Ladakh, on staging.
+- Keep root and `website/` HTML and boundary GeoJSON copies synchronized.
+
 - The inspected website uses Leaflet and marker clustering.
 - Course marker colours are generated consistently from course type keys.
 - A collapsible legend displays the most common course types.
