@@ -58,7 +58,7 @@
 		"count count"
 		"credit credit";
 	  gap: 8px;
-	  align-items: end;
+	  align-items: center;
 	  pointer-events: none;
 	  background: transparent;
 	  padding: 0;
@@ -67,6 +67,7 @@
 	}
 	
 .search-card {
+	  height: 54px;
 	  background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(248,252,255,.97));
 	  border-radius: 23px;
 	  box-shadow: 0 8px 24px rgba(31,76,112,.16), 0 2px 6px rgba(31,76,112,.08);
@@ -83,7 +84,8 @@
 	  display: flex;
 	  align-items: center;
 	  gap: 11px;
-	  padding: 14px 17px;
+	  height: 100%;
+	  padding: 0 17px;
 	}
 
     .search-icon {
@@ -163,7 +165,7 @@
   .course-filter-card { position: relative; overflow: visible; }
   .course-filter-trigger {
     display:flex; align-items:center; justify-content:space-between; gap:10px;
-    width:100%; min-width:0; height:52px; padding:0 18px; border:1px solid rgba(255,255,255,.98);
+    width:100%; min-width:0; height:54px; padding:0 18px; border:1px solid rgba(255,255,255,.98);
     border-radius:23px; outline:none;
     background:linear-gradient(145deg, rgba(255,255,255,.99), rgba(248,252,255,.97));
     color:#526477; box-shadow:0 8px 24px rgba(31,76,112,.16), 0 2px 6px rgba(31,76,112,.08);
@@ -512,7 +514,7 @@
     }
 
     @media (max-width: 800px) {
-      .course-filter-trigger { height:46px; padding:0 10px; font-size:12px; }
+       .course-filter-trigger { height:54px; padding:0 12px; font-size:12px; }
       .course-filter-menu { max-height:min(430px, calc(100vh - 145px)); }
 	  .top-panel {
 		  left: 10px;
@@ -550,7 +552,7 @@
 		}
 
 	  .search-row {
-		padding: 12px 12px;
+		padding: 0 12px;
 	  }
 
 	 .count-pill {
