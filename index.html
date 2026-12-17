@@ -556,14 +556,20 @@
     }
 
     @media (max-width: 800px) {
-       .course-filter-trigger { height:58px; padding:0 12px; font-size:12px; }
+       .course-filter-trigger {
+        height:58px;
+        padding:0 10px;
+        gap:7px;
+        font-size:12px;
+        white-space:nowrap;
+      }
       .course-filter-menu { max-height:min(430px, calc(100vh - 145px)); }
 	  .top-panel {
 		  left: 10px;
 		  bottom: 12px;
-		  width: 70vw;
-		  max-width: 360px;
-		  min-width: 260px;
+		  width: calc(100vw - 20px);
+		  max-width: 520px;
+		  min-width: 0;
 		  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 		  grid-template-areas:
 			"actions actions"
@@ -596,6 +602,17 @@
 	  .search-row {
 		padding: 0 12px;
 	  }
+
+      #searchInput {
+        flex:1 1 0;
+        min-width:0;
+        width:0;
+        font-size:14px;
+      }
+
+      .course-filter-trigger {
+        min-width:0;
+      }
 
 	 .count-pill {
 	  grid-column: 1 / -1;
