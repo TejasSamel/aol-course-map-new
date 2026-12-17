@@ -154,3 +154,7 @@
 - The Bawa Dinesh pair requires both canonical teacher names to be present in the course's teacher field, preventing a broad false match. Alias matching runs before generic honorific stripping so Kashi Bhaiya remains searchable.
 - Verified against current source data: Khurshed Batliwala and Dinesh Ghodke appear together in the same four course records; Swami Kaushik appears in two records. These are query aliases only; source records remain unchanged.
 - Root and website HTML copies synchronized. Static code/data checks passed; browser regression testing remains outstanding. Production untouched.
+
+
+## 17 December 2026 — Yogi Umesh teacher alias
+- Added `Yogi Umesh` as a search alias for the canonical teacher record `Umesh Pradhan`. Also accept the canonical name directly. This is query-only mapping; source course records are unchanged. Browser verification pending.
