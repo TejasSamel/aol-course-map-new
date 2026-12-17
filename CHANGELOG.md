@@ -109,3 +109,5 @@
 ## 17 December 2026 — Course label collision layout
 - Replaced group-centred grid placement with per-label candidate positioning around each label's own marker. Labels prefer the natural position and move only as far as needed to avoid other labels, avoid covering nearby pins, and remain within the map viewport. Connector lines point from shifted labels to their own pins; marker coordinates remain unchanged.
 - Root and website HTML copies synchronized. Browser/staging verification remains pending.
+
+- Optimized collision checks with a screen-space spatial grid so each candidate position checks only nearby labels and pins rather than scanning the full marker set. This avoids multiplying the existing layout cost on large maps.
