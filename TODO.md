@@ -45,3 +45,14 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Revisit the globe/Earth-style course browsing experience and country filter requirements.
 - [ ] Review mobile layout and usability on a real phone.
 - [ ] Add automated checks for record counts, required fields, coordinate bounds and Ashram display exclusion.
+
+
+## Latest follow-ups — 2026-12-17
+- [ ] Verify staging serves the latest 6,900-record public JSON committed in run #8.
+- [ ] Explain the difference between 6,900 public records and 6,250 selectable courses; inspect presentation classification for the 650 records not counted.
+- [ ] Audit Ashram exclusion across every active data stage. The latest run reported zero excluded at build time; verify this is correct and that no Ashram courses appear in active map data.
+- [ ] Browser-test the distinct category palette and matching map markers.
+- [ ] Browser-test the newly styled City and Select Courses controls on desktop and mobile.
+- [ ] Confirm the Course colours legend remains removed.
+- [ ] Keep root and website frontend copies synchronized after every edit.
+- [ ] Keep production repository and production deployment untouched unless the user explicitly approves.
