@@ -67,19 +67,23 @@
 	}
 	
 .search-card {
-	  background: white;
-	  border-radius: 18px;
-	  box-shadow: var(--shadow);
+	  background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(248,252,255,.97));
+	  border-radius: 23px;
+	  box-shadow: 0 8px 24px rgba(31,76,112,.16), 0 2px 6px rgba(31,76,112,.08);
 	  overflow: hidden;
 	  pointer-events: auto;
-	  border: 1px solid rgba(255,255,255,0.7);
+	  border: 1px solid rgba(255,255,255,.96);
+	  transition: box-shadow .18s ease;
+	}
+	.search-card:focus-within {
+	  box-shadow: 0 0 0 3px rgba(59,130,246,.13), 0 10px 26px rgba(31,76,112,.18);
 	}
 
 	.search-row {
 	  display: flex;
 	  align-items: center;
-	  gap: 8px;
-	  padding: 13px 14px;
+	  gap: 11px;
+	  padding: 14px 17px;
 	}
 
     .search-icon {
@@ -159,12 +163,17 @@
   .course-filter-card { position: relative; overflow: visible; }
   .course-filter-trigger {
     display:flex; align-items:center; justify-content:space-between; gap:10px;
-    width:100%; min-width:0; height:49px; padding:0 14px; border:0;
-    border-radius:18px; outline:none; background:white; color:#667085;
+    width:100%; min-width:0; height:52px; padding:0 18px; border:1px solid rgba(255,255,255,.98);
+    border-radius:23px; outline:none;
+    background:linear-gradient(145deg, rgba(255,255,255,.99), rgba(248,252,255,.97));
+    color:#526477; box-shadow:0 8px 24px rgba(31,76,112,.16), 0 2px 6px rgba(31,76,112,.08);
     font:inherit; font-size:14px; text-align:left; cursor:pointer;
+    transition:box-shadow .18s ease, transform .18s ease;
   }
-  .course-filter-trigger::after { content:"▴"; color:#667085; flex:0 0 auto; opacity:.8; }
-  .course-filter-card.menu-open .course-filter-trigger::after { content:"▾"; }
+  .course-filter-trigger:hover { transform:translateY(-1px); box-shadow:0 10px 26px rgba(31,76,112,.19); }
+  .course-filter-trigger:focus-visible { box-shadow:0 0 0 3px rgba(59,130,246,.16), 0 8px 24px rgba(31,76,112,.16); }
+  .course-filter-trigger::after { content:"⌄"; color:#3185bd; font-size:18px; line-height:1; flex:0 0 auto; }
+  .course-filter-card.menu-open .course-filter-trigger::after { content:"⌃"; }
   .course-filter-menu {
     display:none; position:absolute; bottom:calc(100% + 8px); top:auto; left:0; right:0;
     z-index:1200; max-height:min(430px, calc(100vh - 170px)); overflow:hidden;
