@@ -130,3 +130,9 @@
 
 ## 17 December 2026 — IP teacher search alias
 - Added the standalone `IP` search alias for the existing `Kids Programs` category. Queries such as `IP with Shreya`, `IP Shreya`, and `IP with Shreya in Mumbai` can now combine the IP course filter with teacher and location matching. This uses the existing Kids Programs classification for IP Junior, IP Kids, IP Teens and IP2; no source course data changed.
+
+
+## 17 December 2026 — Mobile usability pass
+- Added safe-area-aware bottom controls and dynamic viewport sizing for modern mobile browsers, plus keyboard-aware repositioning of the floating search/filter panel.
+- Increased mobile touch targets for zoom, clear-search, course filters, filter options and popup close controls; set the search inputs to 16px to avoid iOS automatic focus zoom.
+- Added visible top-right Leaflet zoom controls sized for touch, and invalidate map sizing on viewport/orientation changes. Added compact small-screen and landscape layouts. Root and website HTML copies synchronized; physical-device browser testing remains pending.
