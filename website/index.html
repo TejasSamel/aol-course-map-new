@@ -1451,7 +1451,7 @@
           const presentation = getCoursePresentation(course);
           return presentation && presentation.category === category;
         });
-        const categoryColor = representativeativeCourseColor(representativeCourse);
+        const categoryColor = getCourseMarkerColor(representativeCourse);
         checkbox.style.accentColor = categoryColor;
         checkbox.addEventListener("change", () => {
           if (checkbox.checked) selectedCourseCategories.add(category);
