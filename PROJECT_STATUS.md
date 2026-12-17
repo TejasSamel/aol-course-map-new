@@ -175,3 +175,12 @@ Use the user's exact instruction:
 
 ## Mobile usability pass — 17 December 2026
 - Added safe-area and dynamic viewport support, keyboard-aware floating controls, larger touch targets, visible touch-friendly zoom controls, map resize/orientation handling, and compact portrait/landscape rules. Root and website HTML copies synchronized. Must still verify on real Android and iPhone devices; production untouched.
+
+
+## 17 December 2026 — Intuition Process search and course-title audit
+- Promoted Intuition Process to its own first-class category, separate from Kids Programs, with a distinct marker/filter colour.
+- All seven live source title variants are classified: IP Junior, IP Junior Vacation Program, IP Kids, IP Kids Vacation Program, IP Teens, IP Teens Vacation Program and IP2. These account for 2,370 records in the current 6,900-record dataset.
+- Smart-search aliases now include IP, IP2, IP 2, Intuition Process, Intuition, Intuition Program, common misspelling Intution Process, and explicit IP Junior/Kids/Teens variants. Generic IP returns the full Intuition Process family; subtype phrases narrow to the selected age group.
+- Teacher, city, language and date clauses continue to be parsed after the Intuition Process alias. Added subtype to marker-render cache identity to avoid stale results.
+- Audited all 81 distinct source titles. The remaining 13 titles/650 records are still intentionally unclassified by the existing presentation rules (Follow Up, Satsang, agriculture, Knowledge Session, Meditation, Puja, YPDS, retreats, Beyond Breath, Others and unknown titles); this change does not silently add them to the map.
+- Root and website HTML copies synchronized; PWA cache bumped to v4. Static source/data audit complete; live browser/staging verification remains required. Production untouched.
