@@ -15,6 +15,7 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Re-run the location merge and validation pipeline locally or in a controlled staging run.
 - [ ] Inspect duplicate/overlapping markers and course records where useful.
 - [ ] Validate the new City search and Sahaj Samadhi course dropdown on desktop and mobile staging.
+- [ ] Browser-test smart searches: `AMP in Pune`, `7 day AMP`, `AMP 7 days in Pune`, and `Blessings in Pune`.
 - [ ] Validate marker colours, clustering, popups and registration links.
 
 ## Ashram phase — deferred
