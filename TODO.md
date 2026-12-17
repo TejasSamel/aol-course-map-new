@@ -75,3 +75,8 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Browser-test `advance course in Pune` and `advanced course in Pune` against `AMP in Pune`.
 - [ ] Browser-test `AMP with Amol Wagle`, `AMP with Amol Wagle in Pune`, and `AMP by Amol Wagle` to verify teacher and trailing location filters.
 - [ ] Confirm searches with teacher + language/date retain every requested filter.
+
+
+## Direct teacher-name search — 2026-12-17
+- [ ] Browser-test `DSN Anand Rajendran` and `Anand Rajendran` without a `with`/`by` connector.
+- [ ] Compare with `DSN with Anand Rajendran` and test direct teacher + city combinations.
