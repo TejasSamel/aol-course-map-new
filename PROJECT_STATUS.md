@@ -145,3 +145,7 @@ Use the user's exact instruction:
 
 ## Partial direct teacher-name matching — 17 December 2026
 - Direct teacher searches now support a teacher-name token (such as a first name) when the full name is not typed, preferring exact full-name matches first. Remaining query terms continue through location/language/date parsing. Browser/staging verification remains pending.
+
+
+## Teacher honorific normalization — 17 December 2026
+- Smart search strips common address terms `ji`, `didi`, and `bhaiya` from the query before identifying teacher names or parsing remaining filters. Course source records remain unchanged. Browser/staging verification pending.
