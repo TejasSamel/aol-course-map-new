@@ -167,3 +167,7 @@ Use the user's exact instruction:
 
 ## Gujarat spelling normalization — 17 December 2026
 - Smart-search location parsing now maps `gujrat` and `gujarath` to `gujarat`, matching canonical state names in course addresses. Browser verification pending.
+
+
+## IP teacher search alias — 17 December 2026
+- Added standalone `IP` as a smart-search alias for the existing `Kids Programs` category so it can be combined with teacher and city filters. Browser verification pending.
