@@ -724,6 +724,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
 
   <script>
     let allCourses = [];
@@ -735,6 +736,9 @@
     let markerCluster;
     let map;
     let courseMarkerEntries = [];
+    let indiaFocusOverlay = null;
+    let indiaBoundaryLayer = null;
+    let indiaBoundaryFeature = null;
     // Keep the currently displayed marker set so searches only add/remove
     // changed markers instead of clearing and rebuilding the whole cluster.
     let activeMapMarkers = new Set();
@@ -767,6 +771,73 @@
 	  }
 	}
 
+    function indiaBoundaryPath(width, height) {
+      if (!indiaBoundaryFeature || !map) return "";
+      const geometry = indiaBoundaryFeature.geometry;
+      const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
+      const commands = [];
+      polygons.forEach(polygon => {
+        polygon.forEach(ring => {
+          ring.forEach((coordinate, index) => {
+            const point = map.latLngToContainerPoint([coordinate[1], coordinate[0]]);
+            commands.push((index === 0 ? "M" : "L") + point.x.toFixed(1) + " " + point.y.toFixed(1));
+          });
+          commands.push("Z");
+        });
+      });
+      return commands.join(" ");
+    }
+
+    function updateIndiaFocusMask() {
+      if (!map || !indiaFocusOverlay || !indiaBoundaryFeature) return;
+      const size = map.getSize();
+      const path = indiaBoundaryPath(size.x, size.y);
+      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size.x + '" height="' + size.y + '" viewBox="0 0 ' + size.x + ' ' + size.y + '">' +
+        '<mask id="outsideIndia"><rect width="100%" height="100%" fill="white"/><path d="' + path + '" fill="black" fill-rule="evenodd"/></mask>' +
+        '<rect width="100%" height="100%" fill="white" mask="url(#outsideIndia)"/></svg>';
+      const maskUrl = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
+      indiaFocusOverlay.style.webkitMaskImage = maskUrl;
+      indiaFocusOverlay.style.maskImage = maskUrl;
+      indiaFocusOverlay.style.webkitMaskSize = "100% 100%";
+      indiaFocusOverlay.style.maskSize = "100% 100%";
+    }
+
+    async function initIndiaFocus() {
+      try {
+        const response = await fetch("india-boundary-simplified.geojson", { cache: "force-cache" });
+        if (!response.ok) throw new Error("India boundary file could not be loaded");
+        const boundaryData = await response.json();
+        if (!window.turf || !boundaryData.features?.length) throw new Error("Boundary geometry or Turf library unavailable");
+
+        // Dissolve state/UT polygons so the focus mask follows the national
+        // outline only, without creating blur seams along internal state borders.
+        indiaBoundaryFeature = turf.union(turf.featureCollection(boundaryData.features));
+        indiaBoundaryLayer = L.geoJSON(indiaBoundaryFeature, {
+          interactive: false,
+          style: { color: "#174d37", weight: 2, opacity: 0.9, fillOpacity: 0 }
+        }).addTo(map);
+
+        indiaFocusOverlay = document.createElement("div");
+        indiaFocusOverlay.setAttribute("aria-hidden", "true");
+        Object.assign(indiaFocusOverlay.style, {
+          position: "absolute",
+          inset: "0",
+          zIndex: "350",
+          pointerEvents: "none",
+          background: "rgba(245, 247, 249, 0.08)",
+          backdropFilter: "blur(4px) saturate(0.62) brightness(0.9)",
+          webkitBackdropFilter: "blur(4px) saturate(0.62) brightness(0.9)",
+          maskRepeat: "no-repeat",
+          webkitMaskRepeat: "no-repeat"
+        });
+        map.getContainer().appendChild(indiaFocusOverlay);
+        updateIndiaFocusMask();
+        map.on("moveend zoomend resize", updateIndiaFocusMask);
+      } catch (error) {
+        console.error("India focus effect could not be applied:", error);
+      }
+    }
+
     function initMap() {
       map = L.map("map", {
 		zoomControl: false,
@@ -782,6 +853,8 @@
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap contributors"
       }).addTo(map);
+
+      initIndiaFocus();
 
      markerCluster = L.markerClusterGroup({
         showCoverageOnHover: false,
