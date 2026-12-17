@@ -122,3 +122,5 @@ Use the user's exact instruction:
 - Smart-search alias coverage now includes `advance course` / `advanced course` as well as AMP and full program names.
 
 - Combined smart search supports teacher-name clauses (`with`, `by`, `teacher`) alongside course category, location, and duration.
+
+- Partial teacher queries such as `DSN with` retain the course-category results until a teacher name is entered.
