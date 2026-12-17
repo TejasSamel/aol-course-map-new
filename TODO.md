@@ -6,6 +6,7 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 
 - [x] Implement multi-course selection with checkbox dropdown; combine selected titles using OR logic with City search.
 - [ ] Test multi-select behaviour on desktop and mobile staging, including selecting/deselecting multiple courses, Clear and full reset.
+- [ ] Test India focus mask on staging: pan into neighbouring countries, zoom in/out, resize, and confirm the national outline includes Ladakh with no blur seams.
 
 - [ ] Re-check current branch head and confirm all work remains on `optimization`.
 - [ ] Re-run coordinate validation and confirm the number of unresolved anomalies (the previous handover noted 8).
