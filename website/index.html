@@ -1650,7 +1650,7 @@
           let teacher = "";
           const teacherMatch = remainder.match(/\\b(?:with|by|teacher)\\s+(.+)$/);
           if (teacherMatch) {
-            teacher = teacherMatch[1].replace(/\\b(?:teacher|instructor)\\b/g, " ").trim();
+            teacher = teacherMatch[1].replace(/\b(?:teacher|instructor)\b/g, " ").trim();
             remainder = remainder.slice(0, teacherMatch.index).trim();
           } else {
             // While the user is still typing "DSN with ...", do not treat
@@ -1722,7 +1722,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + (smartSearch ? smartSearch.category + "@" + smartSearch.location : "") + "|" + selectedCategoriesKey;
+      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.location, smartSearch.teacher, smartSearch.durationDays].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
