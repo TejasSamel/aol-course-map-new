@@ -112,3 +112,9 @@ This section supersedes any older conflicting UI, map-mask, data-count or workfl
 ### New-chat handover
 Use the user's exact instruction:
 **"Continue Course Finder. Read PROJECT_STATUS.md, CHANGELOG.md, TODO.md and TECHNICAL_NOTES.md from the optimization branch and resume from the latest status. Do not touch production."**
+
+
+## Latest smart-search update — 17 December 2026
+- Natural-language search now extracts course duration separately from course aliases and applies it to course titles.
+- Pune location matching includes a 25 km coordinate radius around central Pune, in addition to literal city/address matching, so suburb-labelled courses can be found.
+- No source course coordinates or records are changed. Browser/staging verification is still pending.
