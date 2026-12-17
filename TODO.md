@@ -85,3 +85,8 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ## Partial direct teacher-name matching — 2026-12-17
 - [ ] Browser-test `DSN Amol`, `DSN Amol Wagle`, `DSN with Amol`, and `Amol Pune`.
 - [ ] Check whether common first names produce multiple relevant results without harming city parsing.
+
+
+## Teacher honorific normalization — 2026-12-17
+- [ ] Browser-test `DSN Amol`, `DSN Amol bhaiya`, `DSN Amol ji`, and `DSN Amol didi` where the matching teacher exists.
+- [ ] Confirm honorific removal does not interfere with city, language or date terms.
