@@ -163,3 +163,7 @@ Use the user's exact instruction:
 
 ## Unified teacher query parsing — 17 December 2026
 - Teacher names are now identified through one indexed full/partial-name path after optional connector words (`with`, `by`, `teacher`, `instructor`) are removed. Honorific and connector variants should therefore behave consistently. Data inspection found one Gujarat match for Alka Patel in Vadodara. Browser verification pending.
+
+
+## Gujarat spelling normalization — 17 December 2026
+- Smart-search location parsing now maps `gujrat` and `gujarath` to `gujarat`, matching canonical state names in course addresses. Browser verification pending.
