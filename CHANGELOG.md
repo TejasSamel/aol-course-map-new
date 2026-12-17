@@ -83,3 +83,9 @@
 - Fixed smart-search regular expressions so incomplete `with`/`by` connectors and teacher names are actually parsed; included teacher and duration filters in the marker-render cache key.
 
 - Expanded smart search with teacher-only queries, language filters, date phrases (today, tomorrow, this weekend, next week/month, month names and explicit day/month), and conservative one-character typo tolerance for general searches. No autocomplete or proximity search added.
+
+
+## 17 December 2026 — Smart-search parsing fixes
+- Expanded AMP title classification to recognize `Advance Meditation Program`, `Advanced Meditation Program` and `Advance Course` title variants, in addition to AMP abbreviations. This lets the existing natural-language aliases resolve to actual map records.
+- Fixed teacher-clause extraction to remove only the matched `with`/`by`/`teacher` phrase while preserving trailing location, language and date terms. Combined searches such as `AMP with Amol Wagle in Pune` can now retain both teacher and location filters.
+- Kept root `index.html` and `website/index.html` synchronized. Static source validation only; browser/staging checks remain pending. No data-refresh workflow or production repository was touched.
