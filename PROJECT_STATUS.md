@@ -120,3 +120,5 @@ Use the user's exact instruction:
 - No source course coordinates or records are changed. Browser/staging verification is still pending.
 
 - Smart-search alias coverage now includes `advance course` / `advanced course` as well as AMP and full program names.
+
+- Combined smart search supports teacher-name clauses (`with`, `by`, `teacher`) alongside course category, location, and duration.
