@@ -1281,8 +1281,8 @@
           return tb.length - ta.length;
         });
         const columns = Math.min(3, Math.ceil(Math.sqrt(ordered.length)));
-        const cellWidth = 150;
-        const cellHeight = 58;
+        const cellWidth = 210;
+        const cellHeight = 64;
         const centerX = group.reduce((sum,item) => sum + item.point.x,0) / group.length;
         const centerY = group.reduce((sum,item) => sum + item.point.y,0) / group.length;
         ordered.forEach((item,index) => {
