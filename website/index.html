@@ -1598,7 +1598,24 @@
       });
     }
 
-    function courseMatches(course, searchTerm) {
+    function parseSmartCourseSearch(rawQuery) {
+      const raw = clean(rawQuery).toLowerCase();
+      if (!raw) return null;
+
+      const aliases = [
+        { category: "Advance Meditation Program", terms: ["advanced meditation program", "advance meditation program", "amp"] },
+        { category: "Happiness Program", terms: ["happiness program", "rural happiness", "rural hp", "hp"] },
+        { category: "Sahaj Samadhi", terms: ["sahaj samadhi", "sahaj", "dhyana yoga"] },
+        { category: "DSN", terms: ["dsn"] },
+        { category: "VTP", terms: ["vtp"] },
+        { category: "Kids Programs", terms: ["kids programs", "ip kids", "ip junior", "ip teens", "medha yoga"] },
+        { category: "Sri Sri Yoga Courses", terms: ["sri sri yoga", "yoga ttc"] },
+        { category: "SSSK", terms: ["sri sri sanskar", "sssk"] }
+      ];
+
+      for (const alias of aliases) {
+        for (const term of alias.terms) {
+          const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\    function courseMatches(course, searchTerm) {
       return !searchTerm || (courseSearchTextCache.get(course) || "").includes(searchTerm);
     }
 
@@ -1607,7 +1624,37 @@
       const clearBtn = document.getElementById("clearSearchBtn");
       const searchTerm = clean(searchInput.value).toLowerCase();
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + selectedCategoriesKey;
+      const filterKey = searchTerm + "|" + selectedCategoriesKey;");
+          const pattern = new RegExp("(^|\\b)" + escaped + "(?=\\b|$)", "i");
+          if (!pattern.test(raw)) continue;
+          const remainder = raw.replace(pattern, " ").replace(/\\b(in|at|near|around|for|course|courses)\\b/gi, " ").replace(/[,-]/g, " ").replace(/\\s+/g, " ").trim();
+          const cityMatch = citySuggestionIndex.find(item => {
+            const city = item.city.toLowerCase();
+            return remainder === city || remainder.includes(city);
+          });
+          if (cityMatch) return { category: alias.category, city: cityMatch.city };
+        }
+      }
+      return null;
+    }
+
+    function courseMatches(course, searchTerm, smartSearch) {
+      if (smartSearch) {
+        const presentation = getCoursePresentation(course);
+        if (!presentation || presentation.category !== smartSearch.category) return false;
+        return clean(course.city).toLowerCase() === smartSearch.city.toLowerCase();
+      }
+      return !searchTerm || (courseSearchTextCache.get(course) || "").includes(searchTerm);
+    }
+
+    function renderMarkers() {
+      const searchInput = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      const rawSearch = clean(searchInput.value);
+      const searchTerm = rawSearch.toLowerCase();
+      const smartSearch = parseSmartCourseSearch(rawSearch);
+      const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
+      const filterKey = searchTerm + "|" + (smartSearch ? smartSearch.category + "@" + smartSearch.city : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
@@ -1630,7 +1677,7 @@
       const visibleMarkers = [];
 
       courseMarkerEntries.forEach(entry => {
-        if (!courseMatches(entry.course, searchTerm)) return;
+        if (!courseMatches(entry.course, searchTerm, smartSearch)) return;
         const presentation = getCoursePresentation(entry.course);
         if (!presentation) return;
         if (selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return;
@@ -1662,7 +1709,7 @@
       document.getElementById("stats").textContent =
         `${shown} of ${selectableCourseCount} courses`;
 
-      if (searchTerm && visibleLatLngs.length > 1) {
+      if ((searchTerm || smartSearch) && visibleLatLngs.length > 1) {
         const bounds = L.latLngBounds(visibleLatLngs);
         // Only a genuinely changed search reaches this point. Avoid animated
         // zoom transitions that can feel like bouncing in dense locations.
