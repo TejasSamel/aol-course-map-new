@@ -197,3 +197,13 @@ Use the user's exact instruction:
 
 ## 17 December 2026 — Yogi Umesh teacher alias
 - Added `Yogi Umesh` as a search alias for the canonical teacher record `Umesh Pradhan`. Also accept the canonical name directly. This is query-only mapping; source course records are unchanged. Browser verification pending.
+
+
+## 17 December 2026 — Ashram map landmarks
+- Implemented a permanent circular landmark at every Ashram location currently present in `ashrams.json`, using the user's supplied Vishalakshi Mantap photograph with a blue circular ring.
+- Landmarks use a dedicated Leaflet pane/layer and do not enter the course marker cluster. Clicking opens the corresponding `programs_url` in a new tab; hover tooltip displays the Ashram name.
+- Existing orange course pins, course search, and course filters are unchanged.
+- Updated the existing registry entries with the user's replacement names and URLs. Amravati and Farrukhabad remain pending verified coordinates before they can be plotted.
+- PWA cache bumped to v4 and now includes `ashrams.json` and `ashram-landmark.jpg`.
+- Static checks: root and website HTML copies match; landmark layer, click-through, separate pane, registry updates and cache entries verified. Browser/staging visual test remains pending.
+- No production repository, deployment, or data-refresh workflow touched.
