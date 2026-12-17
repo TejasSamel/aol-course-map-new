@@ -67,6 +67,9 @@
 	}
 	
 .search-card {
+      position: relative;
+      z-index: 1200;
+      overflow: visible;
 	  height: 58px;
 	  background: linear-gradient(135deg, #f0f8ff 0%, #e5f2ff 100%);
 	  border-radius: 20px;
@@ -76,7 +79,26 @@
 	  border: 1px solid #cfe5f7;
 	  transition: box-shadow .18s ease, border-color .18s ease;
 	}
-	.search-card:focus-within {
+	    .city-suggestions {
+      display:none; position:absolute; top:calc(100% + 8px); left:0; right:0;
+      max-height:min(340px,55vh); overflow-y:auto; padding:6px;
+      border:1px solid #d9e8f5; border-radius:15px; background:rgba(255,255,255,.98);
+      box-shadow:0 12px 30px rgba(31,70,105,.2); z-index:2000;
+    }
+    .city-suggestions.open { display:block; }
+    .city-suggestion {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      width:100%; padding:10px 11px; border:0; border-radius:10px;
+      background:transparent; color:#183b56; text-align:left; cursor:pointer;
+    }
+    .city-suggestion:hover,.city-suggestion:focus-visible,.city-suggestion.active { background:#edf6ff; outline:none; }
+    .city-suggestion-main { min-width:0; display:flex; flex-direction:column; gap:2px; }
+    .city-suggestion-name { font-size:13px; font-weight:750; }
+    .city-suggestion-state { font-size:11px; color:#718096; }
+    .city-suggestion-count { flex:0 0 auto; min-width:27px; padding:4px 7px; border-radius:999px; background:#e7f1fb; color:#28618f; font-size:10px; font-weight:800; text-align:center; }
+    .city-suggestions-empty { padding:12px; color:#667085; font-size:12px; }
+
+.search-card:focus-within {
 	  border-color: #83bce8;
 	  box-shadow: 0 0 0 3px rgba(59,130,246,.12), 0 7px 18px rgba(39,101,151,.16);
 	}
@@ -685,8 +707,9 @@
 	  <div class="search-card">
 		<div class="search-row">
 		  <span class="search-icon">🔍</span>
-		  <input id="searchInput" type="text" placeholder="City" />
+		  <input id="searchInput" type="text" placeholder="Search city..." autocomplete="off" aria-autocomplete="list" aria-controls="citySuggestions" />
 		  <button id="clearSearchBtn" class="clear-search" onclick="resetFilters()" title="Clear search">×</button>
+          <div id="citySuggestions" class="city-suggestions" role="listbox" aria-label="City suggestions"></div>
 		</div>
 	  </div>
 
@@ -1170,6 +1193,106 @@
     }
 
 
+    let citySuggestionIndex = [];
+    let activeCitySuggestion = -1;
+
+    function getCourseState(course) {
+      const parts = clean(course.address).split(",").map(part => part.trim()).filter(Boolean);
+      const indiaIndex = parts.findIndex(part => /^india$/i.test(part));
+      return indiaIndex > 0 ? parts[indiaIndex - 1] : "";
+    }
+
+    function buildCitySuggestionIndex() {
+      const cities = new Map();
+      allCourses.forEach(course => {
+        const city = clean(course.city);
+        if (!city) return;
+        const key = city.toLocaleLowerCase();
+        if (!cities.has(key)) cities.set(key, { city, state: getCourseState(course), count: 0 });
+        const item = cities.get(key);
+        item.count++;
+        if (!item.state) item.state = getCourseState(course);
+      });
+      citySuggestionIndex = [...cities.values()].sort((a,b) => a.city.localeCompare(b.city,undefined,{sensitivity:"base"}));
+    }
+
+    function closeCitySuggestions() {
+      const menu = document.getElementById("citySuggestions");
+      if (menu) menu.classList.remove("open");
+      activeCitySuggestion = -1;
+    }
+
+    function chooseCitySuggestion(city) {
+      const input = document.getElementById("searchInput");
+      input.value = city;
+      closeCitySuggestions();
+      renderMarkers();
+      input.blur();
+      trackEvent("city_suggestion_select", { city });
+    }
+
+    function renderCitySuggestions(query) {
+      const menu = document.getElementById("citySuggestions");
+      if (!menu) return;
+      const term = clean(query).toLocaleLowerCase();
+      if (!term) { closeCitySuggestions(); return; }
+      const matches = citySuggestionIndex.filter(item =>
+        item.city.toLocaleLowerCase().includes(term) || item.state.toLocaleLowerCase().includes(term)
+      ).slice(0,8);
+      menu.innerHTML = "";
+      activeCitySuggestion = -1;
+      if (!matches.length) {
+        const empty = document.createElement("div");
+        empty.className = "city-suggestions-empty";
+        empty.textContent = "No matching cities found";
+        menu.appendChild(empty);
+      } else matches.forEach(item => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "city-suggestion";
+        button.setAttribute("role","option");
+        const main = document.createElement("span");
+        main.className = "city-suggestion-main";
+        const name = document.createElement("span");
+        name.className = "city-suggestion-name";
+        name.textContent = item.city;
+        main.appendChild(name);
+        if (item.state) {
+          const state = document.createElement("span");
+          state.className = "city-suggestion-state";
+          state.textContent = item.state;
+          main.appendChild(state);
+        }
+        const count = document.createElement("span");
+        count.className = "city-suggestion-count";
+        count.textContent = String(item.count);
+        button.append(main,count);
+        button.addEventListener("click",() => chooseCitySuggestion(item.city));
+        menu.appendChild(button);
+      });
+      menu.classList.add("open");
+    }
+
+    function handleCitySearchKeydown(event) {
+      const menu = document.getElementById("citySuggestions");
+      if (!menu || !menu.classList.contains("open")) return;
+      const options = [...menu.querySelectorAll(".city-suggestion")];
+      if (event.key === "Escape") { closeCitySuggestions(); return; }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (!options.length) return;
+        event.preventDefault();
+        activeCitySuggestion = (activeCitySuggestion + (event.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+        options.forEach((option,index) => {
+          option.classList.toggle("active",index===activeCitySuggestion);
+          option.setAttribute("aria-selected",String(index===activeCitySuggestion));
+        });
+        options[activeCitySuggestion].scrollIntoView({block:"nearest"});
+      } else if (event.key === "Enter" && activeCitySuggestion >= 0 && options[activeCitySuggestion]) {
+        event.preventDefault();
+        options[activeCitySuggestion].click();
+      }
+    }
+
     function prepareSearchIndexes() {
       allCourses.forEach(course => {
         const searchText = [
@@ -1590,6 +1713,7 @@
 
     function resetFilters() {
       document.getElementById("searchInput").value = "";
+      closeCitySuggestions();
       selectedCourseCategories.clear();
       const menu = document.getElementById("courseFilterMenu");
       const trigger = document.getElementById("courseFilterTrigger");
@@ -1628,16 +1752,27 @@
         selectableCourseCount = allCourses.filter(course => !!getCoursePresentation(course)).length;
         populateCourseFilter();
 
+        buildCitySuggestionIndex();
         prepareSearchIndexes();
         buildMarkerCache();
         renderMarkers();
 
         let searchDebounceTimer = null;
 
-		document.getElementById("searchInput").addEventListener("input", () => {
-		  clearTimeout(searchDebounceTimer);
-		  searchDebounceTimer = setTimeout(renderMarkers, 350);
-		});
+		const citySearchInput = document.getElementById("searchInput");
+        citySearchInput.addEventListener("input", () => {
+          clearTimeout(searchDebounceTimer);
+          renderCitySuggestions(citySearchInput.value);
+          searchDebounceTimer = setTimeout(renderMarkers, 350);
+        });
+        citySearchInput.addEventListener("keydown", handleCitySearchKeydown);
+        citySearchInput.addEventListener("focus", () => {
+          if (clean(citySearchInput.value)) renderCitySuggestions(citySearchInput.value);
+        });
+        document.addEventListener("click", event => {
+          const searchCard = document.querySelector(".search-card");
+          if (searchCard && !searchCard.contains(event.target)) closeCitySuggestions();
+        });
 
         const courseFilterTrigger = document.getElementById("courseFilterTrigger");
         const courseFilterMenu = document.getElementById("courseFilterMenu");
