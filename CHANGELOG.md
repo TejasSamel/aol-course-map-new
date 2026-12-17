@@ -1,3 +1,11 @@
+# 17 December 2026 — India focus map
+
+- Removed the map's India-only `maxBounds`, which prevented users from seeing neighbouring countries and made the outside-India blur effect ineffective beyond the initial view.
+- Kept India as the initial map centre and lowered minimum zoom to 3 so users can pan out; the existing national-boundary mask continues to blur map content outside India.
+- Kept the national outline sourced from `india-boundary-simplified.geojson` and dissolved state/UT features through Turf to avoid internal seams. The boundary data contains 36 features and spans 68.186–97.415°E / 6.754–37.078°N, including the northern Ladakh extent.
+- Synchronized `index.html` and `website/index.html`; both were identical before the edit and received the same implementation.
+- Static validation only; interactive browser testing of pan, zoom, blur alignment and Ladakh outline remains pending. No data workflow or production repository was touched.
+
 # 17 December 2026
 
 - Replaced the single-choice course selector with a checkbox-based multi-select dropdown in both `index.html` and `website/index.html`.
