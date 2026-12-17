@@ -1050,6 +1050,7 @@
     const COURSE_CATEGORY_ORDER = [
       "Happiness Program",
       "Sahaj Samadhi",
+      "Intuition Process",
       "Kids Programs",
       "Advance Meditation Program",
       "DSN",
@@ -1081,10 +1082,12 @@
         return { category: "Happiness Program", label: /youth/.test(t) ? "HP – Youth" : /rural/.test(t) ? "Rural HP" : "HP" };
       }
       if (/sahaj samadhi|dhyana yoga/.test(t)) return { category: "Sahaj Samadhi", label: "Sahaj" };
-      if (/^(ip\s?(kids|junior|teens|2)|ip\s?(kids|junior|teens)|ip2)\b/.test(t) || /\bip\s?(kids|junior|teens|2)\b/.test(t)) {
-        const label = /ip\s?kids/.test(t) ? "IP Kids" : /ip\s?junior/.test(t) ? "IP Junior" : /ip\s?teens/.test(t) ? "IP Teens" : "IP2";
-        return { category: "Kids Programs", label };
-      }
+      // Intuition Process is its own program family, not a generic Kids Programs alias.
+      // Match all published IP age groups and vacation variants under one category.
+      if (/^ip\s*junior\b/.test(t)) return { category: "Intuition Process", label: "IP Junior" };
+      if (/^ip\s*kids\b/.test(t)) return { category: "Intuition Process", label: "IP Kids" };
+      if (/^ip\s*teens\b/.test(t)) return { category: "Intuition Process", label: "IP Teens" };
+      if (/^ip\s*2\b|^ip2\b/.test(t)) return { category: "Intuition Process", label: "IP2" };
       if (/medha yoga/.test(t)) return { category: "Kids Programs", label: "Medha Yoga" };
       if (/utkarsha yoga/.test(t)) return { category: "Kids Programs", label: "Utkarsha Yoga" };
       if (/^kyc$/.test(t)) return { category: "Kids Programs", label: "KYC" };
@@ -1441,6 +1444,7 @@
     const COURSE_CATEGORY_COLORS = {
       "Happiness Program": "#2563EB",
       "Sahaj Samadhi": "#65A30D",
+      "Intuition Process": "#7C3AED",
       "Kids Programs": "#9333EA",
       "Advance Meditation Program": "#EA580C",
       "DSN": "#DC2626",
@@ -1719,7 +1723,8 @@
         { category: "Sahaj Samadhi", terms: ["sahaj samadhi", "dhyana yoga", "sahaj"] },
         { category: "DSN", terms: ["dsn"] },
         { category: "VTP", terms: ["vtp"] },
-        { category: "Kids Programs", terms: ["kids programs", "ip kids", "ip junior", "ip teens", "ip", "medha yoga"] },
+        { category: "Intuition Process", terms: ["intuition process", "intuition", "ip junior", "ip kids", "ip teens", "ip2", "ip 2", "ip"] },
+        { category: "Kids Programs", terms: ["kids programs", "medha yoga"] },
         { category: "Sri Sri Yoga Courses", terms: ["sri sri yoga", "yoga ttc", "ssy"] },
         { category: "SSSK", terms: ["sri sri sanskar", "sssk"] },
         { category: "Blessings Program", terms: ["blessings program", "blessing program", "blessings course", "blessing course", "blessings", "blessing"] },
@@ -1729,12 +1734,19 @@
       ];
 
       let category = null;
+      let subtype = null;
       for (const alias of aliases) {
-        const term = alias.terms.sort((x, y) => y.length - x.length).find(item =>
+        const term = [...alias.terms].sort((x, y) => y.length - x.length).find(item =>
           (" " + remaining + " ").includes(" " + item + " ")
         );
         if (term) {
           category = alias.category;
+          if (category === "Intuition Process") {
+            subtype = /^ip\s*junior$/.test(term) ? "IP Junior"
+              : /^ip\s*kids$/.test(term) ? "IP Kids"
+              : /^ip\s*teens$/.test(term) ? "IP Teens"
+              : /^(ip2|ip\s*2)$/.test(term) ? "IP2" : null;
+          }
           remaining = remaining.replace(" " + term + " ", " ");
           break;
         }
@@ -1838,7 +1850,7 @@
       location = locationAliases[location] || location;
 
       if (!category && !teacher && !language && !dateRange && !durationDays) return null;
-      return { category, location, durationDays, teacher, language, dateRange };
+      return { category, subtype, location, durationDays, teacher, language, dateRange };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -1894,6 +1906,10 @@
           const presentation = getCoursePresentation(course);
           if (!presentation || presentation.category !== smartSearch.category) return false;
         }
+        if (smartSearch.subtype) {
+          const presentation = getCoursePresentation(course);
+          if (!presentation || presentation.label !== smartSearch.subtype) return false;
+        }
         if (smartSearch.durationDays) {
           const durationPattern = new RegExp("\\b" + smartSearch.durationDays + "\\s*[- ]?\\s*days?\\b", "i");
           if (!durationPattern.test(clean(course.title))) return false;
@@ -1922,7 +1938,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.location, smartSearch.teacher, smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.location, smartSearch.teacher, smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
