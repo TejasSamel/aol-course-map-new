@@ -735,7 +735,6 @@
     let markerCluster;
     let map;
     let courseMarkerEntries = [];
-    let courseLabelConnectorLayer = null;
     // Keep the currently displayed marker set so searches only add/remove
     // changed markers instead of clearing and rebuilding the whole cluster.
     let activeMapMarkers = new Set();
@@ -796,7 +795,6 @@
       });
 
       map.addLayer(markerCluster);
-      map.on("zoomend moveend", arrangeVisibleCourseLabels);
     }
 
     function startLiveLocation() {
@@ -1259,146 +1257,6 @@
       });
     }
 
-    function arrangeVisibleCourseLabels() {
-      if (!map || !courseMarkerEntries.length) return;
-
-      if (!courseLabelConnectorLayer) {
-        courseLabelConnectorLayer = L.layerGroup().addTo(map);
-      } else {
-        courseLabelConnectorLayer.clearLayers();
-      }
-
-      const visible = courseMarkerEntries
-        .filter(entry => activeMapMarkers.has(entry.marker) && entry.marker.getTooltip() && map.getBounds().pad(0.08).contains([entry.lat, entry.lng]))
-        .map(entry => ({ entry, point: map.latLngToContainerPoint([entry.lat, entry.lng]) }));
-
-      // Connected-component grouping makes crowded clusters respond to the
-      // currently visible/selected courses, rather than fixed geographic radii.
-      const parent = visible.map((_, index) => index);
-      const find = index => {
-        while (parent[index] !== index) { parent[index] = parent[parent[index]]; index = parent[index]; }
-        return index;
-      };
-      const join = (a, b) => { const ra = find(a), rb = find(b); if (ra !== rb) parent[rb] = ra; };
-      for (let i = 0; i < visible.length; i++) {
-        for (let j = i + 1; j < visible.length; j++) {
-          const dx = visible[i].point.x - visible[j].point.x;
-          const dy = visible[i].point.y - visible[j].point.y;
-          if (Math.hypot(dx, dy) <= 76) join(i, j);
-        }
-      }
-      const groups = new Map();
-      visible.forEach((item, index) => {
-        const root = find(index);
-        if (!groups.has(root)) groups.set(root, []);
-        groups.get(root).push(item);
-      });
-
-      groups.forEach(group => {
-        if (group.length === 1) {
-          const item = group[0];
-          const tooltip = item.entry.marker.getTooltip();
-          tooltip.options.offset = L.point(0, -8);
-          tooltip.update();
-          return;
-        }
-
-        const center = group.reduce((sum, item) => ({
-          x: sum.x + item.point.x / group.length,
-          y: sum.y + item.point.y / group.length
-        }), { x: 0, y: 0 });
-        const ordered = group.slice().sort((a, b) => {
-          const aText = (getCoursePresentation(a.entry.course)?.label || "") + shortDateLabel(a.entry.course.start_date, a.entry.course.end_date);
-          const bText = (getCoursePresentation(b.entry.course)?.label || "") + shortDateLabel(b.entry.course.start_date, b.entry.course.end_date);
-          return aText.localeCompare(bText);
-        });
-        const sizes = ordered.map(item => {
-          const element = item.entry.marker.getTooltip().getElement();
-          return {
-            width: Math.max(100, element?.offsetWidth || 140),
-            height: Math.max(42, element?.offsetHeight || 48)
-          };
-        });
-        const maxWidth = Math.max(...sizes.map(size => size.width));
-        const maxHeight = Math.max(...sizes.map(size => size.height));
-        const gap = 22;
-        const horizontalStep = maxWidth + gap;
-        const verticalStep = maxHeight + gap;
-        // Keep enough clearance between adjacent arms of the cross.
-        const ringRadiusX = Math.max(112, maxWidth + gap);
-        const ringRadiusY = Math.max(88, maxHeight + gap);
-
-        // Cross first: top, right, bottom, left. Additional labels occupy
-        // the next diagonal ring, then expand outward as needed.
-        const slots = [
-          { x: 0, y: -ringRadiusY },
-          { x: ringRadiusX, y: 0 },
-          { x: 0, y: ringRadiusY },
-          { x: -ringRadiusX, y: 0 },
-          { x: ringRadiusX, y: -ringRadiusY },
-          { x: ringRadiusX, y: ringRadiusY },
-          { x: -ringRadiusX, y: ringRadiusY },
-          { x: -ringRadiusX, y: -ringRadiusY }
-        ];
-        for (let ring = 2; slots.length < ordered.length; ring++) {
-          const radiusX = ringRadiusX * ring;
-          const radiusY = ringRadiusY * ring;
-          slots.push(
-            { x: 0, y: -radiusY }, { x: radiusX, y: 0 },
-            { x: 0, y: radiusY }, { x: -radiusX, y: 0 },
-            { x: radiusX, y: -radiusY }, { x: radiusX, y: radiusY },
-            { x: -radiusX, y: radiusY }, { x: -radiusX, y: -radiusY }
-          );
-        }
-
-        const placed = [];
-        ordered.forEach((item, index) => {
-          const size = sizes[index];
-          let slot = slots[index];
-          const makeBox = candidate => {
-            const labelCenterX = center.x + candidate.x;
-            const labelCenterY = center.y + candidate.y;
-            return {
-              left: labelCenterX - size.width / 2,
-              right: labelCenterX + size.width / 2,
-              top: labelCenterY - size.height / 2,
-              bottom: labelCenterY + size.height / 2
-            };
-          };
-          let box = makeBox(slot);
-          let attempts = 0;
-          while (placed.some(other => !(box.right + gap <= other.left || other.right + gap <= box.left || box.bottom + gap <= other.top || other.bottom + gap <= box.top)) && attempts < 40) {
-            const ring = Math.floor(attempts / 8) + 2;
-            const angle = (attempts % 8) * Math.PI / 4 - Math.PI / 2;
-            slot = { x: Math.cos(angle) * ringRadiusX * ring, y: Math.sin(angle) * ringRadiusY * ring };
-            box = makeBox(slot);
-            attempts++;
-          }
-          placed.push(box);
-
-          const targetX = center.x + slot.x;
-          const targetY = center.y + slot.y;
-          const labelTop = targetY - size.height / 2;
-          const tooltip = item.entry.marker.getTooltip();
-          tooltip.options.offset = L.point(targetX - item.point.x, labelTop - item.point.y + size.height);
-          tooltip.update();
-
-          // Connect the pin to the nearest edge of its label.
-          const labelLeft = targetX - size.width / 2;
-          const labelRight = targetX + size.width / 2;
-          const labelBottom = labelTop + size.height;
-          const edgeX = Math.max(labelLeft, Math.min(item.point.x, labelRight));
-          const edgeY = Math.max(labelTop, Math.min(item.point.y, labelBottom));
-          const pinPoint = map.containerPointToLatLng(item.point);
-          const labelPoint = map.containerPointToLatLng(L.point(edgeX, edgeY));
-          L.polyline([pinPoint, labelPoint], {
-            color: "#526477", weight: 1.4, opacity: 0.72,
-            interactive: false, pane: "overlayPane"
-          }).addTo(courseLabelConnectorLayer);
-        });
-      });
-    }
-
     function courseMatches(course, searchTerm) {
       return !searchTerm || (courseSearchTextCache.get(course) || "").includes(searchTerm);
     }
@@ -1457,7 +1315,6 @@
       if (markersToRemove.length) markerCluster.removeLayers(markersToRemove);
       if (markersToAdd.length) markerCluster.addLayers(markersToAdd);
       activeMapMarkers = nextMarkerSet;
-      arrangeVisibleCourseLabels();
 
       document.getElementById("stats").textContent =
         `${shown} of ${selectableCourseCount} courses`;
