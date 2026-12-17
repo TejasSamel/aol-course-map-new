@@ -64,6 +64,18 @@ The workflow is configured for manual dispatch and has write permission to repos
 
 ## Frontend
 
+### Multi-course selector (17 December 2026)
+
+- The course selector is a custom checkbox dropdown, not a native single-select element.
+- `selectedCourseTitles` is a Set of exact course-title strings.
+- `renderMarkers()` includes a course when no titles are selected or its title is in the Set (OR semantics across selected titles).
+- The City search is applied in addition to the selected-title filter.
+- `populateCourseFilter()` builds options dynamically from the active, Ashram-filtered `allCourses` dataset.
+- The dropdown exposes a course-only Clear action; the existing full reset clears both City and course filters.
+- Root and `website/` HTML copies must remain identical. Verify desktop/mobile browser behaviour before calling this complete.
+
+## Frontend
+
 - The inspected website uses Leaflet and marker clustering.
 - Course marker colours are generated consistently from course type keys.
 - A collapsible legend displays the most common course types.
