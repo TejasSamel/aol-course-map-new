@@ -130,3 +130,9 @@ Use the user's exact instruction:
 - Corrected escaped regular-expression patterns in smart-search parsing; teacher and duration filters are now included in render-cache identity.
 
 - Smart search now supports course/teacher/location/language/date combinations, teacher-only matching, and conservative typo tolerance. Autocomplete and proximity-based searches remain intentionally out of scope.
+
+
+## Smart-search parser correction — 17 December 2026
+- Expanded course-title classification so `Advance Course` and both `Advance/Advanced Meditation Program` title variants map to the Advance Meditation Program category.
+- Corrected teacher-clause extraction so trailing location, language and date filters are preserved instead of being discarded.
+- Root and website HTML copies are synchronized. Static validation is complete; browser/staging verification remains outstanding. No refresh workflow or production files were touched.
