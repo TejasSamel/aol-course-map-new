@@ -75,3 +75,5 @@
 - Added `advance course`, `advanced course`, `advance meditation`, and `advanced meditation` as natural-language aliases for the existing Advance Meditation Program category; AMP behavior and source data remain unchanged.
 
 - Smart course search now parses `with`, `by`, and `teacher` clauses as instructor filters, separately from course and location filters. Combined course + teacher + location + duration filters are supported.
+
+- Smart search now handles incomplete teacher connectors such as `DSN with` or `DSN by` without misreading them as location filters; course results remain visible while the teacher name is being typed.
