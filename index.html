@@ -1752,6 +1752,12 @@
         }
       }
 
+      let vacationOnly = false;
+      if (category === "Intuition Process" && /\bvacation\b/.test(remaining)) {
+        vacationOnly = true;
+        remaining = remaining.replace(/\bvacation\b/g, " ");
+      }
+
       let teacher = "";
       // Treat connector words and common AOL honorifics as optional decoration.
       // Teacher identification then follows one consistent path, whether the
@@ -1850,7 +1856,7 @@
       location = locationAliases[location] || location;
 
       if (!category && !teacher && !language && !dateRange && !durationDays) return null;
-      return { category, subtype, location, durationDays, teacher, language, dateRange };
+      return { category, subtype, vacationOnly, location, durationDays, teacher, language, dateRange };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -1910,6 +1916,7 @@
           const presentation = getCoursePresentation(course);
           if (!presentation || presentation.label !== smartSearch.subtype) return false;
         }
+        if (smartSearch.vacationOnly && !/\bvacation\b/i.test(clean(course.title))) return false;
         if (smartSearch.durationDays) {
           const durationPattern = new RegExp("\\b" + smartSearch.durationDays + "\\s*[- ]?\\s*days?\\b", "i");
           if (!durationPattern.test(clean(course.title))) return false;
@@ -1938,7 +1945,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.location, smartSearch.teacher, smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.vacationOnly, smartSearch.location, smartSearch.teacher, smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
