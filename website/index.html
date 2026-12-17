@@ -1025,7 +1025,7 @@
       if (/rural artexcel/.test(t)) return { category: "Kids Programs", label: "Rural ArtExcel" };
       if (/rural yes/.test(t)) return { category: "Kids Programs", label: "Rural YES" };
 
-      if (/amp|advanced meditation program/.test(t)) {
+      if (/amp|advance(?:d)? meditation program|advance course/.test(t)) {
         const duration = t.match(/\b([457])\s*[- ]?\s*days?\b/);
         const label = /intensive/.test(t) ? "Intensive AMP"
           : /busy\s*bee/.test(t) ? "BusyBee AMP"
@@ -1668,7 +1668,7 @@
       const teacherMatch = remaining.match(/\b(?:with|by|teacher|instructor)\s+(.+?)(?=\s+(?:in|at|near|around|within|english|hindi|marathi|gujarati|bengali|kannada|tamil|telugu|malayalam|odia|punjabi|assamese|nepali|konkani|manipuri|today|tomorrow|this|next|from|starting)\b|$)/i);
       if (teacherMatch) {
         teacher = teacherMatch[1].trim();
-        remaining = remaining.slice(0, teacherMatch.index);
+        remaining = remaining.replace(teacherMatch[0], " ");
       } else {
         remaining = remaining.replace(/\b(?:with|by|teacher|instructor)\s*$/i, " ");
       }
