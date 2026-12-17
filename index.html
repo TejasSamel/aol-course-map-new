@@ -1303,9 +1303,10 @@
             dateText ? '<span class="pin-date-label">' + escapeHtml(dateText) + '</span>' : ""
           ].join("");
           marker.bindTooltip(tooltipHtml, {
-            permanent: true,
+            // Keep the map clean: show course name/date only on hover or focus.
+            permanent: false,
             direction: "top",
-            offset: [0, -8],
+            offset: [0, -10],
             className: "date-label-tooltip",
             opacity: 1,
             interactive: true
