@@ -116,3 +116,8 @@
 ## 17 December 2026 — Cluster zoom connector fix
 - Individual course-label collision layout now runs only at zoom 9 and above. At country/region zoom, the connector layer is cleared so clustered courses do not produce long cross-map lines. At closer zoom, only markers currently visible as individual markers are included; clustered child markers are excluded.
 - Root and website HTML copies synchronized. Browser/staging verification remains pending.
+
+
+## 17 December 2026 — Unified teacher query parsing
+- Removed the separate `with/by` teacher-capture path. Connector words are now stripped, then the same indexed full-name/partial-name matching is applied for every query. This makes `Alka didi in Gujarat` and `with Alka didi in Gujarat` use the same teacher and location filters.
+- Dataset inspection confirms one matching Gujarat course for teacher `Alka Patel` (Sahaj Samadhi Dhyana Yoga, Vadodara, 18 Dec 2026). Root and website HTML copies synchronized. Browser verification remains pending.
