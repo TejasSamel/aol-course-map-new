@@ -59,3 +59,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Keep production repository and production deployment untouched unless the user explicitly approves.
 
 - [ ] Browser-test `advance course in Pune` and `advanced course in Pune` against `AMP in Pune`.
+
+- [ ] Browser-test `DSN with Amol Wagle`, `AMP by Amol Wagle`, and `AMP in Pune with Amol Wagle`.
