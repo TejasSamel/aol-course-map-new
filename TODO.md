@@ -141,3 +141,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Search `Khurshed Batliwala` and `Dinesh Ghodke` independently.
 - [ ] Search `Kashi`, `Kashi Bhaiya`, `Dinesh Kashikar`, and `Swami Kaushik`; confirm they resolve to Swami Kaushik's courses.
 - [ ] Combine aliases with city and course terms, e.g. `Bawa Dinesh in Pune` and `IP with Kashi Bhaiya`.
+
+- [ ] Browser-test `Yogi Umesh` and `Umesh Pradhan`, including combinations with course and city filters.
