@@ -221,3 +221,9 @@ Use the user's exact instruction:
 - Added matching copies at `website/ashrams.json` and `website/ashram-landmark.jpg`. Root copies remain in place.
 - The staging build should now be able to fetch the 26-entry registry and the shared landmark image. Await the optimization branch deployment, then browser-test markers and click-throughs.
 - No course data or course-search code changed. Production remains untouched.
+
+## Ashram landmark image rendering follow-up — 17 December 2026
+- Staging confirmed the 26 Ashram marker positions and tooltips render, but the photo inside each circle was blank.
+- Updated both frontend copies to embed the shared Vishalakshi Mantap JPEG directly in the marker HTML as a data URI, avoiding relative-path and stale-file caching issues.
+- Bumped service-worker cache to v5 and synchronized root/website service-worker files.
+- Pending: hard-refresh staging and visually confirm photo rendering and click-through destinations. Production remains untouched.
