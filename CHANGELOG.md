@@ -121,3 +121,8 @@
 ## 17 December 2026 — Unified teacher query parsing
 - Removed the separate `with/by` teacher-capture path. Connector words are now stripped, then the same indexed full-name/partial-name matching is applied for every query. This makes `Alka didi in Gujarat` and `with Alka didi in Gujarat` use the same teacher and location filters.
 - Dataset inspection confirms one matching Gujarat course for teacher `Alka Patel` (Sahaj Samadhi Dhyana Yoga, Vadodara, 18 Dec 2026). Root and website HTML copies synchronized. Browser verification remains pending.
+
+
+## 17 December 2026 — Gujarat spelling normalization
+- Corrected location search to normalize common variants `gujrat` and `gujarath` to the canonical `gujarat` before matching course city/address fields. Thus `... in Gujarat` and `... in Gujrat` use the same location filter.
+- Root and website HTML copies synchronized. Browser verification remains pending.
