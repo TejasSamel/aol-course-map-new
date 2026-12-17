@@ -815,7 +815,14 @@
         // Dissolve state/UT polygons so the focus mask follows the national
         // outline only, without creating blur seams along internal state borders.
         indiaBoundaryFeature = turf.union(turf.featureCollection(boundaryData.features));
+        // Keep the national outline above the outside-focus overlay.
+        if (!map.getPane("indiaBoundaryPane")) {
+          map.createPane("indiaBoundaryPane");
+          map.getPane("indiaBoundaryPane").style.zIndex = "460";
+          map.getPane("indiaBoundaryPane").style.pointerEvents = "none";
+        }
         indiaBoundaryLayer = L.geoJSON(indiaBoundaryFeature, {
+          pane: "indiaBoundaryPane",
           interactive: false,
           style: { color: "#174d37", weight: 2, opacity: 0.9, fillOpacity: 0 }
         }).addTo(map);
@@ -825,7 +832,8 @@
         Object.assign(indiaFocusOverlay.style, {
           position: "absolute",
           inset: "0",
-          zIndex: "350",
+          // Above Leaflet tile/overlay panes (200/400), below boundary and markers.
+          zIndex: "450",
           pointerEvents: "none",
           background: "rgba(245, 247, 249, 0.08)",
           backdropFilter: "blur(4px) saturate(0.62) brightness(0.9)",
