@@ -167,3 +167,9 @@
 
 ## 17 December 2026 — Yogi Umesh teacher alias
 - Added `Yogi Umesh` as a search alias for the canonical teacher record `Umesh Pradhan`. Also accept the canonical name directly. This is query-only mapping; source course records are unchanged. Browser verification pending.
+
+## 17 December 2026 — Farrukhabad and Amravati Ashram landmarks
+- Added Farrukhabad Gurukul Ashram and Amravati Ashram to `ashrams.json` using the exact place coordinates supplied through Google Maps.
+- Configured each landmark to open its own official campus page: Farrukhabad campus `0123`; Amaravati Ashram campus `0128`.
+- Registry now contains 26 Ashram landmarks. No course data, course markers, search/filter logic, data-refresh workflow, production repository or deployment was changed.
+- Verified the two official campus destinations from the Art of Living campus directory. Browser/staging marker-click verification remains pending.
