@@ -1514,100 +1514,69 @@
 
       if (!items.length) return;
 
-      // Build groups from nearby pins. The pins never move; only their labels
-      // are arranged into a compact grid when several courses share an area.
-      const parent = items.map((_, index) => index);
-      const find = index => parent[index] === index ? index : (parent[index] = find(parent[index]));
-      const unite = (a, b) => {
-        const rootA = find(a), rootB = find(b);
-        if (rootA !== rootB) parent[rootB] = rootA;
-      };
-      const groupingRadius = 118;
-      for (let i = 0; i < items.length; i++) {
-        for (let j = i + 1; j < items.length; j++) {
-          if (Math.hypot(items[i].pin.x - items[j].pin.x, items[i].pin.y - items[j].pin.y) <= groupingRadius) {
-            unite(i, j);
-          }
-        }
-      }
+      // Place each label near its own pin. Candidate positions are tested in
+      // increasing distance from the natural position; the least-displaced
+      // position that avoids other labels wins. Pins themselves never move.
+      const placed = [];
+      const rings = [0, 18, 36, 54, 72, 92, 116];
+      const directions = [
+        [0, 0],
+        [0, -1], [1, -1], [1, 0], [1, 1],
+        [0, 1], [-1, 1], [-1, 0], [-1, -1]
+      ];
 
-      const groups = new Map();
-      items.forEach((item, index) => {
-        const root = find(index);
-        if (!groups.has(root)) groups.set(root, []);
-        groups.get(root).push(item);
+      // Stable ordering makes the layout predictable between map redraws.
+      items.sort((a, b) => a.pin.y - b.pin.y || a.pin.x - b.pin.x);
+
+      items.forEach(item => {
+        const baseX = item.pin.x - item.width / 2;
+        const baseY = item.pin.y - item.height - 9;
+        let best = null;
+
+        rings.forEach(radius => {
+          directions.forEach(([dx, dy]) => {
+            if (radius === 0 && (dx !== 0 || dy !== 0)) return;
+            const x = baseX + dx * radius;
+            const y = baseY + dy * radius;
+            const leftOverflow = Math.max(0, 8 - x);
+            const rightOverflow = Math.max(0, x + item.width - (mapSize.x - 8));
+            const topOverflow = Math.max(0, 8 - y);
+            const bottomOverflow = Math.max(0, y + item.height - (mapSize.y - 8));
+            const overflow = leftOverflow + rightOverflow + topOverflow + bottomOverflow;
+
+            let overlapArea = 0;
+            placed.forEach(other => {
+              const overlapWidth = Math.max(0, Math.min(x + item.width, other.x + other.width) - Math.max(x, other.x));
+              const overlapHeight = Math.max(0, Math.min(y + item.height, other.y + other.height) - Math.max(y, other.y));
+              overlapArea += overlapWidth * overlapHeight;
+            });
+
+            let coversPin = 0;
+            items.forEach(other => {
+              if (other === item) return;
+              if (other.pin.x >= x - 3 && other.pin.x <= x + item.width + 3 &&
+                  other.pin.y >= y - 3 && other.pin.y <= y + item.height + 3) coversPin++;
+            });
+
+            const displacement = Math.hypot(x - baseX, y - baseY);
+            const score = displacement + overlapArea * 120 + coversPin * 5000 + overflow * 10000;
+            if (!best || score < best.score) best = { x, y, score };
+          });
+        });
+
+        item.x = best ? best.x : baseX;
+        item.y = best ? best.y : baseY;
+        placed.push(item);
       });
 
-      groups.forEach(group => {
-        if (group.length === 1) {
-          const item = group[0];
-          item.x = item.pin.x - item.width / 2;
-          item.y = item.pin.y - item.height - 9;
-          return;
-        }
-
-        const centerX = group.reduce((sum, item) => sum + item.pin.x, 0) / group.length;
-        const centerY = group.reduce((sum, item) => sum + item.pin.y, 0) / group.length;
-        // Two columns for small groups; three for larger groups. This keeps
-        // labels close together without forcing them into one vertical stack.
-        const columns = group.length <= 4 ? 2 : 3;
-        const ordered = [...group].sort((a, b) =>
-          a.pin.y - b.pin.y || a.pin.x - b.pin.x
-        );
-        const rows = Math.ceil(ordered.length / columns);
-        const columnWidths = Array(columns).fill(0);
-        const rowHeights = Array(rows).fill(0);
-        ordered.forEach((item, index) => {
-          const col = index % columns;
-          const row = Math.floor(index / columns);
-          columnWidths[col] = Math.max(columnWidths[col], item.width);
-          rowHeights[row] = Math.max(rowHeights[row], item.height);
-        });
-
-        const gapX = 8, gapY = 7;
-        const totalWidth = columnWidths.reduce((sum, width) => sum + width, 0) + gapX * (columns - 1);
-        const totalHeight = rowHeights.reduce((sum, height) => sum + height, 0) + gapY * (rows - 1);
-        let left = centerX - totalWidth / 2;
-        let top = centerY - totalHeight - 24;
-
-        // Prefer the compact grid above the pins, but shift it into the
-        // available viewport when the group is close to an edge.
-        if (top < 8) top = centerY + 22;
-        left = Math.max(8, Math.min(left, mapSize.x - totalWidth - 8));
-        top = Math.max(8, Math.min(top, mapSize.y - totalHeight - 8));
-
-        const columnLefts = [];
-        let cursorX = left;
-        columnWidths.forEach(width => {
-          columnLefts.push(cursorX);
-          cursorX += width + gapX;
-        });
-        const rowTops = [];
-        let cursorY = top;
-        rowHeights.forEach(height => {
-          rowTops.push(cursorY);
-          cursorY += height + gapY;
-        });
-
-        ordered.forEach((item, index) => {
-          const col = index % columns;
-          const row = Math.floor(index / columns);
-          item.x = columnLefts[col] + (columnWidths[col] - item.width) / 2;
-          item.y = rowTops[row] + (rowHeights[row] - item.height) / 2;
-        });
-      });
-
-      // Apply the layout and draw a short, subtle leader from every shifted
-      // label to its own true marker coordinate.
+      // Connect shifted labels to their own true pin coordinates.
       items.forEach(item => {
         const anchorPoint = [item.x + item.width / 2, item.y + item.height + 9];
         item.tooltip.setLatLng(map.containerPointToLatLng(anchorPoint));
 
-        const dx = anchorPoint[0] - item.pin.x;
-        const dy = anchorPoint[1] - item.pin.y;
-        if (Math.hypot(dx, dy) > 13) {
-          const edgeX = Math.max(item.x, Math.min(item.pin.x, item.x + item.width));
-          const edgeY = Math.max(item.y, Math.min(item.pin.y, item.y + item.height));
+        const edgeX = Math.max(item.x, Math.min(item.pin.x, item.x + item.width));
+        const edgeY = Math.max(item.y, Math.min(item.pin.y, item.y + item.height));
+        if (Math.hypot(edgeX - item.pin.x, edgeY - item.pin.y) > 13) {
           L.polyline([
             item.entry.marker.getLatLng(),
             map.containerPointToLatLng([edgeX, edgeY])
