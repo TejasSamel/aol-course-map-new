@@ -103,3 +103,7 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Clear search at country zoom and confirm no connector lines remain.
 - [ ] Zoom into a city and confirm only individual visible markers receive collision labels/connectors.
 - [ ] Check transition around zoom 8–10 and mobile map behaviour.
+
+
+## Unified teacher query parsing — 2026-12-17
+- [ ] Browser-test `alka didi in gujarat`, `with alka didi in gujarat`, `alka in gujarat`, and `with Alka Patel in Gujarat`; all should return the same Vadodara course.
