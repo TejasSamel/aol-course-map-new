@@ -366,15 +366,18 @@
       background: #ffffff;
       color: #15466f;
       border: 1px solid rgba(21, 70, 111, 0.15);
-      border-radius: 999px;
-      padding: 3px 7px;
+      border-radius: 10px;
+      padding: 5px 8px;
       font-size: 10.5px;
       font-weight: 800;
-      line-height: 1;
+      line-height: 1.2;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
       white-space: nowrap;
+      text-align: center;
       contain: layout paint;
     }
+    .pin-course-label { display:block; font-size:10.5px; font-weight:800; color:#15466f; }
+    .pin-date-label { display:block; margin-top:2px; font-size:9px; font-weight:600; color:#667085; }
 	
 
 
@@ -724,7 +727,9 @@
 
   <script>
     let allCourses = [];
-    let selectedCourseTitles = new Set();
+    // Presentation-only selection state. Source course records are never rewritten.
+    let selectedCourseCategories = new Set();
+    const coursePresentationCache = new WeakMap();
     let markerCluster;
     let map;
     let courseMarkerEntries = [];
@@ -868,6 +873,103 @@
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#039;");
+    }
+
+    const COURSE_CATEGORY_ORDER = [
+      "Happiness Program",
+      "Sahaj Samadhi",
+      "Kids Programs",
+      "Advance Meditation Program",
+      "DSN",
+      "VTP",
+      "Sanyam 1",
+      "Sanyam 2",
+      "YLTP / WLTP",
+      "Sri Sri Yoga Courses",
+      "Blessings Program",
+      "Wellness Program",
+      "Eternity",
+      "Shakti Kriya",
+      "SSSK"
+    ];
+
+    // Returns display metadata only; never adds or changes properties on source records.
+    function classifyCourseTitle(rawTitle) {
+      const title = clean(rawTitle);
+      const t = title.toLowerCase();
+      if (!t) return null;
+
+      if (/^sssk\b|sri sri sanskar/.test(t)) {
+        const label = /ramayan/.test(t) ? "SSSK Ramayan"
+          : /foundation/.test(t) ? "SSSK Foundation" : "SSSK Program";
+        return { category: "SSSK", label };
+      }
+      if (/happiness/.test(t)) {
+        return { category: "Happiness Program", label: /youth/.test(t) ? "Happiness – Youth" : /rural/.test(t) ? "Rural Happiness" : "Happiness Program" };
+      }
+      if (/sahaj samadhi|dhyana yoga/.test(t)) return { category: "Sahaj Samadhi", label: "Sahaj Samadhi" };
+      if (/^(ip\s?(kids|junior|teens|2)|ip\s?(kids|junior|teens)|ip2)\b/.test(t) || /\bip\s?(kids|junior|teens|2)\b/.test(t)) {
+        const label = /ip\s?kids/.test(t) ? "IP Kids" : /ip\s?junior/.test(t) ? "IP Junior" : /ip\s?teens/.test(t) ? "IP Teens" : "IP2";
+        return { category: "Kids Programs", label };
+      }
+      if (/medha yoga/.test(t)) return { category: "Kids Programs", label: "Medha Yoga" };
+      if (/utkarsha yoga/.test(t)) return { category: "Kids Programs", label: "Utkarsha Yoga" };
+      if (/^kyc$/.test(t)) return { category: "Kids Programs", label: "KYC" };
+      if (/^kyt$/.test(t)) return { category: "Kids Programs", label: "KYT" };
+      if (/rural artexcel/.test(t)) return { category: "Kids Programs", label: "Rural ArtExcel" };
+      if (/rural yes/.test(t)) return { category: "Kids Programs", label: "Rural YES" };
+
+      if (/amp|advanced meditation program/.test(t)) {
+        const duration = t.match(/\b([457])\s*[- ]?\s*days?\b/);
+        const label = /intensive/.test(t) ? "Intensive AMP"
+          : /busy\s*bee/.test(t) ? "BusyBee AMP"
+          : /rural/.test(t) ? "Rural AMP"
+          : /youth/.test(t) ? "Youth AMP"
+          : /weekly/.test(t) ? "Weekly AMP"
+          : duration ? duration[1] + "-Day AMP" : "AMP";
+        return { category: "Advance Meditation Program", label };
+      }
+      if (/^dsn\b/.test(t) || /\bdsn youth\b/.test(t)) return { category: "DSN", label: /youth/.test(t) ? "DSN Youth" : "DSN" };
+      if (/^vtp\b|rural vtp/.test(t)) return { category: "VTP", label: /rural/.test(t) ? "Rural VTP" : "VTP" };
+      if (/sanyam/.test(t)) return { category: /\blevel\s*2\b|\bsanyam\s*2\b/.test(t) ? "Sanyam 2" : "Sanyam 1", label: /\blevel\s*2\b|\bsanyam\s*2\b/.test(t) ? "Sanyam 2" : "Sanyam 1" };
+      if (/^yltp\b/.test(t)) return { category: "YLTP / WLTP", label: "YLTP" };
+      if (/^wltp\b/.test(t)) return { category: "YLTP / WLTP", label: "WLTP" };
+
+      if (/blessing/.test(t)) return { category: "Blessings Program", label: "Blessings Program" };
+      if (/wellness program|wp-su/.test(t)) return { category: "Wellness Program", label: /substance|wp-su|rehab/.test(t) ? "Wellness – Substance Users" : "Wellness Program" };
+      if (/eternity process/.test(t)) return { category: "Eternity", label: "Eternity" };
+      if (/shakti kriya/.test(t)) return { category: "Shakti Kriya", label: "Shakti Kriya" };
+
+      if (/ssy\s?-|sri sri yoga|yoga ttc|yoga teacher training|hatha yoga|lemurrian yoga|padmasadhana|spine\s?care yoga|face yoga/.test(t)) {
+        const label = /face yoga/.test(t) ? "Face Yoga"
+          : /spine\s?care/.test(t) ? "Spine Care Yoga"
+          : /padmasadhana/.test(t) ? "Padmasadhana Training"
+          : /lemurrian/.test(t) ? "Lemurrian Yoga"
+          : /deep dive/.test(t) ? "Yoga Deep Dive"
+          : /hatha yoga/.test(t) ? "Hatha Yoga"
+          : /200h/.test(t) ? "200H Yoga TTC"
+          : /300h/.test(t) ? "300H Yoga TTC"
+          : /prenatal/.test(t) ? "Prenatal Yoga TTC"
+          : /children yoga/.test(t) ? "Children Yoga TTC"
+          : /hybrid/.test(t) ? "Hybrid Yoga TTC"
+          : /yoga ttc level 1/.test(t) ? "Yoga TTC Level 1"
+          : /yoga ttc level 2/.test(t) ? "Yoga TTC Level 2"
+          : /teacher training/.test(t) ? "Yoga TTC"
+          : "Sri Sri Yoga";
+        return { category: "Sri Sri Yoga Courses", label };
+      }
+
+      // Follow Up, Satsang, agriculture, knowledge/meditation/puja, YPDS,
+      // retreats, Beyond Breath, Others and unknown titles are intentionally
+      // absent from the selector. Their source records remain untouched.
+      return null;
+    }
+
+    function getCoursePresentation(course) {
+      if (coursePresentationCache.has(course)) return coursePresentationCache.get(course);
+      const presentation = classifyCourseTitle(course && course.title);
+      coursePresentationCache.set(course, presentation);
+      return presentation;
     }
 
     function getCourseType(course) {
@@ -1115,9 +1217,14 @@
           });
         });
 
+        const presentation = getCoursePresentation(course);
         const dateText = shortDateLabel(course.start_date, course.end_date);
-        if (dateText) {
-          marker.bindTooltip(escapeHtml(dateText), {
+        if (presentation || dateText) {
+          const tooltipHtml = [
+            presentation ? '<span class="pin-course-label">' + escapeHtml(presentation.label) + '</span>' : "",
+            dateText ? '<span class="pin-date-label">' + escapeHtml(dateText) + '</span>' : ""
+          ].join("");
+          marker.bindTooltip(tooltipHtml, {
             permanent: true,
             direction: "top",
             offset: [0, -8],
@@ -1139,8 +1246,8 @@
       const searchInput = document.getElementById("searchInput");
       const clearBtn = document.getElementById("clearSearchBtn");
       const searchTerm = clean(searchInput.value).toLowerCase();
-      const selectedCoursesKey = [...selectedCourseTitles].sort().join("||");
-      const filterKey = searchTerm + "|" + selectedCoursesKey;
+      const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
+      const filterKey = searchTerm + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
@@ -1164,7 +1271,9 @@
 
       courseMarkerEntries.forEach(entry => {
         if (!courseMatches(entry.course, searchTerm)) return;
-        if (selectedCourseTitles.size && !selectedCourseTitles.has(clean(entry.course.title))) return;
+        const presentation = getCoursePresentation(entry.course);
+        if (!presentation) return;
+        if (selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return;
 
         visibleMarkers.push(entry.marker);
         visibleLatLngs.push([entry.lat, entry.lng]);
@@ -1207,37 +1316,44 @@
     function updateCourseFilterLabel() {
       const trigger = document.getElementById("courseFilterTrigger");
       if (!trigger) return;
-      const count = selectedCourseTitles.size;
+      const count = selectedCourseCategories.size;
       trigger.textContent = count === 0 ? "Select Courses"
-        : count === 1 ? "1 course selected" : count + " courses selected";
+        : count === 1 ? "1 course group selected" : count + " course groups selected";
     }
 
     function populateCourseFilter() {
       const optionsContainer = document.getElementById("courseFilterOptions");
       if (!optionsContainer) return;
-      const titles = [...new Set(allCourses.map(course => clean(course.title)).filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b));
+
+      const availableCategories = new Set();
+      allCourses.forEach(course => {
+        const presentation = getCoursePresentation(course);
+        if (presentation) availableCategories.add(presentation.category);
+      });
+      const categories = COURSE_CATEGORY_ORDER.filter(category => availableCategories.has(category));
       optionsContainer.innerHTML = "";
-      titles.forEach((title, index) => {
+
+      categories.forEach((category, index) => {
         const label = document.createElement("label");
         label.className = "course-filter-option";
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
-        checkbox.value = title;
-        checkbox.checked = selectedCourseTitles.has(title);
+        checkbox.value = category;
+        checkbox.checked = selectedCourseCategories.has(category);
         checkbox.id = "courseFilterOption" + index;
         checkbox.addEventListener("change", () => {
-          if (checkbox.checked) selectedCourseTitles.add(title);
-          else selectedCourseTitles.delete(title);
+          if (checkbox.checked) selectedCourseCategories.add(category);
+          else selectedCourseCategories.delete(category);
           updateCourseFilterLabel();
           renderMarkers();
         });
         const text = document.createElement("span");
-        text.textContent = title;
+        text.textContent = category;
         label.appendChild(checkbox);
         label.appendChild(text);
         optionsContainer.appendChild(label);
       });
+
       const filterSearch = document.getElementById("courseFilterSearch");
       if (filterSearch) filterSearch.value = "";
       updateCourseFilterLabel();
@@ -1245,7 +1361,7 @@
 
     function resetFilters() {
       document.getElementById("searchInput").value = "";
-      selectedCourseTitles.clear();
+      selectedCourseCategories.clear();
       const menu = document.getElementById("courseFilterMenu");
       const trigger = document.getElementById("courseFilterTrigger");
       if (menu) menu.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
@@ -1300,7 +1416,7 @@
           });
         });
         document.getElementById("clearCourseSelection").addEventListener("click", () => {
-          selectedCourseTitles.clear();
+          selectedCourseCategories.clear();
           courseFilterMenu.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
           updateCourseFilterLabel();
           renderMarkers();
