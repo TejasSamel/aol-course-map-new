@@ -128,3 +128,5 @@ Use the user's exact instruction:
 - Mobile search/filter controls adjusted to use available viewport width; search placeholder and Course Type label should no longer be unnecessarily clipped/wrapped.
 
 - Corrected escaped regular-expression patterns in smart-search parsing; teacher and duration filters are now included in render-cache identity.
+
+- Smart search now supports course/teacher/location/language/date combinations, teacher-only matching, and conservative typo tolerance. Autocomplete and proximity-based searches remain intentionally out of scope.
