@@ -1468,7 +1468,6 @@
 
     function layoutCourseLabels() {
       if (!map || !courseMarkerEntries.length) return;
-
       if (courseLabelConnectors) map.removeLayer(courseLabelConnectors);
       courseLabelConnectors = L.layerGroup().addTo(map);
 
@@ -1484,8 +1483,6 @@
           return {
             entry, tooltip, width: rect.width, height: rect.height,
             pin: { x: point.x, y: point.y },
-            // Start close to the pin; collision resolution will move labels
-            // only as far as necessary to give every label its own space.
             x: point.x - rect.width / 2,
             y: point.y - rect.height - 9
           };
@@ -1494,99 +1491,98 @@
 
       if (!items.length) return;
 
-      const gap = 7;
-      const overlap = (a, b) => {
-        const ox = Math.min(a.x + a.width + gap, b.x + b.width + gap) - Math.max(a.x - gap, b.x - gap);
-        const oy = Math.min(a.y + a.height + gap, b.y + b.height + gap) - Math.max(a.y - gap, b.y - gap);
-        return ox > 0 && oy > 0 ? { x: ox, y: oy } : null;
+      // Build groups from nearby pins. The pins never move; only their labels
+      // are arranged into a compact grid when several courses share an area.
+      const parent = items.map((_, index) => index);
+      const find = index => parent[index] === index ? index : (parent[index] = find(parent[index]));
+      const unite = (a, b) => {
+        const rootA = find(a), rootB = find(b);
+        if (rootA !== rootB) parent[rootB] = rootA;
       };
-
-      // Relax all visible labels together. Unlike the previous greedy layout,
-      // this solver does not accept overlaps when the first few positions fail.
-      // It spreads labels progressively while gently pulling them toward pins.
-      for (let pass = 0; pass < 100; pass++) {
-        let collisions = 0;
-        for (let i = 0; i < items.length; i++) {
-          for (let j = i + 1; j < items.length; j++) {
-            const a = items[i], b = items[j];
-            const hit = overlap(a, b);
-            if (!hit) continue;
-            collisions++;
-
-            const centerAX = a.x + a.width / 2;
-            const centerAY = a.y + a.height / 2;
-            const centerBX = b.x + b.width / 2;
-            const centerBY = b.y + b.height / 2;
-            const pushX = hit.x <= hit.y;
-            if (pushX) {
-              const direction = centerAX <= centerBX ? -1 : 1;
-              const shift = hit.x / 2 + 1;
-              a.x += direction * shift;
-              b.x -= direction * shift;
-            } else {
-              const direction = centerAY <= centerBY ? -1 : 1;
-              const shift = hit.y / 2 + 1;
-              a.y += direction * shift;
-              b.y -= direction * shift;
-            }
+      const groupingRadius = 118;
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          if (Math.hypot(items[i].pin.x - items[j].pin.x, items[i].pin.y - items[j].pin.y) <= groupingRadius) {
+            unite(i, j);
           }
         }
-
-        // Prevent labels drifting needlessly far from their own pins.
-        // This gentle tether is deliberately weaker than collision separation.
-        items.forEach(item => {
-          const targetX = item.pin.x - item.width / 2;
-          const targetY = item.pin.y - item.height - 9;
-          item.x += (targetX - item.x) * 0.018;
-          item.y += (targetY - item.y) * 0.018;
-        });
-
-        if (!collisions) break;
       }
 
-      // Keep labels within the visible map where possible, then perform a
-      // final collision pass so viewport correction cannot reintroduce overlap.
-      items.forEach(item => {
-        item.x = Math.max(3, Math.min(item.x, mapSize.x - item.width - 3));
-        item.y = Math.max(3, Math.min(item.y, mapSize.y - item.height - 3));
+      const groups = new Map();
+      items.forEach((item, index) => {
+        const root = find(index);
+        if (!groups.has(root)) groups.set(root, []);
+        groups.get(root).push(item);
       });
 
-      for (let pass = 0; pass < 40; pass++) {
-        let moved = false;
-        for (let i = 0; i < items.length; i++) {
-          for (let j = i + 1; j < items.length; j++) {
-            const a = items[i], b = items[j];
-            const hit = overlap(a, b);
-            if (!hit) continue;
-            moved = true;
-            const centerAX = a.x + a.width / 2;
-            const centerBX = b.x + b.width / 2;
-            const centerAY = a.y + a.height / 2;
-            const centerBY = b.y + b.height / 2;
-            if (hit.x <= hit.y) {
-              const direction = centerAX <= centerBX ? -1 : 1;
-              a.x += direction * (hit.x / 2 + 1);
-              b.x -= direction * (hit.x / 2 + 1);
-            } else {
-              const direction = centerAY <= centerBY ? -1 : 1;
-              a.y += direction * (hit.y / 2 + 1);
-              b.y -= direction * (hit.y / 2 + 1);
-            }
-          }
+      groups.forEach(group => {
+        if (group.length === 1) {
+          const item = group[0];
+          item.x = item.pin.x - item.width / 2;
+          item.y = item.pin.y - item.height - 9;
+          return;
         }
-        if (!moved) break;
-      }
 
+        const centerX = group.reduce((sum, item) => sum + item.pin.x, 0) / group.length;
+        const centerY = group.reduce((sum, item) => sum + item.pin.y, 0) / group.length;
+        // Two columns for small groups; three for larger groups. This keeps
+        // labels close together without forcing them into one vertical stack.
+        const columns = group.length <= 4 ? 2 : 3;
+        const ordered = [...group].sort((a, b) =>
+          a.pin.y - b.pin.y || a.pin.x - b.pin.x
+        );
+        const rows = Math.ceil(ordered.length / columns);
+        const columnWidths = Array(columns).fill(0);
+        const rowHeights = Array(rows).fill(0);
+        ordered.forEach((item, index) => {
+          const col = index % columns;
+          const row = Math.floor(index / columns);
+          columnWidths[col] = Math.max(columnWidths[col], item.width);
+          rowHeights[row] = Math.max(rowHeights[row], item.height);
+        });
+
+        const gapX = 8, gapY = 7;
+        const totalWidth = columnWidths.reduce((sum, width) => sum + width, 0) + gapX * (columns - 1);
+        const totalHeight = rowHeights.reduce((sum, height) => sum + height, 0) + gapY * (rows - 1);
+        let left = centerX - totalWidth / 2;
+        let top = centerY - totalHeight - 24;
+
+        // Prefer the compact grid above the pins, but shift it into the
+        // available viewport when the group is close to an edge.
+        if (top < 8) top = centerY + 22;
+        left = Math.max(8, Math.min(left, mapSize.x - totalWidth - 8));
+        top = Math.max(8, Math.min(top, mapSize.y - totalHeight - 8));
+
+        const columnLefts = [];
+        let cursorX = left;
+        columnWidths.forEach(width => {
+          columnLefts.push(cursorX);
+          cursorX += width + gapX;
+        });
+        const rowTops = [];
+        let cursorY = top;
+        rowHeights.forEach(height => {
+          rowTops.push(cursorY);
+          cursorY += height + gapY;
+        });
+
+        ordered.forEach((item, index) => {
+          const col = index % columns;
+          const row = Math.floor(index / columns);
+          item.x = columnLefts[col] + (columnWidths[col] - item.width) / 2;
+          item.y = rowTops[row] + (rowHeights[row] - item.height) / 2;
+        });
+      });
+
+      // Apply the layout and draw a short, subtle leader from every shifted
+      // label to its own true marker coordinate.
       items.forEach(item => {
-        const anchorPoint = [
-          item.x + item.width / 2,
-          item.y + item.height + 9
-        ];
+        const anchorPoint = [item.x + item.width / 2, item.y + item.height + 9];
         item.tooltip.setLatLng(map.containerPointToLatLng(anchorPoint));
 
         const dx = anchorPoint[0] - item.pin.x;
         const dy = anchorPoint[1] - item.pin.y;
-        if (Math.hypot(dx, dy) > 15) {
+        if (Math.hypot(dx, dy) > 13) {
           const edgeX = Math.max(item.x, Math.min(item.pin.x, item.x + item.width));
           const edgeY = Math.max(item.y, Math.min(item.pin.y, item.y + item.height));
           L.polyline([
@@ -1595,9 +1591,8 @@
           ], {
             color: "#64748b",
             weight: 1,
-            opacity: 0.5,
-            interactive: false,
-            dashArray: "2 3"
+            opacity: 0.48,
+            interactive: false
           }).addTo(courseLabelConnectors);
         }
       });
