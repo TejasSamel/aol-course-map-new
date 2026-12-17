@@ -1188,21 +1188,15 @@
     function buildMarkerCache() {
       courseMarkerEntries = [];
 
-      const coordinateGroups = new Map();
+      // Count courses at each exact source coordinate. Never alter coordinates:
+      // MarkerCluster handles coincident markers and spiderfies them at max zoom.
+      const coordinateCounts = new Map();
       allCourses.forEach(course => {
         const lat = parseFloat(course.final_map_latitude);
         const lng = parseFloat(course.final_map_longitude);
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
         const key = lat.toFixed(6) + "," + lng.toFixed(6);
-        if (!coordinateGroups.has(key)) coordinateGroups.set(key, []);
-        coordinateGroups.get(key).push(course);
-      });
-
-      // Determine non-overlapping screen-space positions for courses sharing
-      // one source coordinate. Positions are recalculated at every zoom level.
-      const groupedEntries = [];
-      coordinateGroups.forEach(group => {
-        if (group.length > 1) groupedEntries.push(group);
+        coordinateCounts.set(key, (coordinateCounts.get(key) || 0) + 1);
       });
 
       allCourses.forEach(course => {
@@ -1210,6 +1204,8 @@
         const lng = parseFloat(course.final_map_longitude);
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
+        const coordinateKey = lat.toFixed(6) + "," + lng.toFixed(6);
+        const sharesLocation = (coordinateCounts.get(coordinateKey) || 0) > 1;
         const markerColor = getCourseMarkerColor(course);
         const markerIcon = L.divIcon({
           className: "",
@@ -1241,98 +1237,19 @@
             dateText ? '<span class="pin-date-label">' + escapeHtml(dateText) + '</span>' : ""
           ].join("");
           marker.bindTooltip(tooltipHtml, {
-            permanent: true,
+            // Shared-location labels are shown on hover/focus only. At max zoom,
+            // MarkerCluster spiderfies coincident pins so each course is selectable.
+            permanent: !sharesLocation,
             direction: "top",
             offset: [0, -8],
             className: "date-label-tooltip",
-            opacity: 1
+            opacity: 1,
+            sticky: sharesLocation
           });
         }
 
-        courseMarkerEntries.push({
-          course, marker, lat, lng,
-          collisionGroup: coordinateGroups.get(lat.toFixed(6) + "," + lng.toFixed(6)) || [course]
-        });
+        courseMarkerEntries.push({ course, marker, lat, lng });
       });
-
-      function boxesOverlap(a, b, gap) {
-        return !(a.right + gap <= b.left || b.right + gap <= a.left ||
-          a.bottom + gap <= b.top || b.bottom + gap <= a.top);
-      }
-
-      function findClearOffsets(entries, anchorPoint) {
-        const placed = [];
-        const ordered = entries.slice().sort((a, b) => {
-          const aLabel = getCoursePresentation(a.course)?.label || "";
-          const bLabel = getCoursePresentation(b.course)?.label || "";
-          return bLabel.length - aLabel.length;
-        });
-
-        ordered.forEach((entry, index) => {
-          const presentation = getCoursePresentation(entry.course);
-          const dateText = shortDateLabel(entry.course.start_date, entry.course.end_date);
-          const labelText = (presentation?.label || "") + (dateText ? " " + dateText : "");
-          const width = Math.max(92, Math.min(190, labelText.length * 6.8 + 26));
-          const height = 48;
-          const candidates = [{ x: 0, y: 0 }];
-
-          // Search outward in expanding square rings. A candidate is accepted
-          // only when its complete label rectangle clears every placed label.
-          for (let ring = 1; ring <= 40; ring++) {
-            const step = 18;
-            for (let x = -ring; x <= ring; x++) {
-              candidates.push({ x: x * step, y: -ring * step });
-              candidates.push({ x: x * step, y: ring * step });
-            }
-            for (let y = -ring + 1; y < ring; y++) {
-              candidates.push({ x: -ring * step, y: y * step });
-              candidates.push({ x: ring * step, y: y * step });
-            }
-          }
-
-          let chosen = null;
-          for (const offset of candidates) {
-            const centerX = anchorPoint.x + offset.x;
-            const centerY = anchorPoint.y + offset.y - 48;
-            const box = {
-              left: centerX - width / 2,
-              right: centerX + width / 2,
-              top: centerY - height / 2,
-              bottom: centerY + height / 2
-            };
-            if (placed.every(other => !boxesOverlap(box, other, 8))) {
-              chosen = offset;
-              placed.push(box);
-              break;
-            }
-          }
-          entry._screenOffset = chosen || { x: index * (width + 12), y: 0 };
-        });
-      }
-
-      function refreshCollisionPositions() {
-        const groups = new Map();
-        courseMarkerEntries.forEach(entry => {
-          if (entry.collisionGroup.length < 2) return;
-          const key = entry.lat.toFixed(6) + "," + entry.lng.toFixed(6);
-          if (!groups.has(key)) groups.set(key, []);
-          groups.get(key).push(entry);
-        });
-
-        groups.forEach(entries => {
-          const sourcePoint = map.latLngToContainerPoint([entries[0].lat, entries[0].lng]);
-          findClearOffsets(entries, sourcePoint);
-          entries.forEach(entry => {
-            const offset = entry._screenOffset;
-            const displayPoint = L.point(sourcePoint.x + offset.x, sourcePoint.y + offset.y);
-            entry.marker.setLatLng(map.containerPointToLatLng(displayPoint));
-          });
-        });
-      }
-
-      refreshCollisionPositions();
-      map.off("zoomend", refreshCollisionPositions);
-      map.on("zoomend", refreshCollisionPositions);
     }
 
     function courseMatches(course, searchTerm) {
