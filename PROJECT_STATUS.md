@@ -73,3 +73,42 @@ These are snapshot observations, not guaranteed live counts. Re-check branch hea
 Start with: **"Continue Course Finder. Read PROJECT_STATUS.md, TODO.md, CHANGELOG.md and TECHNICAL_NOTES.md first. Work on optimization only; do not touch production."**
 
 Then inspect the current GitHub branch and relevant files before editing. Treat these documents as a handover, but treat the current repository contents as the source of truth for code and data.
+
+
+## Latest verified handover — 2026-12-17
+
+This section supersedes any older conflicting UI, map-mask, data-count or workflow notes above.
+
+### Repository and safety
+- Active work remains on `optimization` in `TejasSamel/aol-course-map-new`.
+- Production repository `TejasSamel/aol-course-map` and production site `https://coursefinder.pages.dev` have not been modified.
+- Root `index.html` and `website/index.html` were verified identical after the latest UI changes.
+- Latest verified frontend commit: `c116385e3251982a1d50de835e51a655bd4efb41`.
+
+### Current map and UI
+- India boundary is a thin orange outline (`#f28c28`, weight 1.5); outside-India blur has been removed. Neighbouring countries remain normally visible and map panning is allowed.
+- Ashram-hosted courses remain excluded by the active frontend safety filter and should remain excluded during this phase.
+- Permanent course labels, marker clusters, course popups, city search and multi-select course filtering remain.
+- Course filter categories now use a fixed, distinct colour palette shared by filter swatches and map markers.
+- The Course colours legend has been removed completely for now.
+- City search and Select Courses controls have softer rounded styling, subtle blue-white gradients and shadows.
+- Keep the UI clear and practical; preserve all course labels and existing filter behaviour.
+
+### Latest data refresh
+- GitHub Actions run #8 completed successfully on 2026-12-17.
+- Fetch pipeline reported 6,900 unique offline courses; preparation and public-data build each reported 6,900 records.
+- Refreshed public JSON was committed at `146fba9714924738daf05af9ac5580defb73145b`.
+- The map UI currently reports 6,250 selectable courses because its counter counts records with a recognised course presentation; this is not the raw JSON record count.
+- The run reported 0 Ashram-hosted courses excluded by the build-stage detector. This needs investigation against the explicit requirement to exclude Ashram courses; do not assume the detector is correct just because the run succeeded.
+- The daily workflow is configured for 08:00 IST (`30 2 * * *`) and manual dispatch remains available. It serializes refresh runs and rebases before pushing.
+
+### Validation still required
+- Confirm Cloudflare staging has deployed the 6,900-record JSON from the latest commit.
+- Investigate why the frontend selectable count is 6,250 and explain the 650-record difference by checking presentation classification.
+- Audit Ashram exclusion across all active pipeline stages; the latest build-stage exclusion count of zero needs explanation.
+- Browser-test the latest button styling, distinct colours, markers, filters and permanent labels on staging.
+- Do not deploy, merge or modify production without explicit user approval.
+
+### New-chat handover
+Use the user's exact instruction:
+**"Continue Course Finder. Read PROJECT_STATUS.md, CHANGELOG.md, TODO.md and TECHNICAL_NOTES.md from the optimization branch and resume from the latest status. Do not touch production."**
