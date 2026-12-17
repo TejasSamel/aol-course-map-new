@@ -1632,7 +1632,7 @@
     }
 
     function parseSmartCourseSearch(rawQuery) {
-      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").split(/\s+/).filter(Boolean).join(" ");
+      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").replace(/\b(?:ji|didi|bhaiya)\b/g, " ").split(/\s+/).filter(Boolean).join(" ");
       if (!raw) return null;
 
       let remaining = " " + raw + " ";
