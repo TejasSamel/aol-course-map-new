@@ -1675,35 +1675,27 @@
       }
 
       let teacher = "";
-      const teacherMatch = remaining.match(/\b(?:with|by|teacher|instructor)\s+(.+?)(?=\s+(?:in|at|near|around|within|english|hindi|marathi|gujarati|bengali|kannada|tamil|telugu|malayalam|odia|punjabi|assamese|nepali|konkani|manipuri|today|tomorrow|this|next|from|starting)\b|$)/i);
-      if (teacherMatch) {
-        teacher = teacherMatch[1].trim();
-        remaining = remaining.replace(teacherMatch[0], " ");
+      // Treat connector words and common AOL honorifics as optional decoration.
+      // Teacher identification then follows one consistent path, whether the
+      // query says "Alka", "with Alka", or "Alka didi".
+      remaining = remaining.replace(/\\b(?:with|by|teacher|instructor)\\b/gi, " ");
+      const normalizedRemaining = " " + remaining.replace(/\\s+/g, " ").trim() + " ";
+      const directTeacher = knownTeacherSearchNames.find(name =>
+        normalizedRemaining.includes(" " + name + " ")
+      );
+      if (directTeacher) {
+        teacher = directTeacher;
+        const teacherIndex = remaining.toLowerCase().indexOf(directTeacher);
+        if (teacherIndex >= 0) {
+          remaining = remaining.slice(0, teacherIndex) + " " + remaining.slice(teacherIndex + directTeacher.length);
+        }
       } else {
-        remaining = remaining.replace(/\b(?:with|by|teacher|instructor)\s*$/i, " ");
-        // Also recognise a teacher name typed directly, without "with" or "by".
-        // Match against actual teacher names in the loaded course data so city
-        // and other remaining filters are not mistaken for instructor names.
-        const normalizedRemaining = " " + remaining.replace(/\s+/g, " ").trim() + " ";
-        // Prefer a complete indexed teacher name; otherwise accept a distinctive
-        // name token (for example, "Amol") and filter the teacher field by substring.
-        const directTeacher = knownTeacherSearchNames.find(name =>
-          normalizedRemaining.includes(" " + name + " ")
-        );
-        if (directTeacher) {
-          teacher = directTeacher;
-          const teacherIndex = remaining.toLowerCase().indexOf(directTeacher);
-          if (teacherIndex >= 0) {
-            remaining = remaining.slice(0, teacherIndex) + " " + remaining.slice(teacherIndex + directTeacher.length);
-          }
-        } else {
-          const remainingWords = remaining.toLowerCase().match(/[a-z]+/g) || [];
-          const teacherWords = new Set(knownTeacherSearchNames.flatMap(name => name.split(/\s+/)));
-          const partialTeacher = remainingWords.find(word => word.length >= 3 && teacherWords.has(word));
-          if (partialTeacher) {
-            teacher = partialTeacher;
-            remaining = remaining.replace(new RegExp("\\b" + partialTeacher + "\\b", "i"), " ");
-          }
+        const remainingWords = remaining.toLowerCase().match(/[a-z]+/g) || [];
+        const teacherWords = new Set(knownTeacherSearchNames.flatMap(name => name.split(/\\s+/)));
+        const partialTeacher = remainingWords.find(word => word.length >= 3 && teacherWords.has(word));
+        if (partialTeacher) {
+          teacher = partialTeacher;
+          remaining = remaining.replace(new RegExp("\\\\b" + partialTeacher + "\\\\b", "i"), " ");
         }
       }
 
