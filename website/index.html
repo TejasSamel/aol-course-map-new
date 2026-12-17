@@ -1648,14 +1648,14 @@
 
           let remainder = padded.replace(needle, " ").trim();
           let teacher = "";
-          const teacherMatch = remainder.match(/\\b(?:with|by|teacher)\\s+(.+)$/);
+          const teacherMatch = remainder.match(/\b(?:with|by|teacher)\s+(.+)$/);
           if (teacherMatch) {
             teacher = teacherMatch[1].replace(/\b(?:teacher|instructor)\b/g, " ").trim();
             remainder = remainder.slice(0, teacherMatch.index).trim();
           } else {
             // While the user is still typing "DSN with ...", do not treat
             // the unfinished connector as a location filter.
-            remainder = remainder.replace(/\\b(?:with|by|teacher)\\s*$/i, "").trim();
+            remainder = remainder.replace(/\b(?:with|by|teacher)\s*$/i, "").trim();
           }
 
           let location = " " + remainder + " ";
