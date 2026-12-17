@@ -118,3 +118,5 @@ Use the user's exact instruction:
 - Natural-language search now extracts course duration separately from course aliases and applies it to course titles.
 - Pune location matching includes a 25 km coordinate radius around central Pune, in addition to literal city/address matching, so suburb-labelled courses can be found.
 - No source course coordinates or records are changed. Browser/staging verification is still pending.
+
+- Smart-search alias coverage now includes `advance course` / `advanced course` as well as AMP and full program names.
