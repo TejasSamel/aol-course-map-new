@@ -127,6 +127,7 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 
 ## Intuition Process search verification — 2026-12-17
 - [ ] Browser-test generic searches: `IP`, `Intuition Process`, `Intuition`, and `Intution Process`.
+- [ ] Browser-test vacation-only searches such as `IP Junior Vacation Program` and `IP Kids Vacation`.
 - [ ] Browser-test all subtypes: `IP Junior`, `IP Kids`, `IP Teens`, and `IP2`; confirm vacation-program variants are included in each matching subtype.
 - [ ] Browser-test combined filters: `IP in Pune`, `Intuition Process in Mumbai`, `IP with [teacher]`, and `IP Junior with [teacher] in [city]`.
 - [ ] Confirm Intuition Process appears as its own Course Type selection and distinct marker colour, separately from Kids Programs.
