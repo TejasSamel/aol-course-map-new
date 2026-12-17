@@ -1621,7 +1621,7 @@
 
       // Extract duration independently so queries such as "7 day AMP" work
       // regardless of whether the duration appears before or after the course.
-      const durationMatch = raw.match(/\\b([1-9])\\s*[- ]?\\s*days?\\b/);
+      const durationMatch = raw.match(/\b([1-9])\s*[- ]?\s*days?\b/);
       const durationDays = durationMatch ? Number(durationMatch[1]) : null;
       const searchable = durationMatch ? raw.replace(durationMatch[0], " ").replace(/\\s+/g, " ").trim() : raw;
 
