@@ -1,6 +1,6 @@
 # Course Finder — Project Status
 
-Last updated: 15 December 2026  
+Last updated: 17 December 2026  
 Working repository: `TejasSamel/aol-course-map-new`  
 Working branch: `optimization`
 
@@ -40,6 +40,14 @@ At the last inspection on 15 December 2026:
 - The public JSON had not yet been regenerated after the Ashram exclusion logic was added. This is a known stale-output condition, not a reason to delete or alter source records.
 
 These are snapshot observations, not guaranteed live counts. Re-check branch head and generated data before relying on them.
+
+## Latest implementation update — 17 December 2026
+
+- Course selector is now a checkbox-based multi-select dropdown in both frontend copies.
+- Users can select multiple exact course titles; map filtering uses OR/union behaviour (a course is shown when its title matches any selected title).
+- City search continues to combine with course selection.
+- Selected count, course-only Clear control, outside-click close and full reset are implemented.
+- Both HTML copies were verified identical. Browser/staging testing is still pending.
 
 ## Current design / product decisions
 
