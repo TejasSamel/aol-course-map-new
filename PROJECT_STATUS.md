@@ -215,3 +215,9 @@ Use the user's exact instruction:
 - Coordinates came from the Google Maps place coordinates supplied by the user. Campus destinations were verified from the official Art of Living campus directory.
 - The existing landmark renderer reads `ashrams.json`, so these entries use the same circular landmark style and separate non-clustered layer as the existing Ashrams.
 - Pending: verify both markers and their click-through destinations on staging/browser. No production change, deployment, course-data refresh or course-search modification was made.
+
+## Ashram landmark deployment fix — 17 December 2026
+- Root cause of missing landmarks: Cloudflare Pages publishes the `website/` directory, while the registry and image had initially been added only to the repository root.
+- Added matching copies at `website/ashrams.json` and `website/ashram-landmark.jpg`. Root copies remain in place.
+- The staging build should now be able to fetch the 26-entry registry and the shared landmark image. Await the optimization branch deployment, then browser-test markers and click-throughs.
+- No course data or course-search code changed. Production remains untouched.
