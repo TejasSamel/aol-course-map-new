@@ -46,3 +46,17 @@
 - Added an in-menu course search to quickly find any course title.
 - Kept checkbox-based selection for arbitrary course combinations and the Clear all action.
 - Kept the root and website frontend copies synchronized.
+
+
+## 2026-12-17 — Latest UI, palette and data refresh
+- Replaced hash-derived category hues with a fixed distinct colour palette for the 14 course filter categories; filter swatches and course markers use the same category colour.
+- Removed the Course colours legend panel, its CSS and its generation function. This is temporary; do not re-add unless requested.
+- Restyled the City search and Select Courses controls with larger rounded corners, a soft white-blue gradient, gentle shadows and a clearer dropdown chevron.
+- Kept permanent course labels, marker clusters, search and multi-select filter behaviour.
+- Kept the India outline thin orange; outside-India blur remains removed.
+- Updated and verified root `index.html` and `website/index.html` are identical.
+- Updated the refresh workflow to run daily at 08:00 IST, serialize refreshes and rebase before pushing.
+- GitHub Actions run #8 succeeded. Fetch/preparation/public-build logs reported 6,900 records; public JSON commit: `146fba9714924738daf05af9ac5580defb73145b`.
+- Frontend selectable counter reports 6,250, because it counts only records with a recognised presentation; investigate the 650-record difference.
+- Build reported zero Ashram records excluded. Audit this carefully against the requirement that Ashram-hosted courses remain excluded from active map data.
+- Production repository and production website were not modified.
