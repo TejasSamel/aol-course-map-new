@@ -207,3 +207,11 @@ Use the user's exact instruction:
 - PWA cache bumped to v4 and now includes `ashrams.json` and `ashram-landmark.jpg`.
 - Static checks: root and website HTML copies match; landmark layer, click-through, separate pane, registry updates and cache entries verified. Browser/staging visual test remains pending.
 - No production repository, deployment, or data-refresh workflow touched.
+
+## Ashram landmark registry update — 17 December 2026
+- `ashrams.json` now contains 26 entries, including the two newly added locations:
+  - Farrukhabad Gurukul Ashram — 27.3937886, 79.6288678 — official campus page: `https://register.vvmvp.org/ekam/index.php/public/campus/index/0123`
+  - Amravati Ashram — 20.8524481, 77.811942 — official campus page: `https://register.vvmvp.org/ekam/index.php/public/campus/index/0128`
+- Coordinates came from the Google Maps place coordinates supplied by the user. Campus destinations were verified from the official Art of Living campus directory.
+- The existing landmark renderer reads `ashrams.json`, so these entries use the same circular landmark style and separate non-clustered layer as the existing Ashrams.
+- Pending: verify both markers and their click-through destinations on staging/browser. No production change, deployment, course-data refresh or course-search modification was made.
