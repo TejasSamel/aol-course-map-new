@@ -1324,8 +1324,9 @@
         const gap = 22;
         const horizontalStep = maxWidth + gap;
         const verticalStep = maxHeight + gap;
-        const ringRadiusX = Math.max(92, horizontalStep * 0.72);
-        const ringRadiusY = Math.max(76, verticalStep * 0.82);
+        // Keep enough clearance between adjacent arms of the cross.
+        const ringRadiusX = Math.max(112, maxWidth + gap);
+        const ringRadiusY = Math.max(88, maxHeight + gap);
 
         // Cross first: top, right, bottom, left. Additional labels occupy
         // the next diagonal ring, then expand outward as needed.
@@ -1354,12 +1355,16 @@
         ordered.forEach((item, index) => {
           const size = sizes[index];
           let slot = slots[index];
-          const makeBox = candidate => ({
-            left: center.x + candidate.x - size.width / 2,
-            right: center.x + candidate.x + size.width / 2,
-            top: center.y + candidate.y - size.height - 12,
-            bottom: center.y + candidate.y - 12
-          });
+          const makeBox = candidate => {
+            const labelCenterX = center.x + candidate.x;
+            const labelCenterY = center.y + candidate.y;
+            return {
+              left: labelCenterX - size.width / 2,
+              right: labelCenterX + size.width / 2,
+              top: labelCenterY - size.height / 2,
+              bottom: labelCenterY + size.height / 2
+            };
+          };
           let box = makeBox(slot);
           let attempts = 0;
           while (placed.some(other => !(box.right + gap <= other.left || other.right + gap <= box.left || box.bottom + gap <= other.top || other.bottom + gap <= box.top)) && attempts < 40) {
@@ -1373,14 +1378,19 @@
 
           const targetX = center.x + slot.x;
           const targetY = center.y + slot.y;
+          const labelTop = targetY - size.height / 2;
           const tooltip = item.entry.marker.getTooltip();
-          tooltip.options.offset = L.point(targetX - item.point.x, targetY - item.point.y + size.height + 12);
+          tooltip.options.offset = L.point(targetX - item.point.x, labelTop - item.point.y + size.height);
           tooltip.update();
 
-          // A subtle leader connects the arranged label back to its real pin.
-          const labelEdgeY = targetY - 12;
+          // Connect the pin to the nearest edge of its label.
+          const labelLeft = targetX - size.width / 2;
+          const labelRight = targetX + size.width / 2;
+          const labelBottom = labelTop + size.height;
+          const edgeX = Math.max(labelLeft, Math.min(item.point.x, labelRight));
+          const edgeY = Math.max(labelTop, Math.min(item.point.y, labelBottom));
           const pinPoint = map.containerPointToLatLng(item.point);
-          const labelPoint = map.containerPointToLatLng(L.point(targetX, labelEdgeY));
+          const labelPoint = map.containerPointToLatLng(L.point(edgeX, edgeY));
           L.polyline([pinPoint, labelPoint], {
             color: "#526477", weight: 1.4, opacity: 0.72,
             interactive: false, pane: "overlayPane"
