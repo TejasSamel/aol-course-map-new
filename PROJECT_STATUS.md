@@ -124,3 +124,5 @@ Use the user's exact instruction:
 - Combined smart search supports teacher-name clauses (`with`, `by`, `teacher`) alongside course category, location, and duration.
 
 - Partial teacher queries such as `DSN with` retain the course-category results until a teacher name is entered.
+
+- Mobile search/filter controls adjusted to use available viewport width; search placeholder and Course Type label should no longer be unnecessarily clipped/wrapped.
