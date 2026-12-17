@@ -1238,6 +1238,8 @@
         label.appendChild(text);
         optionsContainer.appendChild(label);
       });
+      const filterSearch = document.getElementById("courseFilterSearch");
+      if (filterSearch) filterSearch.value = "";
       updateCourseFilterLabel();
     }
 
@@ -1248,6 +1250,11 @@
       const trigger = document.getElementById("courseFilterTrigger");
       if (menu) menu.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
       if (menu) menu.classList.remove("open");
+      const filterCard = document.getElementById("courseFilterCard");
+      if (filterCard) filterCard.classList.remove("menu-open");
+      const filterSearch = document.getElementById("courseFilterSearch");
+      if (filterSearch) filterSearch.value = "";
+      if (menu) menu.querySelectorAll(".course-filter-option").forEach(option => { option.style.display = "flex"; });
       if (trigger) trigger.setAttribute("aria-expanded", "false");
       updateCourseFilterLabel();
       renderMarkers();
