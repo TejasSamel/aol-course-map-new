@@ -1,3 +1,12 @@
+# 17 December 2026 — Ashram map landmarks
+
+- Added permanent circular Ashram landmarks using the supplied Vishalakshi Mantap photograph, cropped as a compact shared image asset.
+- Ashram landmarks render in their own Leaflet pane/layer, separate from course-marker clustering and course search/filter updates. Clicking a landmark opens that Ashram's configured programs URL in a new tab; hovering shows its name.
+- Kept existing orange course markers and their popup/search behaviour unchanged.
+- Updated existing Ashram registry names/URLs where the user supplied replacements. Amravati and Farrukhabad are not yet in the registry because verified map coordinates are still needed.
+- Added the Ashram registry and landmark image to the PWA core cache and bumped the cache version to v4.
+- Root and website HTML copies are byte-identical. Static source checks passed; visual browser/staging verification remains pending. No data refresh, deployment or production change was made.
+
 # 17 December 2026 — India focus map
 
 - Removed the map's India-only `maxBounds`, which prevented users from seeing neighbouring countries and made the outside-India blur effect ineffective beyond the initial view.
