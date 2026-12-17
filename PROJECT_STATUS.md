@@ -141,3 +141,7 @@ Use the user's exact instruction:
 ## Direct teacher-name search — 17 December 2026
 - Smart search now indexes instructor names from loaded course records and recognizes direct-name queries after a course alias, without requiring `with` or `by`.
 - The parser preserves trailing location, language and date filters after extracting a known instructor. Browser/staging verification remains pending.
+
+
+## Partial direct teacher-name matching — 17 December 2026
+- Direct teacher searches now support a teacher-name token (such as a first name) when the full name is not typed, preferring exact full-name matches first. Remaining query terms continue through location/language/date parsing. Browser/staging verification remains pending.
