@@ -1647,11 +1647,10 @@
         // Do not treat a district reference (for example "Indapur, Dist Pune")
         // as if the course were located in Pune city.
         .replace(/\\bdist(?:rict)?\\s+pune\\b/g, " ");
-      if (cityText.includes(location) || addressText.includes(location)) return true;
 
-      // Many Pune courses use suburb names (for example Kothrud) in the
-      // city/address fields rather than the parent city. Include the Pune
-      // metropolitan area using the course's actual map coordinates.
+      // For Pune, coordinates take priority over broad source labels such as
+      // "Pune district" or a city field that incorrectly names Lonavala as Pune.
+      // This also includes suburb-labelled courses such as Kothrud and Baner.
       if (location === "pune") {
         const lat = Number(course.final_map_latitude);
         const lng = Number(course.final_map_longitude);
@@ -1662,10 +1661,10 @@
           const a = Math.sin(dLat / 2) ** 2
             + Math.cos(toRadians(18.5204)) * Math.cos(toRadians(lat)) * Math.sin(dLng / 2) ** 2;
           const distanceKm = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-          if (distanceKm <= 25) return true;
+          return distanceKm <= 25;
         }
       }
-      return false;
+      return cityText.includes(location) || addressText.includes(location);
     }
 
     function courseMatches(course, searchTerm, smartSearch) {
