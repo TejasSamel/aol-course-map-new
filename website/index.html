@@ -155,7 +155,36 @@
 	  white-space: nowrap;
 	  border: 1px solid rgba(255,255,255,0.75);
 	}
-	.map-actions {
+	 
+  .course-filter-card { position: relative; overflow: visible; }
+  .course-filter-trigger {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    width:100%; min-width:0; height:49px; padding:0 14px; border:0;
+    border-radius:18px; outline:none; background:white; color:#667085;
+    font:inherit; font-size:14px; text-align:left; cursor:pointer;
+  }
+  .course-filter-trigger::after { content:"▾"; color:#667085; flex:0 0 auto; }
+  .course-filter-menu {
+    display:none; position:absolute; top:calc(100% + 7px); left:0; right:0;
+    z-index:1200; max-height:320px; overflow-y:auto; padding:8px;
+    background:#fff; border:1px solid #e5eaf0; border-radius:14px;
+    box-shadow:0 12px 30px rgba(15,23,42,.18);
+  }
+  .course-filter-menu.open { display:block; }
+  .course-filter-menu-header {
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:4px 6px 9px; color:#667085; font-size:12px; font-weight:700;
+    border-bottom:1px solid #edf0f4; margin-bottom:4px;
+  }
+  .course-filter-clear { border:0; background:transparent; color:#1671b8; font:inherit; cursor:pointer; padding:3px 5px; }
+  .course-filter-option {
+    display:flex; align-items:flex-start; gap:9px; padding:9px 6px;
+    border-radius:8px; color:#344054; font-size:13px; line-height:1.35; cursor:pointer;
+  }
+  .course-filter-option:hover { background:#f3f7fb; }
+  .course-filter-option input { margin:1px 0 0; accent-color:#1671b8; flex:0 0 auto; }
+
+  .map-actions {
 	  pointer-events: auto;
 	  display: flex;
 	  align-items: center;
@@ -656,11 +685,17 @@
 		</div>
 	  </div>
 
-	  <div class="course-filter-card">
-		<select id="courseFilter" aria-label="Select Course">
-		  <option value="">Select Course</option>
-		</select>
-	  </div>
+	  <div class="course-filter-card" id="courseFilterCard">
+        <button id="courseFilterTrigger" class="course-filter-trigger" type="button"
+          aria-label="Select Courses" aria-expanded="false" aria-controls="courseFilterMenu">Select Courses</button>
+        <div id="courseFilterMenu" class="course-filter-menu" role="group" aria-label="Course filters">
+          <div class="course-filter-menu-header">
+            <span>Choose one or more courses</span>
+            <button id="clearCourseSelection" class="course-filter-clear" type="button">Clear</button>
+          </div>
+          <div id="courseFilterOptions"></div>
+        </div>
+      </div>
 
 	  <div class="map-actions">
 		<div class="map-action">
@@ -680,6 +715,7 @@
 
   <script>
     let allCourses = [];
+    let selectedCourseTitles = new Set();
     let markerCluster;
     let map;
     let courseMarkerEntries = [];
@@ -1092,11 +1128,10 @@
 
     function renderMarkers() {
       const searchInput = document.getElementById("searchInput");
-      const courseFilter = document.getElementById("courseFilter");
       const clearBtn = document.getElementById("clearSearchBtn");
       const searchTerm = clean(searchInput.value).toLowerCase();
-      const selectedCourse = courseFilter ? courseFilter.value : "";
-      const filterKey = searchTerm + "|" + selectedCourse;
+      const selectedCoursesKey = [...selectedCourseTitles].sort().join("||");
+      const filterKey = searchTerm + "|" + selectedCoursesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
@@ -1120,7 +1155,7 @@
 
       courseMarkerEntries.forEach(entry => {
         if (!courseMatches(entry.course, searchTerm)) return;
-        if (selectedCourse && clean(entry.course.title) !== selectedCourse) return;
+        if (selectedCourseTitles.size && !selectedCourseTitles.has(clean(entry.course.title))) return;
 
         visibleMarkers.push(entry.marker);
         visibleLatLngs.push([entry.lat, entry.lng]);
@@ -1160,32 +1195,52 @@
       }
     }
 
+    function updateCourseFilterLabel() {
+      const trigger = document.getElementById("courseFilterTrigger");
+      if (!trigger) return;
+      const count = selectedCourseTitles.size;
+      trigger.textContent = count === 0 ? "Select Courses"
+        : count === 1 ? "1 course selected" : count + " courses selected";
+    }
+
     function populateCourseFilter() {
-      const select = document.getElementById("courseFilter");
-      if (!select) return;
-
-      const titles = [...new Set(
-        allCourses.map(course => clean(course.title)).filter(Boolean)
-      )].sort((a, b) => a.localeCompare(b));
-
-      select.innerHTML = "";
-      const placeholder = document.createElement("option");
-      placeholder.value = "";
-      placeholder.textContent = "Select Course";
-      select.appendChild(placeholder);
-
-      titles.forEach(title => {
-        const option = document.createElement("option");
-        option.value = title;
-        option.textContent = title;
-        select.appendChild(option);
+      const optionsContainer = document.getElementById("courseFilterOptions");
+      if (!optionsContainer) return;
+      const titles = [...new Set(allCourses.map(course => clean(course.title)).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+      optionsContainer.innerHTML = "";
+      titles.forEach((title, index) => {
+        const label = document.createElement("label");
+        label.className = "course-filter-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.value = title;
+        checkbox.checked = selectedCourseTitles.has(title);
+        checkbox.id = "courseFilterOption" + index;
+        checkbox.addEventListener("change", () => {
+          if (checkbox.checked) selectedCourseTitles.add(title);
+          else selectedCourseTitles.delete(title);
+          updateCourseFilterLabel();
+          renderMarkers();
+        });
+        const text = document.createElement("span");
+        text.textContent = title;
+        label.appendChild(checkbox);
+        label.appendChild(text);
+        optionsContainer.appendChild(label);
       });
+      updateCourseFilterLabel();
     }
 
     function resetFilters() {
       document.getElementById("searchInput").value = "";
-      const courseFilter = document.getElementById("courseFilter");
-      if (courseFilter) courseFilter.value = "";
+      selectedCourseTitles.clear();
+      const menu = document.getElementById("courseFilterMenu");
+      const trigger = document.getElementById("courseFilterTrigger");
+      if (menu) menu.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
+      if (menu) menu.classList.remove("open");
+      if (trigger) trigger.setAttribute("aria-expanded", "false");
+      updateCourseFilterLabel();
       renderMarkers();
       map.setView([22.9734, 78.6569], 5);
     }
@@ -1214,7 +1269,25 @@
 		  searchDebounceTimer = setTimeout(renderMarkers, 350);
 		});
 
-        document.getElementById("courseFilter").addEventListener("change", renderMarkers);
+        const courseFilterTrigger = document.getElementById("courseFilterTrigger");
+        const courseFilterMenu = document.getElementById("courseFilterMenu");
+        courseFilterTrigger.addEventListener("click", () => {
+          const isOpen = courseFilterMenu.classList.toggle("open");
+          courseFilterTrigger.setAttribute("aria-expanded", String(isOpen));
+        });
+        document.getElementById("clearCourseSelection").addEventListener("click", () => {
+          selectedCourseTitles.clear();
+          courseFilterMenu.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
+          updateCourseFilterLabel();
+          renderMarkers();
+        });
+        document.addEventListener("click", event => {
+          const card = document.getElementById("courseFilterCard");
+          if (card && !card.contains(event.target)) {
+            courseFilterMenu.classList.remove("open");
+            courseFilterTrigger.setAttribute("aria-expanded", "false");
+          }
+        });
 
       } catch (error) {
         document.getElementById("stats").innerHTML =
