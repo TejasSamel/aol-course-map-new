@@ -94,3 +94,8 @@
 ## 17 December 2026 — Direct teacher-name search
 - Added a teacher-name index from the loaded course data and taught smart search to recognize a known instructor typed directly after a course alias, without requiring `with` or `by` (for example, `DSN Anand Rajendran`).
 - Teacher extraction removes only the matched instructor phrase, preserving any remaining location, language or date filters. Root and website HTML copies synchronized. Static validation only; staging/browser regression tests remain pending.
+
+
+## 17 December 2026 — Partial direct teacher-name matching
+- Extended direct teacher search to recognise a distinctive first-name or other name token found in the loaded teacher-name index, while preferring an exact full-name match when present. Queries such as `DSN Amol` can therefore filter course teacher fields without requiring `with` or `by`.
+- The unmatched query terms remain available for location/language/date parsing. Root and website HTML copies are synchronized. Static source validation only; staging verification remains pending.
