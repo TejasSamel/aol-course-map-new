@@ -126,3 +126,7 @@
 ## 17 December 2026 — Gujarat spelling normalization
 - Corrected location search to normalize common variants `gujrat` and `gujarath` to the canonical `gujarat` before matching course city/address fields. Thus `... in Gujarat` and `... in Gujrat` use the same location filter.
 - Root and website HTML copies synchronized. Browser verification remains pending.
+
+
+## 17 December 2026 — IP teacher search alias
+- Added the standalone `IP` search alias for the existing `Kids Programs` category. Queries such as `IP with Shreya`, `IP Shreya`, and `IP with Shreya in Mumbai` can now combine the IP course filter with teacher and location matching. This uses the existing Kids Programs classification for IP Junior, IP Kids, IP Teens and IP2; no source course data changed.
