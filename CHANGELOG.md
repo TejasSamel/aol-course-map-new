@@ -71,3 +71,5 @@
 - Refined Pune matching to avoid treating a district-only reference (for example `Indapur, Dist Pune`) as a Pune-city match; suburb matching still uses the 25 km coordinate radius.
 
 - Pune city matching now prioritizes coordinates when available, preventing out-of-city records (such as Lonavala labelled under Pune) from matching Pune-city searches.
+
+- Added `advance course`, `advanced course`, `advance meditation`, and `advanced meditation` as natural-language aliases for the existing Advance Meditation Program category; AMP behavior and source data remain unchanged.
