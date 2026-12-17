@@ -1599,13 +1599,13 @@
     }
 
     function parseSmartCourseSearch(rawQuery) {
-      const raw = clean(rawQuery).toLowerCase();
+      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").replace(/\\s+/g, " ").trim();
       if (!raw) return null;
-
+      const padded = " " + raw + " ";
       const aliases = [
         { category: "Advance Meditation Program", terms: ["advanced meditation program", "advance meditation program", "amp"] },
         { category: "Happiness Program", terms: ["happiness program", "rural happiness", "rural hp", "hp"] },
-        { category: "Sahaj Samadhi", terms: ["sahaj samadhi", "sahaj", "dhyana yoga"] },
+        { category: "Sahaj Samadhi", terms: ["sahaj samadhi", "dhyana yoga", "sahaj"] },
         { category: "DSN", terms: ["dsn"] },
         { category: "VTP", terms: ["vtp"] },
         { category: "Kids Programs", terms: ["kids programs", "ip kids", "ip junior", "ip teens", "medha yoga"] },
@@ -1615,23 +1615,13 @@
 
       for (const alias of aliases) {
         for (const term of alias.terms) {
-          const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\    function courseMatches(course, searchTerm) {
-      return !searchTerm || (courseSearchTextCache.get(course) || "").includes(searchTerm);
-    }
-
-    function renderMarkers() {
-      const searchInput = document.getElementById("searchInput");
-      const clearBtn = document.getElementById("clearSearchBtn");
-      const searchTerm = clean(searchInput.value).toLowerCase();
-      const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + selectedCategoriesKey;");
-          const pattern = new RegExp("(^|\\b)" + escaped + "(?=\\b|$)", "i");
-          if (!pattern.test(raw)) continue;
-          const remainder = raw.replace(pattern, " ").replace(/\\b(in|at|near|around|for|course|courses)\\b/gi, " ").replace(/[,-]/g, " ").replace(/\\s+/g, " ").trim();
-          const cityMatch = citySuggestionIndex.find(item => {
-            const city = item.city.toLowerCase();
-            return remainder === city || remainder.includes(city);
+          if (!padded.includes(" " + term + " ")) continue;
+          let remainder = padded.replace(" " + term + " ", " ");
+          ["in", "at", "near", "around", "for", "course", "courses"].forEach(word => {
+            remainder = remainder.replace(" " + word + " ", " ");
           });
+          remainder = remainder.replace(/\\s+/g, " ").trim();
+          const cityMatch = citySuggestionIndex.find(item => item.city.toLowerCase() === remainder);
           if (cityMatch) return { category: alias.category, city: cityMatch.city };
         }
       }
@@ -1658,7 +1648,6 @@
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
-
         searchTrackTimer = setTimeout(() => {
           lastTrackedSearch = searchTerm;
           trackEvent("area_search", { search_term: searchTerm });
@@ -1666,9 +1655,6 @@
       }
 
       clearBtn.classList.toggle("show", !!searchTerm);
-
-      // Input events can fire repeatedly with the same effective search term.
-      // Keep the current markers and map position untouched in that case.
       if (filterKey === lastRenderedSearchTerm) return;
       lastRenderedSearchTerm = filterKey;
 
@@ -1681,40 +1667,30 @@
         const presentation = getCoursePresentation(entry.course);
         if (!presentation) return;
         if (selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return;
-
         visibleMarkers.push(entry.marker);
         visibleLatLngs.push([entry.lat, entry.lng]);
         shown++;
       });
 
-      // Incremental cluster update: preserve existing marker instances and
-      // only remove/add the markers whose visibility changed.
       const nextMarkerSet = new Set(visibleMarkers);
       const markersToRemove = [];
       const markersToAdd = [];
-
       activeMapMarkers.forEach(marker => {
         if (!nextMarkerSet.has(marker)) markersToRemove.push(marker);
       });
       nextMarkerSet.forEach(marker => {
         if (!activeMapMarkers.has(marker)) markersToAdd.push(marker);
       });
-
       if (markersToRemove.length) markerCluster.removeLayers(markersToRemove);
       if (markersToAdd.length) markerCluster.addLayers(markersToAdd);
       activeMapMarkers = nextMarkerSet;
 
       scheduleCourseLabelLayout();
-
-      document.getElementById("stats").textContent =
-        `${shown} of ${selectableCourseCount} courses`;
+      document.getElementById("stats").textContent = `${shown} of ${selectableCourseCount} courses`;
 
       if ((searchTerm || smartSearch) && visibleLatLngs.length > 1) {
-        const bounds = L.latLngBounds(visibleLatLngs);
-        // Only a genuinely changed search reaches this point. Avoid animated
-        // zoom transitions that can feel like bouncing in dense locations.
         map.stop();
-        map.fitBounds(bounds, {
+        map.fitBounds(L.latLngBounds(visibleLatLngs), {
           padding: [60, 60],
           maxZoom: 13,
           animate: false
