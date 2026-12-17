@@ -67,17 +67,18 @@
 	}
 	
 .search-card {
-	  height: 54px;
-	  background: linear-gradient(145deg, rgba(255,255,255,.99), rgba(248,252,255,.97));
-	  border-radius: 23px;
-	  box-shadow: 0 8px 24px rgba(31,76,112,.16), 0 2px 6px rgba(31,76,112,.08);
+	  height: 58px;
+	  background: linear-gradient(135deg, #f0f8ff 0%, #e5f2ff 100%);
+	  border-radius: 20px;
+	  box-shadow: 0 5px 16px rgba(39,101,151,.13);
 	  overflow: hidden;
 	  pointer-events: auto;
-	  border: 1px solid rgba(255,255,255,.96);
-	  transition: box-shadow .18s ease;
+	  border: 1px solid #cfe5f7;
+	  transition: box-shadow .18s ease, border-color .18s ease;
 	}
 	.search-card:focus-within {
-	  box-shadow: 0 0 0 3px rgba(59,130,246,.13), 0 10px 26px rgba(31,76,112,.18);
+	  border-color: #83bce8;
+	  box-shadow: 0 0 0 3px rgba(59,130,246,.12), 0 7px 18px rgba(39,101,151,.16);
 	}
 
 	.search-row {
@@ -89,9 +90,15 @@
 	}
 
     .search-icon {
-      color: #667085;
-      font-size: 17px;
-      flex: 0 0 auto;
+      display:grid;
+      place-items:center;
+      width:30px;
+      height:30px;
+      border-radius:11px;
+      background:#d5eaff;
+      color:#2877b7;
+      font-size:16px;
+      flex:0 0 30px;
     }
 	
 	.credit-text {
@@ -165,16 +172,29 @@
   .course-filter-card { position: relative; overflow: visible; }
   .course-filter-trigger {
     display:flex; align-items:center; justify-content:space-between; gap:10px;
-    width:100%; min-width:0; height:54px; padding:0 18px; border:1px solid rgba(255,255,255,.98);
-    border-radius:23px; outline:none;
-    background:linear-gradient(145deg, rgba(255,255,255,.99), rgba(248,252,255,.97));
-    color:#526477; box-shadow:0 8px 24px rgba(31,76,112,.16), 0 2px 6px rgba(31,76,112,.08);
+    width:100%; min-width:0; height:58px; padding:0 16px; border:1px solid #ddd8f4;
+    border-radius:20px; outline:none;
+    background:linear-gradient(135deg, #f7f4ff 0%, #eeeaff 100%);
+    color:#51466f; box-shadow:0 5px 16px rgba(91,74,143,.13);
     font:inherit; font-size:14px; text-align:left; cursor:pointer;
-    transition:box-shadow .18s ease, transform .18s ease;
+    transition:box-shadow .18s ease, border-color .18s ease;
   }
-  .course-filter-trigger:hover { transform:translateY(-1px); box-shadow:0 10px 26px rgba(31,76,112,.19); }
-  .course-filter-trigger:focus-visible { box-shadow:0 0 0 3px rgba(59,130,246,.16), 0 8px 24px rgba(31,76,112,.16); }
-  .course-filter-trigger::after { content:"⌄"; color:#3185bd; font-size:18px; line-height:1; flex:0 0 auto; }
+  .course-filter-trigger::before {
+    content:"☷";
+    display:grid;
+    place-items:center;
+    width:30px;
+    height:30px;
+    border-radius:11px;
+    background:#e2dcff;
+    color:#7055b8;
+    font-size:18px;
+    line-height:1;
+    flex:0 0 30px;
+  }
+  .course-filter-trigger:hover { border-color:#bfb2eb; box-shadow:0 7px 18px rgba(91,74,143,.17); }
+  .course-filter-trigger:focus-visible { outline:3px solid rgba(124,98,190,.16); }
+  .course-filter-trigger::after { content:"⌄"; color:#795fc0; font-size:19px; line-height:1; flex:0 0 auto; }
   .course-filter-card.menu-open .course-filter-trigger::after { content:"⌃"; }
   .course-filter-menu {
     display:none; position:absolute; bottom:calc(100% + 8px); top:auto; left:0; right:0;
@@ -514,7 +534,7 @@
     }
 
     @media (max-width: 800px) {
-       .course-filter-trigger { height:54px; padding:0 12px; font-size:12px; }
+       .course-filter-trigger { height:58px; padding:0 12px; font-size:12px; }
       .course-filter-menu { max-height:min(430px, calc(100vh - 145px)); }
 	  .top-panel {
 		  left: 10px;
