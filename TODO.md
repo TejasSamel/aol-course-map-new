@@ -61,3 +61,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Browser-test `advance course in Pune` and `advanced course in Pune` against `AMP in Pune`.
 
 - [ ] Browser-test `DSN with Amol Wagle`, `AMP by Amol Wagle`, and `AMP in Pune with Amol Wagle`.
+
+- [ ] Browser-test partial teacher queries (`DSN with`, `DSN by`) while typing, then complete teacher-name filtering.
