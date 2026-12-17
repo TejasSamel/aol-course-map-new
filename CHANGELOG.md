@@ -67,3 +67,5 @@
 - Added Pune metropolitan-area matching by course coordinates (25 km from central Pune), covering suburb-labelled records such as Kothrud that do not contain `Pune` in their city/address text.
 - Kept existing category aliases, title classification, source coordinates and course records unchanged. Root and website frontend copies remain synchronized.
 - Static code checks only; staging/browser verification remains required.
+
+- Refined Pune matching to avoid treating a district-only reference (for example `Indapur, Dist Pune`) as a Pune-city match; suburb matching still uses the 25 km coordinate radius.
