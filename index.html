@@ -1599,7 +1599,7 @@
     }
 
     function parseSmartCourseSearch(rawQuery) {
-      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").replace(/\\s+/g, " ").trim();
+      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").split(" ").filter(Boolean).join(" ").trim();
       if (!raw) return null;
       const padded = " " + raw + " ";
       const aliases = [
@@ -1620,7 +1620,7 @@
           ["in", "at", "near", "around", "for", "course", "courses"].forEach(word => {
             remainder = remainder.replace(" " + word + " ", " ");
           });
-          remainder = remainder.replace(/\\s+/g, " ").trim();
+          remainder = remainder.split(" ").filter(Boolean).join(" ").trim();
           const cityMatch = citySuggestionIndex.find(item => item.city.toLowerCase() === remainder);
           if (cityMatch) return { category: alias.category, city: cityMatch.city };
         }
