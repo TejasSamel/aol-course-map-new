@@ -79,3 +79,5 @@
 - Smart search now handles incomplete teacher connectors such as `DSN with` or `DSN by` without misreading them as location filters; course results remain visible while the teacher name is being typed.
 
 - Improved phone layout: bottom search/filter panel now uses the available screen width, search input can shrink correctly inside its flex row, and the Course Type label stays on one line.
+
+- Fixed smart-search regular expressions so incomplete `with`/`by` connectors and teacher names are actually parsed; included teacher and duration filters in the marker-render cache key.
