@@ -136,3 +136,12 @@
 - Added safe-area-aware bottom controls and dynamic viewport sizing for modern mobile browsers, plus keyboard-aware repositioning of the floating search/filter panel.
 - Increased mobile touch targets for zoom, clear-search, course filters, filter options and popup close controls; set the search inputs to 16px to avoid iOS automatic focus zoom.
 - Added visible top-right Leaflet zoom controls sized for touch, and invalidate map sizing on viewport/orientation changes. Added compact small-screen and landscape layouts. Root and website HTML copies synchronized; physical-device browser testing remains pending.
+
+
+## 17 December 2026 — Intuition Process search and course-title audit
+- Promoted Intuition Process to its own first-class category, separate from Kids Programs, with a distinct marker/filter colour.
+- All seven live source title variants are classified: IP Junior, IP Junior Vacation Program, IP Kids, IP Kids Vacation Program, IP Teens, IP Teens Vacation Program and IP2. These account for 2,370 records in the current 6,900-record dataset.
+- Smart-search aliases now include IP, IP2, IP 2, Intuition Process, Intuition, Intuition Program, common misspelling Intution Process, and explicit IP Junior/Kids/Teens variants. Generic IP returns the full Intuition Process family; subtype phrases narrow to the selected age group.
+- Teacher, city, language and date clauses continue to be parsed after the Intuition Process alias. Added subtype to marker-render cache identity to avoid stale results.
+- Audited all 81 distinct source titles. The remaining 13 titles/650 records are still intentionally unclassified by the existing presentation rules (Follow Up, Satsang, agriculture, Knowledge Session, Meditation, Puja, YPDS, retreats, Beyond Breath, Others and unknown titles); this change does not silently add them to the map.
+- Root and website HTML copies synchronized; PWA cache bumped to v4. Static source/data audit complete; live browser/staging verification remains required. Production untouched.
