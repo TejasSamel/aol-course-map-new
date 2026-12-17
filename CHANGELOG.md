@@ -99,3 +99,8 @@
 ## 17 December 2026 — Partial direct teacher-name matching
 - Extended direct teacher search to recognise a distinctive first-name or other name token found in the loaded teacher-name index, while preferring an exact full-name match when present. Queries such as `DSN Amol` can therefore filter course teacher fields without requiring `with` or `by`.
 - The unmatched query terms remain available for location/language/date parsing. Root and website HTML copies are synchronized. Static source validation only; staging verification remains pending.
+
+
+## 17 December 2026 — Teacher honorific normalization
+- Search input now ignores common Art of Living forms of address `ji`, `didi`, and `bhaiya` before parsing teacher names and other filters. For example, `Amol bhaiya`, `Amol ji`, and `Amol` resolve to the same teacher-name query. This affects query normalization only; source teacher names are not changed.
+- Root and website HTML copies synchronized. Static source validation only; staging/browser tests remain pending.
