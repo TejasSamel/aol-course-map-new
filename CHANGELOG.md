@@ -89,3 +89,8 @@
 - Expanded AMP title classification to recognize `Advance Meditation Program`, `Advanced Meditation Program` and `Advance Course` title variants, in addition to AMP abbreviations. This lets the existing natural-language aliases resolve to actual map records.
 - Fixed teacher-clause extraction to remove only the matched `with`/`by`/`teacher` phrase while preserving trailing location, language and date terms. Combined searches such as `AMP with Amol Wagle in Pune` can now retain both teacher and location filters.
 - Kept root `index.html` and `website/index.html` synchronized. Static source validation only; browser/staging checks remain pending. No data-refresh workflow or production repository was touched.
+
+
+## 17 December 2026 — Direct teacher-name search
+- Added a teacher-name index from the loaded course data and taught smart search to recognize a known instructor typed directly after a course alias, without requiring `with` or `by` (for example, `DSN Anand Rajendran`).
+- Teacher extraction removes only the matched instructor phrase, preserving any remaining location, language or date filters. Root and website HTML copies synchronized. Static validation only; staging/browser regression tests remain pending.
