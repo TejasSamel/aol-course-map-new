@@ -173,3 +173,8 @@
 - Configured each landmark to open its own official campus page: Farrukhabad campus `0123`; Amaravati Ashram campus `0128`.
 - Registry now contains 26 Ashram landmarks. No course data, course markers, search/filter logic, data-refresh workflow, production repository or deployment was changed.
 - Verified the two official campus destinations from the Art of Living campus directory. Browser/staging marker-click verification remains pending.
+
+## 17 December 2026 — Fix Ashram landmark assets in Pages output
+- Root cause: Cloudflare Pages serves the `website/` output directory, but the new `ashrams.json` and `ashram-landmark.jpg` had only been added at the repository root. The deployed site therefore could not fetch the registry or marker image.
+- Copied both assets into `website/`, preserving the root copies as well.
+- No course data, map search, course markers, production repository or production deployment was changed.
