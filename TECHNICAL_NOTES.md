@@ -101,3 +101,18 @@ The workflow is configured for manual dispatch and has write permission to repos
 7. Record the change and validation in `CHANGELOG.md`.
 8. Update `PROJECT_STATUS.md` and `TODO.md`.
 9. Do not merge/deploy to production without explicit user approval.
+
+
+## Current implementation corrections — 2026-12-17
+
+These notes supersede older conflicting statements in this file:
+- Outside-India blur/mask overlay is currently removed. Do not restore it unless requested.
+- India national outline remains visible in thin orange: `#f28c28`, weight `1.5`, opacity `0.95`, fill opacity `0`. Ladakh is included in the boundary geometry.
+- The Course colours legend has been removed from markup, CSS and JavaScript. Do not assume a legend is present.
+- Course category colours are now assigned by the fixed `COURSE_CATEGORY_COLORS` map in `index.html`, shared by root and `website/` copies. The same category colour is used for filter swatches and map markers. There is a hash-based fallback for unclassified course types.
+- The City search and Select Courses controls have soft white-blue gradients, rounded corners and subtle shadows.
+- Permanent course labels, marker clusters, popups and multi-select filters remain required.
+- Latest public data build reported 6,900 records; the UI selectable count is 6,250 because it counts only courses with a recognised presentation. Investigate the difference before changing the counter.
+- Latest build reported zero Ashram courses excluded. This is an audit item, not proof that the exclusion requirement is satisfied.
+- Workflow schedule is daily at 08:00 IST (`30 2 * * *` UTC), with manual dispatch, concurrency control and rebase-before-push.
+- Latest known frontend commit: `c116385e3251982a1d50de835e51a655bd4efb41`. Latest data commit: `146fba9714924738daf05af9ac5580defb73145b`.
