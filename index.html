@@ -855,6 +855,8 @@
       });
 
       map.addLayer(markerCluster);
+
+      map.on("zoomend moveend", scheduleCourseLabelLayout);
     }
 
     function startLiveLocation() {
@@ -1312,6 +1314,119 @@
       });
     }
 
+    // Reposition permanent course labels to avoid collisions in dense areas.
+    let courseLabelConnectors = null;
+    let labelLayoutQueued = false;
+
+    function scheduleCourseLabelLayout() {
+      if (labelLayoutQueued) return;
+      labelLayoutQueued = true;
+      requestAnimationFrame(() => {
+        labelLayoutQueued = false;
+        layoutCourseLabels();
+      });
+    }
+
+    function layoutCourseLabels() {
+      if (!map || !courseMarkerEntries.length) return;
+
+      if (courseLabelConnectors) {
+        map.removeLayer(courseLabelConnectors);
+      }
+      courseLabelConnectors = L.layerGroup().addTo(map);
+
+      const occupied = [];
+      const candidatesFor = (point, width, height) => [
+        { x: point.x - width / 2, y: point.y - height - 24 },
+        { x: point.x - width - 20, y: point.y - height / 2 },
+        { x: point.x + 20, y: point.y - height / 2 },
+        { x: point.x - width / 2, y: point.y + 22 },
+        { x: point.x - width - 22, y: point.y - height - 20 },
+        { x: point.x + 22, y: point.y - height - 20 },
+        { x: point.x - width - 22, y: point.y + 20 },
+        { x: point.x + 22, y: point.y + 20 },
+        { x: point.x - width / 2, y: point.y - height - 48 },
+        { x: point.x - width / 2, y: point.y + 42 }
+      ];
+
+      const intersects = (a, b) =>
+        a.x < b.x + b.width + 5 && a.x + a.width + 5 > b.x &&
+        a.y < b.y + b.height + 5 && a.y + a.height + 5 > b.y;
+
+      const entries = courseMarkerEntries
+        .filter(entry => markerCluster.hasLayer(entry.marker) && entry.marker.getTooltip())
+        .map(entry => {
+          const tooltip = entry.marker.getTooltip();
+          const element = tooltip.getElement();
+          if (!element) return null;
+          // Reset first so every layout is based on the real marker location.
+          tooltip.setLatLng(entry.marker.getLatLng());
+          const rect = element.getBoundingClientRect();
+          return { entry, tooltip, element, width: rect.width, height: rect.height };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.width * a.height - b.width * b.height);
+
+      entries.forEach(item => {
+        const markerPoint = map.latLngToContainerPoint(item.entry.marker.getLatLng());
+        const options = candidatesFor(markerPoint, item.width, item.height);
+        let chosen = options[0];
+        let foundSpace = false;
+
+        for (const candidate of options) {
+          const box = { ...candidate, width: item.width, height: item.height };
+          const inViewport = candidate.x >= 4 && candidate.y >= 4 &&
+            candidate.x + item.width <= map.getSize().x - 4 &&
+            candidate.y + item.height <= map.getSize().y - 4;
+          if (inViewport && !occupied.some(other => intersects(box, other))) {
+            chosen = candidate;
+            foundSpace = true;
+            break;
+          }
+        }
+
+        // If the area is exceptionally dense, retain the least-overlapping
+        // position rather than hiding any course label.
+        if (!foundSpace) {
+          let bestScore = Infinity;
+          options.forEach(candidate => {
+            const box = { ...candidate, width: item.width, height: item.height };
+            const score = occupied.reduce((total, other) => {
+              if (!intersects(box, other)) return total;
+              const overlapX = Math.max(0, Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x));
+              const overlapY = Math.max(0, Math.min(box.y + box.height, other.y + other.height) - Math.max(box.y, other.y));
+              return total + overlapX * overlapY;
+            }, 0);
+            if (score < bestScore) { bestScore = score; chosen = candidate; }
+          });
+        }
+
+        const box = { ...chosen, width: item.width, height: item.height };
+        occupied.push(box);
+        const labelAnchor = map.containerPointToLatLng([
+          chosen.x + item.width / 2,
+          chosen.y + item.height + 10
+        ]);
+        item.tooltip.setLatLng(labelAnchor);
+
+        const moved = Math.abs((chosen.x + item.width / 2) - markerPoint.x) > 8 ||
+          Math.abs((chosen.y + item.height + 10) - markerPoint.y) > 22;
+        if (moved) {
+          const edgePoint = map.containerPointToLatLng([
+            Math.max(chosen.x, Math.min(markerPoint.x, chosen.x + item.width)),
+            Math.max(chosen.y, Math.min(markerPoint.y, chosen.y + item.height))
+          ]);
+          L.polyline([item.entry.marker.getLatLng(), edgePoint], {
+            color: "#64748b",
+            weight: 1,
+            opacity: 0.55,
+            interactive: false,
+            dashArray: "2 3"
+          }).addTo(courseLabelConnectors);
+        }
+      });
+    }
+
     function courseMatches(course, searchTerm) {
       return !searchTerm || (courseSearchTextCache.get(course) || "").includes(searchTerm);
     }
@@ -1370,6 +1485,8 @@
       if (markersToRemove.length) markerCluster.removeLayers(markersToRemove);
       if (markersToAdd.length) markerCluster.addLayers(markersToAdd);
       activeMapMarkers = nextMarkerSet;
+
+      scheduleCourseLabelLayout();
 
       document.getElementById("stats").textContent =
         `${shown} of ${selectableCourseCount} courses`;
