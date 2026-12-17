@@ -730,6 +730,8 @@
     // Presentation-only selection state. Source course records are never rewritten.
     let selectedCourseCategories = new Set();
     const coursePresentationCache = new WeakMap();
+    const courseSearchTextCache = new WeakMap();
+    let selectableCourseCount = 0;
     let markerCluster;
     let map;
     let courseMarkerEntries = [];
@@ -1109,7 +1111,7 @@
 
     function prepareSearchIndexes() {
       allCourses.forEach(course => {
-        course._searchText = [
+        const searchText = [
           course.course_id,
           course.id,
           course.sao_id,
@@ -1126,8 +1128,8 @@
           course.language,
           course.register_url
         ].map(clean).join(" ").toLowerCase();
+        courseSearchTextCache.set(course, searchText);
       });
-
     }
 
         // Safety filter for the currently published dataset. The build script also
@@ -1239,7 +1241,7 @@
     }
 
     function courseMatches(course, searchTerm) {
-      return !searchTerm || (course._searchText || "").includes(searchTerm);
+      return !searchTerm || (courseSearchTextCache.get(course) || "").includes(searchTerm);
     }
 
     function renderMarkers() {
@@ -1298,7 +1300,7 @@
       activeMapMarkers = nextMarkerSet;
 
       document.getElementById("stats").textContent =
-        `${shown} of ${allCourses.length} courses`;
+        `${shown} of ${selectableCourseCount} courses`;
 
       if (searchTerm && visibleLatLngs.length > 1) {
         const bounds = L.latLngBounds(visibleLatLngs);
@@ -1387,6 +1389,7 @@
 
         const fetchedCourses = await response.json();
         allCourses = fetchedCourses.filter(course => !isAshramVenue(course));
+        selectableCourseCount = allCourses.filter(course => !!getCoursePresentation(course)).length;
         populateCourseFilter();
 
         prepareSearchIndexes();
