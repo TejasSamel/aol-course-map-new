@@ -715,10 +715,10 @@
 
 	  <div class="course-filter-card" id="courseFilterCard">
         <button id="courseFilterTrigger" class="course-filter-trigger" type="button"
-          aria-label="Select Courses" aria-expanded="false" aria-controls="courseFilterMenu">Select Courses</button>
+          aria-label="Course Type" aria-expanded="false" aria-controls="courseFilterMenu">Course Type</button>
         <div id="courseFilterMenu" class="course-filter-menu" role="group" aria-label="Course filters">
           <div class="course-filter-menu-header">
-            <span>Select any courses</span>
+            <span>Select course types</span>
             <button id="clearCourseSelection" class="course-filter-clear" type="button">Clear all</button>
           </div>
           <input id="courseFilterSearch" class="course-filter-search" type="search"
@@ -1657,7 +1657,7 @@
       const trigger = document.getElementById("courseFilterTrigger");
       if (!trigger) return;
       const count = selectedCourseCategories.size;
-      trigger.textContent = count === 0 ? "Select Courses"
+      trigger.textContent = count === 0 ? "Course Type"
         : count === 1 ? "1 course group selected" : count + " course groups selected";
     }
 
