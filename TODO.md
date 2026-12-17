@@ -4,6 +4,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 
 ## Now — regular/non-Ashram courses
 
+- [x] Implement multi-course selection with checkbox dropdown; combine selected titles using OR logic with City search.
+- [ ] Test multi-select behaviour on desktop and mobile staging, including selecting/deselecting multiple courses, Clear and full reset.
+
 - [ ] Re-check current branch head and confirm all work remains on `optimization`.
 - [ ] Re-run coordinate validation and confirm the number of unresolved anomalies (the previous handover noted 8).
 - [ ] Review each anomaly against the course address, pincode and reliable location evidence before changing coordinates.
