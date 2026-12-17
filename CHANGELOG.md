@@ -145,3 +145,5 @@
 - Teacher, city, language and date clauses continue to be parsed after the Intuition Process alias. Added subtype to marker-render cache identity to avoid stale results.
 - Audited all 81 distinct source titles. The remaining 13 titles/650 records are still intentionally unclassified by the existing presentation rules (Follow Up, Satsang, agriculture, Knowledge Session, Meditation, Puja, YPDS, retreats, Beyond Breath, Others and unknown titles); this change does not silently add them to the map.
 - Root and website HTML copies synchronized; PWA cache bumped to v4. Static source/data audit complete; live browser/staging verification remains required. Production untouched.
+
+- Added explicit vacation-only matching for searches such as `IP Junior Vacation Program` and `IP Kids Vacation`, so the remaining word is not misread as a city. Generic `IP` still returns all seven variants.
