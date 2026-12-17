@@ -936,7 +936,7 @@
       if (/^vtp\b|rural vtp/.test(t)) return { category: "VTP", label: /rural/.test(t) ? "Rural VTP" : "VTP" };
       if (/sanyam/.test(t)) return { category: /\blevel\s*2\b|\bsanyam\s*2\b/.test(t) ? "Sanyam 2" : "Sanyam 1", label: /\blevel\s*2\b|\bsanyam\s*2\b/.test(t) ? "Sanyam 2" : "Sanyam 1" };
       if (/blessing/.test(t)) return { category: "Blessings Program", label: "Blessings Program" };
-      if (/wellness program|wp-su/.test(t)) return { category: "Wellness Program", label: /substance|wp-su|rehab/.test(t) ? "Wellness – Substance Users" : "Wellness Program" };
+      if (/wellness program|wp-su|quit\s*tobacco|tobacco cessation|quit\s*smoking/.test(t)) return { category: "Wellness Program", label: /substance|wp-su|rehab/.test(t) ? "Wellness – Substance Users" : /quit\s*tobacco|tobacco cessation|quit\s*smoking/.test(t) ? "Quit Tobacco" : "Wellness Program" };
       if (/eternity process/.test(t)) return { category: "Eternity", label: "Eternity" };
       if (/shakti kriya/.test(t)) return { category: "Shakti Kriya", label: "Shakti Kriya" };
 
@@ -1188,12 +1188,42 @@
     function buildMarkerCache() {
       courseMarkerEntries = [];
 
+      const coordinateGroups = new Map();
+      allCourses.forEach(course => {
+        const lat = parseFloat(course.final_map_latitude);
+        const lng = parseFloat(course.final_map_longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+        const key = lat.toFixed(6) + "," + lng.toFixed(6);
+        if (!coordinateGroups.has(key)) coordinateGroups.set(key, []);
+        coordinateGroups.get(key).push(course);
+      });
+
+      const displayLocations = new WeakMap();
+      coordinateGroups.forEach(group => {
+        group.forEach((course, index) => {
+          const lat = parseFloat(course.final_map_latitude);
+          const lng = parseFloat(course.final_map_longitude);
+          if (group.length === 1) {
+            displayLocations.set(course, [lat, lng]);
+            return;
+          }
+          // Spread courses sharing one exact venue coordinate in a compact
+          // 35-metre ring. Original source coordinates remain untouched.
+          const angle = (2 * Math.PI * index / group.length) - Math.PI / 2;
+          const radiusMetres = 35;
+          const latOffset = (radiusMetres * Math.sin(angle)) / 111320;
+          const lngOffset = (radiusMetres * Math.cos(angle)) / (111320 * Math.max(0.2, Math.cos(lat * Math.PI / 180)));
+          displayLocations.set(course, [lat + latOffset, lng + lngOffset]);
+        });
+      });
+
       allCourses.forEach(course => {
         const lat = parseFloat(course.final_map_latitude);
         const lng = parseFloat(course.final_map_longitude);
 
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
+        const displayLocation = displayLocations.get(course) || [lat, lng];
         const markerColor = getCourseMarkerColor(course);
         const markerIcon = L.divIcon({
           className: "",
@@ -1201,7 +1231,7 @@
           iconSize: [26, 34],
           iconAnchor: [13, 32]
         });
-        const marker = L.marker([lat, lng], { icon: markerIcon });
+        const marker = L.marker(displayLocation, { icon: markerIcon });
         marker.bindPopup(createPopup(course), {
           autoPan: false,
           keepInView: false,
@@ -1233,7 +1263,7 @@
           });
         }
 
-        courseMarkerEntries.push({ course, marker, lat, lng });
+        courseMarkerEntries.push({ course, marker, lat: displayLocation[0], lng: displayLocation[1] });
       });
 
     }
