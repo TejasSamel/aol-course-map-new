@@ -65,3 +65,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Browser-test partial teacher queries (`DSN with`, `DSN by`) while typing, then complete teacher-name filtering.
 
 - [ ] Verify search placeholder and single-line Course Type control on narrow Android/iOS screens.
+
+- [ ] Browser-test `DSN`, `DSN with`, and `DSN with Amol Wagle` after regex correction.
