@@ -1294,9 +1294,9 @@
           if (isOpen) document.getElementById("courseFilterSearch").focus({ preventScroll: true });
         });
         document.getElementById("courseFilterSearch").addEventListener("input", event => {
-          const query = clean(event.target.value);
+          const query = clean(event.target.value).toLocaleLowerCase();
           courseFilterMenu.querySelectorAll(".course-filter-option").forEach(option => {
-            option.style.display = clean(option.textContent).includes(query) ? "flex" : "none";
+            option.style.display = clean(option.textContent).toLocaleLowerCase().includes(query) ? "flex" : "none";
           });
         });
         document.getElementById("clearCourseSelection").addEventListener("click", () => {
