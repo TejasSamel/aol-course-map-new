@@ -57,3 +57,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Confirm the Course colours legend remains removed.
 - [ ] Keep root and website frontend copies synchronized after every edit.
 - [ ] Keep production repository and production deployment untouched unless the user explicitly approves.
+
+- [ ] Browser-test `advance course in Pune` and `advanced course in Pune` against `AMP in Pune`.
