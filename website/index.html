@@ -1767,6 +1767,10 @@
         .replace(/\b(?:in|at|near|around|within|course|courses|program|programs|city|district|area|on|starting|starts|from)\b/gi, " ")
         .split(/\s+/).filter(Boolean).join(" ").trim();
 
+      // Common spelling variants for Indian state names.
+      const locationAliases = { gujrat: "gujarat", gujarath: "gujarat" };
+      location = locationAliases[location] || location;
+
       if (!category && !teacher && !language && !dateRange && !durationDays) return null;
       return { category, location, durationDays, teacher, language, dateRange };
     }
