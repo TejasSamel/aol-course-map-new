@@ -1491,12 +1491,27 @@
 
     function layoutCourseLabels() {
       if (!map || !courseMarkerEntries.length) return;
+
+      // At country/region zoom, clusters represent groups of courses. Do not
+      // draw individual-label connectors across the map at those zoom levels.
+      if (map.getZoom() < 9) {
+        if (courseLabelConnectors) {
+          map.removeLayer(courseLabelConnectors);
+          courseLabelConnectors = null;
+        }
+        return;
+      }
+
       if (courseLabelConnectors) map.removeLayer(courseLabelConnectors);
       courseLabelConnectors = L.layerGroup().addTo(map);
 
       const mapSize = map.getSize();
       const items = courseMarkerEntries
-        .filter(entry => markerCluster.hasLayer(entry.marker) && entry.marker.getTooltip())
+        .filter(entry =>
+          markerCluster.hasLayer(entry.marker) &&
+          markerCluster.getVisibleParent(entry.marker) === entry.marker &&
+          entry.marker.getTooltip()
+        )
         .map(entry => {
           const tooltip = entry.marker.getTooltip();
           const element = tooltip.getElement();
