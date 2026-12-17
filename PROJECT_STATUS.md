@@ -43,6 +43,10 @@ These are snapshot observations, not guaranteed live counts. Re-check branch hea
 
 ## Latest implementation update — 17 December 2026
 
+- India-focus mask uses the simplified national boundary GeoJSON (36 state/UT features; coordinate extent 68.186–97.415°E, 6.754–37.078°N), dissolved with Turf so internal state borders do not create mask seams.
+- The map starts centered on India, but navigation is no longer geographically clamped to India; users can pan to neighbouring countries and see them blurred outside the national outline. Minimum zoom lowered to 3 for wider context.
+- Root and `website/` HTML copies were synchronized and verified identical before the change. Browser verification is still required, especially pan/zoom mask alignment and the Ladakh outline.
+
 - Course selector is now a checkbox-based multi-select dropdown in both frontend copies.
 - Users can select multiple exact course titles; map filtering uses OR/union behaviour (a course is shown when its title matches any selected title).
 - City search continues to combine with course selection.
