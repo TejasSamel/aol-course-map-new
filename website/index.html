@@ -1686,12 +1686,10 @@
         );
         if (directTeacher) {
           teacher = directTeacher;
-          remaining = remaining.replace(new RegExp("\\b" + directTeacher.split(" ").map(word => word.replace(/[.*+?^$\{\}()|[\]\\]/g, "\\      if (teacherMatch) {
-        teacher = teacherMatch[1].trim();
-        remaining = remaining.replace(teacherMatch[0], " ");
-      } else {
-        remaining = remaining.replace(/\b(?:with|by|teacher|instructor)\s*$/i, " ");
-      }")).join("\\s+") + "\\b", "i"), " ");
+          const teacherIndex = remaining.toLowerCase().indexOf(directTeacher);
+          if (teacherIndex >= 0) {
+            remaining = remaining.slice(0, teacherIndex) + " " + remaining.slice(teacherIndex + directTeacher.length);
+          }
         }
       }
 
