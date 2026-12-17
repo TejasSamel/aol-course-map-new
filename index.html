@@ -792,9 +792,12 @@
       if (!map || !indiaFocusOverlay || !indiaBoundaryFeature) return;
       const size = map.getSize();
       const path = indiaBoundaryPath(size.x, size.y);
+      // CSS mask images use the SVG image's alpha channel in Chromium.
+      // Build the outside area as a white even-odd path with India cut out;
+      // an SVG <mask> using black fill alone can remain opaque in alpha mode.
+      const outsidePath = 'M0 0 H' + size.x + ' V' + size.y + ' H0 Z ' + path;
       const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size.x + '" height="' + size.y + '" viewBox="0 0 ' + size.x + ' ' + size.y + '">' +
-        '<mask id="outsideIndia"><rect width="100%" height="100%" fill="white"/><path d="' + path + '" fill="black" fill-rule="evenodd"/></mask>' +
-        '<rect width="100%" height="100%" fill="white" mask="url(#outsideIndia)"/></svg>';
+        '<path d="' + outsidePath + '" fill="white" fill-rule="evenodd" clip-rule="evenodd"/></svg>';
       const maskUrl = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
       indiaFocusOverlay.style.webkitMaskImage = maskUrl;
       indiaFocusOverlay.style.maskImage = maskUrl;
