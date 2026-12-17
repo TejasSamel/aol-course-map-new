@@ -376,6 +376,23 @@
       line-height: 1.15;
       backdrop-filter: blur(3px);
     }
+    /* Permanent Ashram landmarks: the supplied Vishalakshi Mantap photo is shared by all locations. */
+    .ashram-landmark-icon { background: transparent; border: 0; }
+    .ashram-landmark-ring {
+      display: block; width: 40px; height: 40px; padding: 2px;
+      border: 3px solid #397bc5; border-radius: 50%; overflow: hidden;
+      background: #fff; box-shadow: 0 2px 8px rgba(15, 23, 42, .38);
+    }
+    .ashram-landmark-ring img {
+      display: block; width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover;
+    }
+    .leaflet-tooltip.ashram-landmark-tooltip {
+      border: 1px solid #c9ddf2; border-radius: 8px; padding: 5px 8px;
+      color: #174a78; background: rgba(255,255,255,.97);
+      box-shadow: 0 2px 8px rgba(15,23,42,.18); font-weight: 700;
+    }
+
     .course-marker-dot {
       display:block;
       width:17px;
@@ -833,6 +850,7 @@
     let markerCluster;
     let map;
     let courseMarkerEntries = [];
+    let ashramLandmarkLayer = null;
     let indiaFocusOverlay = null;
     let indiaBoundaryLayer = null;
     let indiaBoundaryFeature = null;
@@ -963,6 +981,14 @@
       });
 
       map.addLayer(markerCluster);
+
+      // Keep Ashram landmarks in their own pane and layer: they never join
+      // course clustering and remain visible while course searches change.
+      if (!map.getPane("ashramLandmarkPane")) {
+        map.createPane("ashramLandmarkPane");
+        map.getPane("ashramLandmarkPane").style.zIndex = "650";
+      }
+      ashramLandmarkLayer = L.layerGroup().addTo(map);
 
       map.on("zoomend moveend", scheduleCourseLabelLayout);
     }
@@ -2097,6 +2123,54 @@
       map.setView([22.9734, 78.6569], 5);
     }
 
+    async function loadAshramLandmarks() {
+      if (!ashramLandmarkLayer) return;
+      try {
+        const response = await fetch("ashrams.json");
+        if (!response.ok) throw new Error("Could not load ashrams.json");
+        const ashrams = await response.json();
+        const landmarkIcon = L.divIcon({
+          className: "ashram-landmark-icon",
+          html: '<span class="ashram-landmark-ring"><img src="ashram-landmark.jpg" alt="" loading="eager"></span>',
+          iconSize: [40, 40],
+          iconAnchor: [20, 20]
+        });
+
+        let added = 0;
+        ashrams.forEach(ashram => {
+          const lat = Number(ashram.latitude);
+          const lng = Number(ashram.longitude);
+          const url = clean(ashram.programs_url);
+          const name = clean(ashram.name);
+          if (!name || !url || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+          const marker = L.marker([lat, lng], {
+            pane: "ashramLandmarkPane",
+            icon: landmarkIcon,
+            title: name,
+            keyboard: true,
+            riseOnHover: true,
+            zIndexOffset: 900
+          });
+          marker.bindTooltip(escapeHtml(name), {
+            direction: "top",
+            offset: [0, -19],
+            className: "ashram-landmark-tooltip",
+            opacity: 1,
+            sticky: true
+          });
+          marker.on("click", () => {
+            window.open(url, "_blank", "noopener,noreferrer");
+          });
+          ashramLandmarkLayer.addLayer(marker);
+          added++;
+        });
+        console.info(`Ashram landmarks loaded: ${added}`);
+      } catch (error) {
+        console.error("Ashram landmarks could not be loaded:", error);
+      }
+    }
+
     async function loadCourses() {
       try {
         const response = await fetch("courses_for_map_final.json");
@@ -2203,6 +2277,7 @@
     })();
 
     initMap();
+    loadAshramLandmarks();
     loadCourses();
   </script>
 	  <script>
