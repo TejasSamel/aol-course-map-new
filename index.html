@@ -1469,106 +1469,133 @@
     function layoutCourseLabels() {
       if (!map || !courseMarkerEntries.length) return;
 
-      if (courseLabelConnectors) {
-        map.removeLayer(courseLabelConnectors);
-      }
+      if (courseLabelConnectors) map.removeLayer(courseLabelConnectors);
       courseLabelConnectors = L.layerGroup().addTo(map);
 
-      const occupied = [];
-      const candidatesFor = (point, width, height) => [
-        // First try compact placements close to the pin.
-        { x: point.x - width / 2, y: point.y - height - 8 },
-        { x: point.x - width - 8, y: point.y - height / 2 },
-        { x: point.x + 8, y: point.y - height / 2 },
-        { x: point.x - width / 2, y: point.y + 8 },
-        { x: point.x - width - 10, y: point.y - height - 8 },
-        { x: point.x + 10, y: point.y - height - 8 },
-        { x: point.x - width - 10, y: point.y + 8 },
-        { x: point.x + 10, y: point.y + 8 },
-        // Expand only when the nearby positions are occupied.
-        { x: point.x - width / 2, y: point.y - height - 22 },
-        { x: point.x - width - 18, y: point.y - height / 2 },
-        { x: point.x + 18, y: point.y - height / 2 },
-        { x: point.x - width / 2, y: point.y + 20 },
-        { x: point.x - width / 2, y: point.y - height - 42 },
-        { x: point.x - width / 2, y: point.y + 38 }
-      ];
-
-      const intersects = (a, b) =>
-        a.x < b.x + b.width + 5 && a.x + a.width + 5 > b.x &&
-        a.y < b.y + b.height + 5 && a.y + a.height + 5 > b.y;
-
-      const entries = courseMarkerEntries
+      const mapSize = map.getSize();
+      const items = courseMarkerEntries
         .filter(entry => markerCluster.hasLayer(entry.marker) && entry.marker.getTooltip())
         .map(entry => {
           const tooltip = entry.marker.getTooltip();
           const element = tooltip.getElement();
           if (!element) return null;
-          // Reset first so every layout is based on the real marker location.
-          tooltip.setLatLng(entry.marker.getLatLng());
           const rect = element.getBoundingClientRect();
-          return { entry, tooltip, element, width: rect.width, height: rect.height };
+          const point = map.latLngToContainerPoint(entry.marker.getLatLng());
+          return {
+            entry, tooltip, width: rect.width, height: rect.height,
+            pin: { x: point.x, y: point.y },
+            // Start close to the pin; collision resolution will move labels
+            // only as far as necessary to give every label its own space.
+            x: point.x - rect.width / 2,
+            y: point.y - rect.height - 9
+          };
         })
-        .filter(Boolean)
-        .sort((a, b) => a.width * a.height - b.width * b.height);
+        .filter(Boolean);
 
-      entries.forEach(item => {
-        const markerPoint = map.latLngToContainerPoint(item.entry.marker.getLatLng());
-        const options = candidatesFor(markerPoint, item.width, item.height);
-        let chosen = options[0];
-        let foundSpace = false;
+      if (!items.length) return;
 
-        for (const candidate of options) {
-          const box = { ...candidate, width: item.width, height: item.height };
-          const inViewport = candidate.x >= 4 && candidate.y >= 4 &&
-            candidate.x + item.width <= map.getSize().x - 4 &&
-            candidate.y + item.height <= map.getSize().y - 4;
-          if (inViewport && !occupied.some(other => intersects(box, other))) {
-            chosen = candidate;
-            foundSpace = true;
-            break;
+      const gap = 7;
+      const overlap = (a, b) => {
+        const ox = Math.min(a.x + a.width + gap, b.x + b.width + gap) - Math.max(a.x - gap, b.x - gap);
+        const oy = Math.min(a.y + a.height + gap, b.y + b.height + gap) - Math.max(a.y - gap, b.y - gap);
+        return ox > 0 && oy > 0 ? { x: ox, y: oy } : null;
+      };
+
+      // Relax all visible labels together. Unlike the previous greedy layout,
+      // this solver does not accept overlaps when the first few positions fail.
+      // It spreads labels progressively while gently pulling them toward pins.
+      for (let pass = 0; pass < 100; pass++) {
+        let collisions = 0;
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i], b = items[j];
+            const hit = overlap(a, b);
+            if (!hit) continue;
+            collisions++;
+
+            const centerAX = a.x + a.width / 2;
+            const centerAY = a.y + a.height / 2;
+            const centerBX = b.x + b.width / 2;
+            const centerBY = b.y + b.height / 2;
+            const pushX = hit.x <= hit.y;
+            if (pushX) {
+              const direction = centerAX <= centerBX ? -1 : 1;
+              const shift = hit.x / 2 + 1;
+              a.x += direction * shift;
+              b.x -= direction * shift;
+            } else {
+              const direction = centerAY <= centerBY ? -1 : 1;
+              const shift = hit.y / 2 + 1;
+              a.y += direction * shift;
+              b.y -= direction * shift;
+            }
           }
         }
 
-        // If the area is exceptionally dense, retain the least-overlapping
-        // position rather than hiding any course label.
-        if (!foundSpace) {
-          let bestScore = Infinity;
-          options.forEach(candidate => {
-            const box = { ...candidate, width: item.width, height: item.height };
-            const overlapPenalty = occupied.reduce((total, other) => {
-              const overlapX = Math.max(0, Math.min(box.x + box.width, other.x + other.width) - Math.max(box.x, other.x));
-              const overlapY = Math.max(0, Math.min(box.y + box.height, other.y + other.height) - Math.max(box.y, other.y));
-              return total + overlapX * overlapY;
-            }, 0);
-            const dx = candidate.x + item.width / 2 - markerPoint.x;
-            const dy = candidate.y + item.height + 10 - markerPoint.y;
-            // Prefer staying near the marker, while strongly discouraging
-            // large overlaps that would make another course label unreadable.
-            const score = overlapPenalty * 12 + dx * dx + dy * dy;
-            if (score < bestScore) { bestScore = score; chosen = candidate; }
-          });
+        // Prevent labels drifting needlessly far from their own pins.
+        // This gentle tether is deliberately weaker than collision separation.
+        items.forEach(item => {
+          const targetX = item.pin.x - item.width / 2;
+          const targetY = item.pin.y - item.height - 9;
+          item.x += (targetX - item.x) * 0.018;
+          item.y += (targetY - item.y) * 0.018;
+        });
+
+        if (!collisions) break;
+      }
+
+      // Keep labels within the visible map where possible, then perform a
+      // final collision pass so viewport correction cannot reintroduce overlap.
+      items.forEach(item => {
+        item.x = Math.max(3, Math.min(item.x, mapSize.x - item.width - 3));
+        item.y = Math.max(3, Math.min(item.y, mapSize.y - item.height - 3));
+      });
+
+      for (let pass = 0; pass < 40; pass++) {
+        let moved = false;
+        for (let i = 0; i < items.length; i++) {
+          for (let j = i + 1; j < items.length; j++) {
+            const a = items[i], b = items[j];
+            const hit = overlap(a, b);
+            if (!hit) continue;
+            moved = true;
+            const centerAX = a.x + a.width / 2;
+            const centerBX = b.x + b.width / 2;
+            const centerAY = a.y + a.height / 2;
+            const centerBY = b.y + b.height / 2;
+            if (hit.x <= hit.y) {
+              const direction = centerAX <= centerBX ? -1 : 1;
+              a.x += direction * (hit.x / 2 + 1);
+              b.x -= direction * (hit.x / 2 + 1);
+            } else {
+              const direction = centerAY <= centerBY ? -1 : 1;
+              a.y += direction * (hit.y / 2 + 1);
+              b.y -= direction * (hit.y / 2 + 1);
+            }
+          }
         }
+        if (!moved) break;
+      }
 
-        const box = { ...chosen, width: item.width, height: item.height };
-        occupied.push(box);
-        const labelAnchor = map.containerPointToLatLng([
-          chosen.x + item.width / 2,
-          chosen.y + item.height + 10
-        ]);
-        item.tooltip.setLatLng(labelAnchor);
+      items.forEach(item => {
+        const anchorPoint = [
+          item.x + item.width / 2,
+          item.y + item.height + 9
+        ];
+        item.tooltip.setLatLng(map.containerPointToLatLng(anchorPoint));
 
-        const moved = Math.abs((chosen.x + item.width / 2) - markerPoint.x) > 12 ||
-          Math.abs((chosen.y + item.height + 10) - markerPoint.y) > 18;
-        if (moved) {
-          const edgePoint = map.containerPointToLatLng([
-            Math.max(chosen.x, Math.min(markerPoint.x, chosen.x + item.width)),
-            Math.max(chosen.y, Math.min(markerPoint.y, chosen.y + item.height))
-          ]);
-          L.polyline([item.entry.marker.getLatLng(), edgePoint], {
+        const dx = anchorPoint[0] - item.pin.x;
+        const dy = anchorPoint[1] - item.pin.y;
+        if (Math.hypot(dx, dy) > 15) {
+          const edgeX = Math.max(item.x, Math.min(item.pin.x, item.x + item.width));
+          const edgeY = Math.max(item.y, Math.min(item.pin.y, item.y + item.height));
+          L.polyline([
+            item.entry.marker.getLatLng(),
+            map.containerPointToLatLng([edgeX, edgeY])
+          ], {
             color: "#64748b",
             weight: 1,
-            opacity: 0.55,
+            opacity: 0.5,
             interactive: false,
             dashArray: "2 3"
           }).addTo(courseLabelConnectors);
