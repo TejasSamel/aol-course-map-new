@@ -60,3 +60,10 @@
 - Frontend selectable counter reports 6,250, because it counts only records with a recognised presentation; investigate the 650-record difference.
 - Build reported zero Ashram records excluded. Audit this carefully against the requirement that Ashram-hosted courses remain excluded from active map data.
 - Production repository and production website were not modified.
+
+
+## 17 December 2026 — Smart course search improvements
+- Extended natural-language course search to extract duration independently, so queries such as `7 day AMP` and `AMP 7 days in Pune` filter by both course category and duration.
+- Added Pune metropolitan-area matching by course coordinates (25 km from central Pune), covering suburb-labelled records such as Kothrud that do not contain `Pune` in their city/address text.
+- Kept existing category aliases, title classification, source coordinates and course records unchanged. Root and website frontend copies remain synchronized.
+- Static code checks only; staging/browser verification remains required.
