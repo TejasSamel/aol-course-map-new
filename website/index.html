@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Course Finder</title>
 	<link rel="manifest" href="manifest.json" />
 	<meta name="theme-color" content="#1d7ed0" />
@@ -704,6 +704,67 @@
 		  max-width: 292px !important;
 		}
     }
+
+    /* Mobile-first viewport, safe-area and touch refinements */
+    html, body { min-height:100%; }
+    #map { height:100vh; height:100dvh; }
+    .top-panel {
+      bottom:calc(12px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px));
+    }
+    .leaflet-control-zoom a {
+      width:40px !important;
+      height:40px !important;
+      line-height:40px !important;
+      font-size:22px !important;
+    }
+    button, input, .course-filter-option, .city-suggestion { touch-action:manipulation; }
+    @media (max-width:800px) {
+      .top-panel {
+        left:10px;
+        right:10px;
+        bottom:calc(10px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px));
+        width:auto;
+        max-width:none;
+        gap:8px;
+      }
+      .search-card, .course-filter-trigger { height:56px; min-height:48px; }
+      .search-row { gap:8px; padding:0 10px; }
+      .search-icon { width:28px; height:28px; flex-basis:28px; }
+      #searchInput { font-size:16px; } /* prevents iOS focus zoom */
+      .clear-search { width:32px; height:32px; }
+      .course-filter-trigger { justify-content:space-between; padding:0 9px; font-size:13px; }
+      .course-filter-trigger::before { width:28px; height:28px; flex-basis:28px; }
+      .course-filter-menu {
+        max-height:min( min(62dvh, 520px), calc(100dvh - 190px - env(safe-area-inset-top, 0px)) );
+        bottom:calc(100% + 8px);
+      }
+      .course-filter-option { min-height:44px; align-items:center; padding:10px 8px; }
+      .course-filter-option input { width:20px; height:20px; }
+      .course-filter-search { height:44px; font-size:16px; }
+      .course-filter-clear { min-height:40px; padding:8px; }
+      .map-action-btn { width:48px; height:48px; }
+      .map-action-label { font-size:11px; padding:4px 8px; }
+      .count-pill { min-height:30px; }
+      .leaflet-control-zoom { margin-top:12px !important; margin-right:10px !important; }
+      .leaflet-control-zoom a { width:44px !important; height:44px !important; line-height:44px !important; }
+      .leaflet-popup-content { max-height: min(48dvh, 360px); overflow-y:auto; }
+      .leaflet-popup-close-button { width:36px !important; height:36px !important; font-size:24px !important; }
+    }
+    @media (max-width:380px) {
+      .top-panel { left:8px; right:8px; gap:6px; }
+      .course-filter-trigger { gap:5px; padding:0 7px; font-size:12px; }
+      .search-row { padding:0 8px; }
+      .search-icon { width:26px; height:26px; flex-basis:26px; }
+      .credit-text { font-size:8px; }
+    }
+    @media (max-height:520px) and (orientation:landscape) {
+      .top-panel { gap:5px; bottom:calc(6px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px)); }
+      .map-actions { display:none; }
+      .search-card, .course-filter-trigger { height:46px; min-height:44px; }
+      .count-pill { height:24px; }
+      .credit-text { display:none; }
+      .course-filter-menu { max-height:55dvh; }
+    }
   </style>
   <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B3FD80G096"></script>
@@ -874,8 +935,13 @@
       // Start focused on India, but allow users to pan out to neighbouring
       // countries. The India mask keeps the national territory crisp.
       map = L.map("map", {
-        zoomControl: false
+        zoomControl: false,
+        tap: true,
+        touchZoom: true,
+        doubleClickZoom: true
       }).setView([22.8, 82.0], 5);
+      // Visible, thumb-friendly zoom controls for touch users.
+      L.control.zoom({ position: "topright" }).addTo(map);
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         minZoom: 3,
@@ -2066,6 +2132,31 @@
         console.error(error);
       }
     }
+
+    // Keep the map and floating controls aligned with mobile browser chrome
+    // and move the bottom controls above the on-screen keyboard when it opens.
+    (function setupMobileViewport() {
+      const viewport = window.visualViewport;
+      const updateViewport = () => {
+        let keyboardInset = 0;
+        if (viewport && document.activeElement &&
+            (document.activeElement.id === "searchInput" || document.activeElement.id === "courseFilterSearch")) {
+          keyboardInset = Math.max(0, window.innerHeight - viewport.height - viewport.offsetTop);
+          if (keyboardInset < 100) keyboardInset = 0;
+        }
+        document.documentElement.style.setProperty("--keyboard-inset", keyboardInset + "px");
+        if (map) map.invalidateSize({ pan: false });
+      };
+      if (viewport) {
+        viewport.addEventListener("resize", updateViewport);
+        viewport.addEventListener("scroll", updateViewport);
+      }
+      window.addEventListener("resize", updateViewport, { passive: true });
+      window.addEventListener("orientationchange", () => setTimeout(updateViewport, 250), { passive: true });
+      document.addEventListener("focusin", updateViewport);
+      document.addEventListener("focusout", () => setTimeout(updateViewport, 120));
+      updateViewport();
+    })();
 
     initMap();
     loadCourses();
