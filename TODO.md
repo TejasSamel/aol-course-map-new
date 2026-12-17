@@ -69,3 +69,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Browser-test `DSN`, `DSN with`, and `DSN with Amol Wagle` after regex correction.
 
 - [ ] Browser-test teacher-only, language, date-range, and typo-tolerant searches across representative courses.
+
+
+## Smart-search parser correction — 2026-12-17
+- [ ] Browser-test `advance course in Pune` and `advanced course in Pune` against `AMP in Pune`.
+- [ ] Browser-test `AMP with Amol Wagle`, `AMP with Amol Wagle in Pune`, and `AMP by Amol Wagle` to verify teacher and trailing location filters.
+- [ ] Confirm searches with teacher + language/date retain every requested filter.
