@@ -1601,6 +1601,13 @@
     function parseSmartCourseSearch(rawQuery) {
       const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").split(" ").filter(Boolean).join(" ");
       if (!raw) return null;
+
+      // Extract duration independently so queries such as "7 day AMP" work
+      // regardless of whether the duration appears before or after the course.
+      const durationMatch = raw.match(/\\b([1-9])\\s*[- ]?\\s*days?\\b/);
+      const durationDays = durationMatch ? Number(durationMatch[1]) : null;
+      const searchable = durationMatch ? raw.replace(durationMatch[0], " ").replace(/\\s+/g, " ").trim() : raw;
+
       const aliases = [
         { category: "Advance Meditation Program", terms: ["advanced meditation program", "advance meditation program", "amp"] },
         { category: "Happiness Program", terms: ["happiness program", "rural happiness program", "rural happiness", "rural hp", "hp"] },
@@ -1618,29 +1625,55 @@
 
       for (const alias of aliases) {
         for (const term of alias.terms) {
-          const padded = " " + raw + " ";
+          const padded = " " + searchable + " ";
           const needle = " " + term + " ";
           if (!padded.includes(needle)) continue;
           let location = padded.replace(needle, " ");
-          ["in", "at", "near", "around", "within", "course", "courses", "program", "programs"].forEach(word => {
-            location = location.replace(new RegExp("\\b" + word + "\\b", "g"), " ");
-          });
+          ["in", "at", "near", "around", "within", "course", "courses", "program", "programs", "city", "district", "area"]
+            .forEach(word => {
+              location = location.replace(new RegExp("\\b" + word + "\\b", "g"), " ");
+            });
           location = location.split(" ").filter(Boolean).join(" ").trim();
-          if (location) return { category: alias.category, location };
-          return { category: alias.category, location: "" };
+          return { category: alias.category, location, durationDays };
         }
       }
       return null;
+    }
+
+    function courseMatchesSearchLocation(course, location) {
+      const locationText = [course.city, course.address, course.venue, course.location]
+        .map(value => clean(value).toLowerCase()).join(" ");
+      if (locationText.includes(location)) return true;
+
+      // Many Pune courses use suburb names (for example Kothrud) in the
+      // city/address fields rather than the parent city. Include the Pune
+      // metropolitan area using the course's actual map coordinates.
+      if (location === "pune") {
+        const lat = Number(course.final_map_latitude);
+        const lng = Number(course.final_map_longitude);
+        if (Number.isFinite(lat) && Number.isFinite(lng)) {
+          const toRadians = value => value * Math.PI / 180;
+          const dLat = toRadians(lat - 18.5204);
+          const dLng = toRadians(lng - 73.8567);
+          const a = Math.sin(dLat / 2) ** 2
+            + Math.cos(toRadians(18.5204)) * Math.cos(toRadians(lat)) * Math.sin(dLng / 2) ** 2;
+          const distanceKm = 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+          if (distanceKm <= 25) return true;
+        }
+      }
+      return false;
     }
 
     function courseMatches(course, searchTerm, smartSearch) {
       if (smartSearch) {
         const presentation = getCoursePresentation(course);
         if (!presentation || presentation.category !== smartSearch.category) return false;
+        if (smartSearch.durationDays) {
+          const durationPattern = new RegExp("\\b" + smartSearch.durationDays + "\\s*[- ]?\\s*days?\\b", "i");
+          if (!durationPattern.test(clean(course.title))) return false;
+        }
         if (!smartSearch.location) return true;
-        const locationText = [course.city, course.address, course.venue, course.location]
-          .map(value => clean(value).toLowerCase()).join(" ");
-        return locationText.includes(smartSearch.location);
+        return courseMatchesSearchLocation(course, smartSearch.location);
       }
       return !searchTerm || (courseSearchTextCache.get(course) || "").includes(searchTerm);
     }
