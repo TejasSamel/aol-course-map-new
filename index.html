@@ -770,15 +770,15 @@
     function initMap() {
       map = L.map("map", {
 		zoomControl: false,
+        // Keep navigation focused on India, including island territories.
         maxBounds: [
-		  [-15.0, 50.0],
-		  [55.0, 115.0]
-		],
-		maxBoundsViscosity: 0.15
-      }).setView([22.9734, 78.6569], 5);
+          [5.0, 67.0],
+          [38.0, 99.0]
+        ],
+        maxBoundsViscosity: 1      }).setView([22.8, 82.0], 5);
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        minZoom: 4,
+        minZoom: 4.5,
         maxZoom: 19,
         attribution: "&copy; OpenStreetMap contributors"
       }).addTo(map);
