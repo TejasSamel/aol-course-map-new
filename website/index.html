@@ -367,30 +367,39 @@
     }
 
     .leaflet-tooltip.date-label-tooltip {
-      background: #ffffff;
-      color: #15466f;
-      border: 1px solid rgba(21, 70, 111, 0.15);
-      border-radius: 10px;
-      padding: 5px 8px;
-      font-size: 10.5px;
-      font-weight: 800;
-      line-height: 1.2;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.18);
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
       white-space: nowrap;
       text-align: center;
       contain: layout paint;
     }
+    .course-label-card {
+      display: block;
+      position: relative;
+      padding: 4px 8px 4px 9px;
+      border: 1px solid rgba(255,255,255,.96);
+      border-left: 3px solid var(--course-color, #64748b);
+      border-radius: 8px;
+      background: rgba(255,255,255,.94);
+      box-shadow: 0 2px 7px rgba(15,23,42,.18);
+      color: #183b56;
+      line-height: 1.15;
+      backdrop-filter: blur(3px);
+    }
     .course-marker-dot {
       display:block;
-      width:18px;
-      height:18px;
+      width:16px;
+      height:16px;
       border:2.5px solid #fff;
       border-radius:50%;
       box-sizing:border-box;
-      box-shadow:0 1px 5px rgba(15,23,42,.48);
+      box-shadow:0 1px 4px rgba(15,23,42,.42);
     }
-    .pin-course-label { display:block; font-size:10.5px; font-weight:800; color:#15466f; }
-    .pin-date-label { display:block; margin-top:2px; font-size:9px; font-weight:600; color:#667085; }
+    .pin-course-label { display:block; font-size:10px; font-weight:800; color:#183b56; }
+    .pin-date-label { display:block; margin-top:2px; font-size:8.5px; font-weight:650; color:#667085; }
 	
 
 
@@ -1276,8 +1285,8 @@
         const markerIcon = L.divIcon({
           className: "",
           html: `<span class="course-marker-dot" style="background:${markerColor}" aria-hidden="true"></span>`,
-          iconSize: [18, 18],
-          iconAnchor: [9, 9]
+          iconSize: [16, 16],
+          iconAnchor: [8, 8]
         });
         const marker = L.marker([lat, lng], { icon: markerIcon });
         marker.bindPopup(createPopup(course), {
@@ -1298,10 +1307,10 @@
         const presentation = getCoursePresentation(course);
         const dateText = shortDateLabel(course.start_date, course.end_date);
         if (presentation || dateText) {
-          const tooltipHtml = [
-            presentation ? '<span class="pin-course-label">' + escapeHtml(presentation.label) + '</span>' : "",
-            dateText ? '<span class="pin-date-label">' + escapeHtml(dateText) + '</span>' : ""
-          ].join("");
+          const tooltipHtml = '<span class="course-label-card" style="--course-color:' + markerColor + '">' +
+            (presentation ? '<span class="pin-course-label">' + escapeHtml(presentation.label) + '</span>' : "") +
+            (dateText ? '<span class="pin-date-label">' + escapeHtml(dateText) + '</span>' : "") +
+            '</span>';
           marker.bindTooltip(tooltipHtml, {
             // Keep course name/date labels visible at all times.
             permanent: true,
