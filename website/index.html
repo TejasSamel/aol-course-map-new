@@ -1188,24 +1188,12 @@
     function buildMarkerCache() {
       courseMarkerEntries = [];
 
-      // Count courses at each exact source coordinate. Never alter coordinates:
-      // MarkerCluster handles coincident markers and spiderfies them at max zoom.
-      const coordinateCounts = new Map();
       allCourses.forEach(course => {
         const lat = parseFloat(course.final_map_latitude);
         const lng = parseFloat(course.final_map_longitude);
-        if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
-        const key = lat.toFixed(6) + "," + lng.toFixed(6);
-        coordinateCounts.set(key, (coordinateCounts.get(key) || 0) + 1);
-      });
 
-      allCourses.forEach(course => {
-        const lat = parseFloat(course.final_map_latitude);
-        const lng = parseFloat(course.final_map_longitude);
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
-        const coordinateKey = lat.toFixed(6) + "," + lng.toFixed(6);
-        const sharesLocation = (coordinateCounts.get(coordinateKey) || 0) > 1;
         const markerColor = getCourseMarkerColor(course);
         const markerIcon = L.divIcon({
           className: "",
@@ -1237,14 +1225,11 @@
             dateText ? '<span class="pin-date-label">' + escapeHtml(dateText) + '</span>' : ""
           ].join("");
           marker.bindTooltip(tooltipHtml, {
-            // Shared-location labels are shown on hover/focus only. At max zoom,
-            // MarkerCluster spiderfies coincident pins so each course is selectable.
-            permanent: !sharesLocation,
+            permanent: true,
             direction: "top",
             offset: [0, -8],
             className: "date-label-tooltip",
-            opacity: 1,
-            sticky: sharesLocation
+            opacity: 1
           });
         }
 
