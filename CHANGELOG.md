@@ -32,3 +32,9 @@
 - Preserved a separate `ashrams.json` source/reference file for later Ashram work.
 
 > When recording future changes, include the date, what changed, why, relevant file paths, validation performed, and commit SHA if available.
+
+## 2026-12-17 — Course selector usability
+- Changed the multi-select course menu to open upwards from the bottom map controls so it remains visible on screen.
+- Added an in-menu course search to quickly find any course title.
+- Kept checkbox-based selection for arbitrary course combinations and the Clear all action.
+- Kept the root and website frontend copies synchronized.
