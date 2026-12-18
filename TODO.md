@@ -156,8 +156,8 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Identify official embedded `vvmvp_event_list` object and event/Ashram ID relationship.
 - [x] Add independent scraper and empty `ashram_programs.json` without connecting it to the regular course pipeline.
 - [x] Add a manual-only workflow scoped to the `optimization` branch.
-- [ ] Run the three-Ashram pilot (Bangalore, Pune, Rishikesh) and inspect per-Ashram success/failure status.
-- [ ] Verify event counts against each page and confirm whether the embedded event array is complete or paginated.
+- [ ] Run the three-Ashram pilot (Bangalore, Pune, Rishikesh) using the Nagpur shared-payload source and inspect per-Ashram success/failure status.
+- [ ] Verify live Nagpur shared-feed count against the uploaded 588-event snapshot and earlier Bangalore 590-event snapshot; explain the two-record difference and confirm whether the embedded event array is complete or paginated.
 - [ ] Check event dates, status, registration links, language names and Ashram IDs against official event detail pages.
 - [ ] Confirm same course/date at different Ashrams remains as separate records.
 - [ ] After pilot validation, run the all-supported-official-platform scope; keep unsupported external Ashram sources clearly marked.
