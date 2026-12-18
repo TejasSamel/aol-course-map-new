@@ -2,7 +2,8 @@
 """Index official Ashram events separately from the regular Course Finder data."""
 from __future__ import annotations
 import argparse, json, re, sys
-from datetime import datetime, timezone\nfrom zoneinfo import ZoneInfo
+from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
 import requests
@@ -11,7 +12,8 @@ ROOT = Path(__file__).resolve().parent
 REGISTRY_PATH = ROOT / "ashrams.json"
 OUTPUT_PATH = ROOT / "ashram_programs.json"
 BASE_URL = "https://programs.vvmvp.org"
-PILOT_NAMES = ["Bangalore Ashram", "Pune Ashram", "Rishikesh Ashram"]\nIST = ZoneInfo("Asia/Kolkata")
+PILOT_NAMES = ["Bangalore Ashram", "Pune Ashram", "Rishikesh Ashram"]
+IST = ZoneInfo("Asia/Kolkata")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; AOLCourseFinder/1.0)", "Accept": "text/html,application/xhtml+xml"}
 TIMEOUT = (15, 45)
 
@@ -89,7 +91,13 @@ def main():
     parser.add_argument("--include-past", action="store_true")
     args = parser.parse_args()
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
-    targets = [a for a in registry if args.all or (args.ashrams and a["name"] in args.ashrams) or (not args.ashrams and not args.all and a["name"] in PILOT_NAMES)]\n    # Multiple registry labels can point to the same official page (e.g. Rishikesh).\n    unique_targets, seen_urls = [], set()\n    for item in targets:\n        if item["programs_url"] not in seen_urls:\n            unique_targets.append(item); seen_urls.add(item["programs_url"])\n    targets = unique_targets
+    targets = [a for a in registry if args.all or (args.ashrams and a["name"] in args.ashrams) or (not args.ashrams and not args.all and a["name"] in PILOT_NAMES)]
+    # Multiple registry labels can point to the same official page (e.g. Rishikesh).
+    unique_targets, seen_urls = [], set()
+    for item in targets:
+        if item["programs_url"] not in seen_urls:
+            unique_targets.append(item); seen_urls.add(item["programs_url"])
+    targets = unique_targets
     if not targets:
         print("No matching Ashram registry entries selected.", file=sys.stderr); return 2
     dataset, session = load_dataset(), requests.Session()
