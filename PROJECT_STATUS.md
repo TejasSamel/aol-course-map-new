@@ -279,3 +279,14 @@ Use the user's exact instruction:
 - Marker labels remain attached to the visible Ashram markers; marker clicks continue to open the configured Ashram programs URL.
 - Limitation: individual Ashram programs are not yet indexed. A separate Ashram programs feed is needed for Ashram-only batches to trigger markers reliably. Do not infer their existence from city proximity.
 - Latest change was made only on `optimization` in the optimization repository. Production remains untouched; no data refresh or deployment was run.
+
+## Separate Ashram programs index — 18 December 2026
+
+- Confirmed the official Ashram pages embed a JSON-compatible `vvmvp_event_list` object in their HTML. It includes an Ashram registry, program catalogue, language lookup and event records with `ashram_id`, event IDs, names, dates, venue/mode and registration metadata.
+- Added `scrape_ashram_programs.py` to extract that embedded object and write only to the separate `ashram_programs.json`; it does not feed the regular course pipeline or public map JSON.
+- Event identity is `ashram_id:event_id`; same-named courses at different Ashrams remain distinct. Failed fetches retain that Ashram's previous records and expose a per-Ashram status.
+- Added a dedicated manual workflow `.github/workflows/index-ashram-programs.yml`, with pilot (Bangalore, Pune, Rishikesh) and all-official-platform scopes. It checks out and pushes only to `optimization`.
+- The initial dataset is empty. The workflow has not yet been run, so no live program count or pagination completeness is claimed.
+- Registry entries outside `programs.vvmvp.org` are marked unsupported/skipped rather than guessed or scraped from unrelated sites.
+- Production, regular course data, regular refresh workflow and deployment remain untouched.
+
