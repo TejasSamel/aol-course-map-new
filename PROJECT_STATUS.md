@@ -263,3 +263,10 @@ Use the user's exact instruction:
 - Async landmark loading triggers a fresh render after the registry is ready.
 - Root and website HTML copies are synchronized; service-worker cache is v10.
 - Pending staging verification. Production remains untouched.
+
+## City-scoped Ashram landmark discovery — 18 December 2026
+- User clarified that searches such as `DSN in Pune` must also surface the Pune Ashram landmark, because Ashram-run programs may be listed separately on the Ashram's own programs page and are excluded from the regular course dataset.
+- With one or more explicit city constraints, show the registered Ashram landmark(s) in each requested city alongside regular matching course pins. This also applies to OR city searches.
+- Without a city constraint, continue showing only Ashrams explicitly identified as venues in matching course records.
+- Added city canonicalization for common aliases (Bangalore/Bengaluru, Mysore/Mysuru, Trivandrum/Thiruvananthapuram, Baroda/Vadodara, Cuttack/Kataka).
+- Root and website HTML copies are synchronized; service-worker cache is v11. Pending staging browser verification. Production remains untouched.
