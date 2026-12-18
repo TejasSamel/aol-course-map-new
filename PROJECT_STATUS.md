@@ -248,3 +248,10 @@ Use the user's exact instruction:
 - Added a static coordinate index for common Indian cities; less-common city names without a coordinate entry will not yet trigger nearby fallback.
 - Root and website HTML copies are synchronized; service-worker cache is v8.
 - Pending browser verification on the optimization preview. Production remains untouched.
+
+## Conditional Ashram landmark visibility — 18 December 2026
+- Ashram markers no longer clutter the map by default. They are shown only when the user explicitly searches for `ashram`.
+- Searching for courses or teachers (e.g. Bawa Dinesh) hides the entire Ashram layer; clearing the search hides it again unless the query explicitly contains `ashram`.
+- Course pins, course filters, and the separate Ashram click-through layer are otherwise unchanged.
+- Root and website HTML/service-worker copies are synchronized; cache version is v9.
+- Pending staging browser verification. Production remains untouched.
