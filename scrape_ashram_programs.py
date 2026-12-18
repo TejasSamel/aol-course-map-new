@@ -191,9 +191,10 @@ def main():
             mismatches = [e for e in source_events if str(e.get("slug") or "").casefold() != slug.casefold()]
             if mismatches:
                 raise ValueError(f"{len(mismatches)} events for Ashram ID {aid} carry a different slug")
-            if not source_events:
-                raise ValueError(f"No source events found for curated Ashram {name} (ID {aid}); preserving previous records")
-
+            # A valid Ashram can have no events in the shared feed. Treat that
+            # as a successful connection with an empty upcoming-program list,
+            # rather than a connection failure. The Ashram's map landmark is
+            # maintained independently in ashrams.json.
             refreshed, seen = [], set()
             for event in source_events:
                 start = parse_dt(event.get("event_start"))
