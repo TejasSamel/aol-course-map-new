@@ -1997,7 +1997,7 @@
     };
 
     function getSearchCityCentre(location) {
-      const key = clean(location).toLowerCase().replace(/\\s+/g, " ").trim();
+      const key = clean(location).toLowerCase().replace(/\s+/g, " ").trim();
       return SEARCH_CITY_CENTRES[key] || null;
     }
 
