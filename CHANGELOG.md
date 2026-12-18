@@ -241,3 +241,10 @@
 - Fetch failures retain last-known-good records per Ashram and are recorded in the dataset status map.
 - No live scrape has run yet; event counts and completeness/pagination still require workflow verification. No regular course data, production repository, or deployment was changed.
 
+
+
+## 18 December 2026 — Switch Ashram master-data source to Nagpur page
+- Changed the separate Ashram scraper's shared-payload source from the Bangalore page to the Nagpur page. The uploaded Nagpur HTML snapshot contains 588 event records across 22 Ashram IDs, confirming that the page embeds a cross-Ashram dataset and the visible page filter is applied afterward.
+- Retained the minimum 100-event fail-closed check and added a minimum five-distinct-Ashram-ID check, so a page-local or truncated response cannot replace the last-known-good dataset.
+- The scraper still splits the shared records by official Ashram ID and curated registry slug, writing only to `ashram_programs.json`.
+- No workflow was dispatched; live response consistency and the Bangalore/Nagpur snapshot difference (590 vs 588) still need validation. No production, regular Course Finder data, or deployment was touched.
