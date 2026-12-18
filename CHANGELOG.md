@@ -224,3 +224,11 @@
 - For searches without a city constraint, Ashram markers remain limited to Ashrams explicitly identified as the venue of a matching course.
 - Multi-city OR queries include Ashram landmarks in each requested city. Added common city-name aliases (e.g. Bangalore/Bengaluru).
 - Cache bumped to v11.
+
+## 18 December 2026 — Search-aware Ashram labels and markers
+- Changed Ashram landmark visibility from always-on/city-plus-course to search-intent rules: a city-only search shows registered Ashram landmark(s) in that city; a course/teacher/filter search shows an Ashram only when a matching result explicitly identifies that Ashram as the venue.
+- Course + city searches no longer show an Ashram marker merely because the Ashram is in the searched city. No proximity-based inference is used.
+- Kept the existing Ashram marker design, permanent tooltip labels, click-through program URLs, regular course pins, and course label rendering unchanged.
+- Synchronized root and website HTML copies and bumped both service-worker caches to v12.
+- Important data limitation: individual Ashram programs are not yet indexed in the active map. Since Ashram-hosted records are excluded from the regular course dataset, course + city searches will show an Ashram marker only when a matching Ashram venue record is present; the separate Ashram programs feed is still required to surface Ashram-only DSN/AMP batches reliably.
+- Static source checks and root/website parity verification performed. No data refresh, deployment, or production change made.
