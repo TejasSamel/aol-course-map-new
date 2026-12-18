@@ -856,8 +856,6 @@
     let markerCluster;
     let map;
     let courseMarkerEntries = [];
-    let ashramLandmarkLayer = null;
-    let ashramLandmarkEntries = [];
     let ashramProgramRecords = [];
     let indiaFocusOverlay = null;
     let indiaBoundaryLayer = null;
@@ -989,14 +987,6 @@
       });
 
       map.addLayer(markerCluster);
-
-      // Keep Ashram landmarks in a separate layer so they never join course
-      // clustering. renderMarkers shows them only for an explicit "ashram" search.
-      if (!map.getPane("ashramLandmarkPane")) {
-        map.createPane("ashramLandmarkPane");
-        map.getPane("ashramLandmarkPane").style.zIndex = "650";
-      }
-      ashramLandmarkLayer = L.layerGroup().addTo(map);
 
       map.on("zoomend moveend", scheduleCourseLabelLayout);
     }
@@ -1174,7 +1164,8 @@
 
     function getCoursePresentation(course) {
       if (coursePresentationCache.has(course)) return coursePresentationCache.get(course);
-      const presentation = classifyCourseTitle(course && course.title);
+      const presentation = classifyCourseTitle(course && course.title) ||
+        (course && course.is_ashram_programme ? { category: "Ashram Programmes", label: "Ashram Programme" } : null);
       coursePresentationCache.set(course, presentation);
       return presentation;
     }
@@ -1295,7 +1286,8 @@
             ${startDate || endDate ? `<div class="row"><span class="label">Date:</span> ${startDate}${endDate ? " to " + endDate : ""}</div>` : ""}
             ${weekday ? `<div class="row"><span class="label">Time:</span> ${weekday}</div>` : ""}
 			${weekend && weekend !== weekday ? `<div class="row"><span class="label">Weekend:</span> ${weekend}</div>` : ""}
-            ${address ? `<div class="row"><span class="label">Address:</span> ${address}</div>` : ""}
+            ${course.is_ashram_programme ? `<div class="row"><span class="label">Programme:</span> Ashram programme</div>` : ""}
+            ${address ? `<div class="row"><span class="label">Ashram / Address:</span> ${address}</div>` : ""}
             ${city ? `<div class="row"><span class="label">City:</span> ${city} ${pincode ? "- " + pincode : ""}</div>` : ""}
             ${teachers ? `<div class="row"><span class="label">Teacher:</span> ${teachers}</div>` : ""}
             ${phone ? `<div class="row"><span class="label">Phone:</span> ${phone}</div>` : ""}
@@ -2130,77 +2122,6 @@
         shown++;
       });
 
-      // Ashram programmes are a separate layer: never add them to regular course markers or totals.
-      const canonicalAshramCity = value => {
-        const city = normalizeAshramText(value);
-        const aliases = {
-          bangalore: "bengaluru", bengaluru: "bengaluru",
-          mysore: "mysuru", mysuru: "mysuru",
-          trivandrum: "thiruvananthapuram", thiruvananthapuram: "thiruvananthapuram",
-          baroda: "vadodara", vadodara: "vadodara",
-          cuttack: "cuttack", kataka: "cuttack"
-        };
-        return aliases[city] || city;
-      };
-      const queryWords = searchTerm.split(/\\s+/).filter(word => word.length > 1);
-      const hasAshramConstraint = !!(searchTerm || selectedCourseCategories.size);
-      const hasProgrammeConstraint = !!(
-        selectedCourseCategories.size ||
-        (smartSearch && (smartSearch.category || smartSearch.subtype || smartSearch.teacher ||
-          (smartSearch.teacherAll && smartSearch.teacherAll.length) || smartSearch.language ||
-          smartSearch.dateRange || smartSearch.durationDays || smartSearch.vacationOnly))
-      );
-      const matchingAshramEntries = ashramLandmarkEntries.filter(ashram => {
-        const city = canonicalAshramCity(ashram.city);
-        const cityMatches = !searchLocations.length || searchLocations.some(location =>
-          canonicalAshramCity(location) === city
-        );
-        if (searchLocations.length && !cityMatches) return false;
-        if (!hasAshramConstraint) return false;
-        if (searchLocations.length && !hasProgrammeConstraint &&
-          queryWords.every(word => city.includes(word) || canonicalAshramCity(ashram.name).includes(word))) return true;
-
-        const matchedRecords = getProgramsForAshram(ashram).filter(record => {
-          const recordText = normalizeAshramText([record.course_type, record.course_name, record.category, record.comments].join(" "));
-          if (selectedCourseCategories.size) {
-            const presentation = classifyCourseTitle(record.course_type + " " + record.course_name);
-            if (!presentation || !selectedCourseCategories.has(presentation.category)) return false;
-          }
-          if (smartSearch?.category && !recordText.includes(normalizeAshramText(smartSearch.category))) return false;
-          if (smartSearch?.subtype && !recordText.includes(normalizeAshramText(smartSearch.subtype))) return false;
-          if (smartSearch?.dateRange) {
-            const startDate = new Date(clean(record.course_dates?.start).replace(" ", "T"));
-            const endDate = new Date(clean(record.course_dates?.end || record.course_dates?.start).replace(" ", "T"));
-            if (Number.isNaN(startDate.getTime()) || endDate < smartSearch.dateRange.from || startDate > smartSearch.dateRange.to) return false;
-          }
-          if (smartSearch?.durationDays) {
-            const startDate = new Date(clean(record.course_dates?.start).replace(" ", "T"));
-            const endDate = new Date(clean(record.course_dates?.end).replace(" ", "T"));
-            const days = Math.round((endDate - startDate) / 86400000) + 1;
-            if (!Number.isFinite(days) || days !== smartSearch.durationDays) return false;
-          }
-          const nonLocationWords = smartSearch?.category ? [] : queryWords.filter(word =>
-            !city.includes(word) && !["ashram", "course", "program", "programme", "in", "at", "near"].includes(word)
-          );
-          return !nonLocationWords.length || nonLocationWords.every(word => recordText.includes(word));
-        });
-        if (matchedRecords.length) return true;
-        // A curated landmark remains searchable even if it has no approved event rows.
-        return queryWords.length > 0 && queryWords.every(word =>
-          canonicalAshramCity(ashram.name).includes(word) || city.includes(word)
-        );
-      });
-
-      if (ashramLandmarkLayer) {
-        ashramLandmarkLayer.clearLayers();
-        matchingAshramEntries.forEach(ashram => ashramLandmarkLayer.addLayer(ashram.marker));
-        if (matchingAshramEntries.length) {
-          if (!map.hasLayer(ashramLandmarkLayer)) ashramLandmarkLayer.addTo(map);
-        } else if (map.hasLayer(ashramLandmarkLayer)) {
-          map.removeLayer(ashramLandmarkLayer);
-        }
-      }
-
       const nextMarkerSet = new Set(visibleMarkers);
       const markersToRemove = [];
       const markersToAdd = [];
@@ -2217,7 +2138,7 @@
       scheduleCourseLabelLayout();
       document.getElementById("stats").textContent = usedNearbyFallback
         ? `${shown} courses (nearby, within 50 km)`
-        : `${shown} of ${selectableCourseCount} courses`;
+        : `${shown} of ${selectableCourseCount} programmes`;
 
       if ((searchTerm || smartSearch) && visibleLatLngs.length > 1) {
         map.stop();
@@ -2306,130 +2227,68 @@
       map.setView([22.9734, 78.6569], 5);
     }
 
-    function normalizeAshramText(value) {
-      return clean(value).toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-    }
-
-    function getProgramsForAshram(ashram) {
-      const target = normalizeAshramText(ashram.name);
-      // Source workbook and curated map registry use a few different official labels.
-      const sourceAliases = {
-        "pune ashram": ["triveni ashram"],
-        "nagpur ashram": ["vidarbha ashram"],
-        "bodhgaya ashram": ["bodh gaya ashram"],
-        "farrukhabad gurukul ashram": ["farrukhabad ashram"],
-        "sri sri university": ["ssu gurukul"]
-      };
-      const accepted = [target, ...(sourceAliases[target] || [])];
-      return ashramProgramRecords.filter(record => {
-        const source = normalizeAshramText(record.ashram_name);
-        return accepted.some(name => source === name || source.startsWith(name + " "));
-      });
-    }
-
-    function formatAshramDate(value) {
-      const text = clean(value);
-      if (!text) return "";
-      const date = new Date(text.replace(" ", "T"));
-      if (Number.isNaN(date.getTime())) return text;
-      return date.toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" });
-    }
-
-    function buildAshramPopup(ashram) {
-      const records = getProgramsForAshram(ashram).sort((a, b) =>
-        clean(a.course_dates?.start).localeCompare(clean(b.course_dates?.start))
-      );
-      const items = records.map(record => {
-        const dates = [formatAshramDate(record.course_dates?.start), formatAshramDate(record.course_dates?.end)].filter(Boolean);
-        const dateLabel = dates.length > 1 ? dates.join(" – ") : (dates[0] || "Dates to be confirmed");
-        const register = clean(record.registration_link);
-        return '<article class="ashram-program-popup-item">' +
-          '<div class="ashram-program-popup-title">' + escapeHtml(record.course_name || "Programme") + '</div>' +
-          '<div class="ashram-program-popup-meta">' + escapeHtml(record.course_type || "") + '</div>' +
-          '<div class="ashram-program-popup-meta">' + escapeHtml(dateLabel) + '</div>' +
-          (clean(record.teacher_name) ? '<div class="ashram-program-popup-meta">Teacher: ' + escapeHtml(record.teacher_name) + '</div>' : '') +
-          (clean(record.comments) ? '<div class="ashram-program-popup-meta">' + escapeHtml(record.comments) + '</div>' : '') +
-          (register ? '<a class="ashram-program-register" href="' + escapeHtml(register) + '" target="_blank" rel="noopener noreferrer">Register</a>' : '<span class="ashram-program-popup-meta">Registration link unavailable</span>') +
-          '</article>';
-      }).join("");
-      const fallback = clean(ashram.programs_url);
-      return '<div class="ashram-program-popup"><strong>' + escapeHtml(ashram.name) + '</strong>' +
-        '<div class="ashram-program-popup-meta">' + escapeHtml(ashram.city || "") + '</div>' +
-        (items || '<p>No approved programmes in the current snapshot.</p>') +
-        (fallback ? '<a class="ashram-program-ashram-link" href="' + escapeHtml(fallback) + '" target="_blank" rel="noopener noreferrer">Ashram programme page</a>' : '') +
-        '</div>';
-    }
-
     async function loadAshramProgrammes() {
-      try {
-        const response = await fetch("ashram_programs.json");
-        if (!response.ok) throw new Error("Could not load ashram_programs.json");
-        const payload = await response.json();
-        ashramProgramRecords = (payload.records || []).filter(record =>
-          record.workflow_status === "approved" && record.visibility === "public"
+      const [programmesResponse, ashramsResponse] = await Promise.all([
+        fetch("ashram_programs.json"),
+        fetch("ashrams.json")
+      ]);
+      if (!programmesResponse.ok) throw new Error("Could not load ashram_programs.json");
+      if (!ashramsResponse.ok) throw new Error("Could not load ashrams.json");
+      const payload = await programmesResponse.json();
+      const ashrams = await ashramsResponse.json();
+      const normalize = value => clean(value).toLowerCase().replace(/[^a-z0-9]+/g, "");
+      const coordinates = new Map();
+      ashrams.forEach(ashram => {
+        const key = normalize(ashram.name);
+        if (key) coordinates.set(key, ashram);
+      });
+      const sourceAliases = {
+        "bodh gaya ashram": "Bodhgaya Ashram",
+        "triveni ashram": "Pune Ashram",
+        "vidarbha ashram": "Nagpur Ashram",
+        "farrukhabad ashram": "Farrukhabad Gurukul Ashram",
+        "ssu gurukul": "Sri Sri University"
+      };
+      const getAshram = record => {
+        const sourceName = clean(record.ashram_name).split(",")[0];
+        const canonicalName = sourceAliases[sourceName.toLowerCase()] || sourceName;
+        const wanted = normalize(canonicalName);
+        return coordinates.get(wanted) || [...coordinates.values()].find(item =>
+          normalize(item.name) === wanted || normalize(item.name).startsWith(wanted)
         );
-        console.info('Approved Ashram programmes loaded: ' + ashramProgramRecords.length);
-        lastRenderedSearchTerm = null;
-        if (ashramLandmarkEntries.length) renderMarkers();
-      } catch (error) {
-        console.error("Ashram programmes could not be loaded:", error);
-      }
-    }
-
-    async function loadAshramLandmarks() {
-      if (!ashramLandmarkLayer) return;
-      try {
-        const response = await fetch("ashrams.json");
-        if (!response.ok) throw new Error("Could not load ashrams.json");
-        const ashrams = await response.json();
-        const landmarkIcon = L.divIcon({
-          className: "ashram-landmark-icon",
-          html: '<span class="ashram-landmark-ring"><img src="ashram-landmark.jpg" alt="" loading="eager"></span>',
-          iconSize: [40, 40],
-          iconAnchor: [20, 20]
-        });
-
-        let added = 0;
-        ashrams.forEach(ashram => {
-          const lat = Number(ashram.latitude);
-          const lng = Number(ashram.longitude);
-          const url = clean(ashram.programs_url);
-          const name = clean(ashram.name);
-          if (!name || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
-
-          const marker = L.marker([lat, lng], {
-            pane: "ashramLandmarkPane",
-            icon: landmarkIcon,
-            title: name,
-            keyboard: true,
-            riseOnHover: true,
-            zIndexOffset: 900
-          });
-          marker.bindTooltip(escapeHtml(name), {
-            permanent: true,
-            direction: "top",
-            offset: [0, -19],
-            className: "ashram-landmark-tooltip",
-            opacity: 1,
-            sticky: false
-          });
-          marker.bindPopup(() => buildAshramPopup({ ...ashram, name }), { maxWidth: 340, minWidth: 250 });
-          ashramLandmarkEntries.push({
-            name,
-            city: clean(ashram.city),
-            latitude: lat,
-            longitude: lng,
-            programsUrl: url,
-            marker
-          });
-          added++;
-        });
-        console.info('Ashram landmarks loaded: ' + added);
-        lastRenderedSearchTerm = null;
-        if (courseMarkerEntries.length) renderMarkers();
-      } catch (error) {
-        console.error("Ashram landmarks could not be loaded:", error);
-      }
+      };
+      ashramProgramRecords = (payload.records || []).filter(record =>
+        record.workflow_status === "approved" && record.visibility === "public"
+      ).flatMap(record => {
+        const ashram = getAshram(record);
+        if (!ashram) return [];
+        const start = clean(record.course_dates?.start);
+        const end = clean(record.course_dates?.end);
+        return [{
+          course_id: "ASHRAM-" + clean(record.event_id),
+          title: clean(record.course_name || record.course_type || "Ashram Programme"),
+          ctype: clean(record.course_type),
+          start_date: start.split(" ")[0],
+          end_date: end.split(" ")[0],
+          weekday_timings: [start.split(" ")[1], end.split(" ")[1]].filter(Boolean).join(" – "),
+          address: clean(record.ashram_name),
+          address_short: clean(record.ashram_name),
+          center_name: clean(record.ashram_name),
+          city: clean(ashram.city),
+          teachers: clean(record.teacher_name),
+          phone: clean(record.contact),
+          register_url: clean(record.registration_link),
+          final_map_latitude: ashram.latitude,
+          final_map_longitude: ashram.longitude,
+          course_fee: "",
+          currency: "INR",
+          is_ashram_programme: true,
+          ashram_name: clean(record.ashram_name),
+          event_id: record.event_id
+        }];
+      });
+      console.info("Approved Ashram programmes prepared for map: " + ashramProgramRecords.length);
+      return ashramProgramRecords;
     }
 
     async function loadCourses() {
@@ -2441,6 +2300,7 @@
         }
 
         const fetchedCourses = await response.json();
+        const fetchedAshramProgrammes = await loadAshramProgrammes();
 
         // The map is India-only. Validate plotted coordinates against the
         // actual national boundary to exclude overseas and mis-geocoded records.
@@ -2448,9 +2308,11 @@
         // can flash briefly while the map is loading.
         if (indiaBoundaryReady) await indiaBoundaryReady;
         const nonAshramCourses = fetchedCourses.filter(course => !isAshramVenue(course));
-        allCourses = nonAshramCourses.filter(isInsideIndia);
-        const outsideIndiaCount = nonAshramCourses.length - allCourses.length;
-        console.info(`India-only map: ${allCourses.length} courses retained; ${outsideIndiaCount} records outside India or with invalid coordinates excluded.`);
+        const regularIndiaCourses = nonAshramCourses.filter(isInsideIndia);
+        const ashramIndiaProgrammes = fetchedAshramProgrammes.filter(isInsideIndia);
+        allCourses = [...regularIndiaCourses, ...ashramIndiaProgrammes];
+        const outsideIndiaCount = nonAshramCourses.length - regularIndiaCourses.length;
+        console.info(`India-only map: ${regularIndiaCourses.length} regular courses and ${ashramIndiaProgrammes.length} Ashram programmes retained; ${outsideIndiaCount} regular records outside India or with invalid coordinates excluded.`);
         selectableCourseCount = allCourses.filter(course => !!getCoursePresentation(course)).length;
         populateCourseFilter();
 
@@ -2538,8 +2400,6 @@
     })();
 
     initMap();
-    loadAshramLandmarks();
-    loadAshramProgrammes();
     loadCourses();
   </script>
 	  <script>
