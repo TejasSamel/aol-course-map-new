@@ -184,3 +184,9 @@
 - Synchronized root and `website/index.html`; both contain the same embedded image.
 - Bumped the PWA cache to v5 and synchronized service-worker copies so clients discard the previous cache.
 - Confirmed the embedded source image is a valid JPEG thumbnail. Await staging browser verification of the rendered circular photo markers.
+
+## 18 December 2026 — Ashram marker image URL correction
+- Replaced the embedded JPEG data URI in the Leaflet marker HTML with the deployed root-relative asset URL `/ashram-landmark.jpg`.
+- Confirmed the image file exists in the Cloudflare Pages `website/` output directory.
+- Bumped the service-worker cache to v6 and synchronized both service-worker copies.
+- Root and website HTML copies remain identical. Await staging visual confirmation.
