@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-18T06:29:47+00:00",
+  "updated_at": "2026-12-18T06:44:21+00:00",
   "records": [
     {
       "record_id": "1:5371",
@@ -34,7 +34,7 @@
       "contact": "9036005022,9071112261",
       "registration_url": "https://programs.vvmvp.org/events/5371/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-18T06:29:46+00:00"
+      "fetched_at": "2026-12-18T06:44:19+00:00"
     },
     {
       "record_id": "1:4821",
@@ -67,7 +67,7 @@
       "contact": "9036005022",
       "registration_url": "https://programs.vvmvp.org/events/4821/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-18T06:29:46+00:00"
+      "fetched_at": "2026-12-18T06:44:19+00:00"
     },
     {
       "record_id": "1:4823",
@@ -100,7 +100,7 @@
       "contact": "9036005022,9071112261",
       "registration_url": "https://programs.vvmvp.org/events/4823/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-18T06:29:46+00:00"
+      "fetched_at": "2026-12-18T06:44:19+00:00"
     },
     {
       "record_id": "1:4827",
@@ -133,7 +133,7 @@
       "contact": "9036005022",
       "registration_url": "https://programs.vvmvp.org/events/4827/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-18T06:29:46+00:00"
+      "fetched_at": "2026-12-18T06:44:19+00:00"
     },
     {
       "record_id": "1:4824",
@@ -166,7 +166,7 @@
       "contact": "9036005022,9071112261",
       "registration_url": "https://programs.vvmvp.org/events/4824/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-18T06:29:46+00:00"
+      "fetched_at": "2026-12-18T06:44:19+00:00"
     }
   ],
   "ashram_status": {
@@ -175,9 +175,15 @@
       "ashram_id": "1",
       "slug": "bangalore",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "checked_at": "2026-12-18T06:29:46+00:00",
+      "checked_at": "2026-12-18T06:44:19+00:00",
       "events_seen_for_ashram": 5,
       "upcoming_public_approved_records": 5,
+      "event_match_methods": {
+        "ashram_id": 5,
+        "slug": 5,
+        "ashram_code": 5,
+        "ashram_name": 0
+      },
       "payload_event_count": 5,
       "payload_ashram_ids": {
         "1": 5
@@ -340,9 +346,15 @@
       "ashram_id": "2",
       "slug": "triveni",
       "source_url": "https://programs.vvmvp.org/ashrams/triveni",
-      "checked_at": "2026-12-18T06:29:46+00:00",
+      "checked_at": "2026-12-18T06:44:20+00:00",
       "events_seen_for_ashram": 0,
       "upcoming_public_approved_records": 0,
+      "event_match_methods": {
+        "ashram_id": 0,
+        "slug": 0,
+        "ashram_code": 0,
+        "ashram_name": 0
+      },
       "payload_event_count": 5,
       "payload_ashram_ids": {
         "1": 5
@@ -505,9 +517,15 @@
       "ashram_id": "5",
       "slug": "rishikesh",
       "source_url": "https://programs.vvmvp.org/ashrams/rishikesh/",
-      "checked_at": "2026-12-18T06:29:47+00:00",
+      "checked_at": "2026-12-18T06:44:20+00:00",
       "events_seen_for_ashram": 0,
       "upcoming_public_approved_records": 0,
+      "event_match_methods": {
+        "ashram_id": 0,
+        "slug": 0,
+        "ashram_code": 0,
+        "ashram_name": 0
+      },
       "payload_event_count": 5,
       "payload_ashram_ids": {
         "1": 5
@@ -670,9 +688,15 @@
       "ashram_id": "23",
       "slug": "swargdham",
       "source_url": "https://programs.vvmvp.org/ashrams/swargdham/",
-      "checked_at": "2026-12-18T06:29:47+00:00",
+      "checked_at": "2026-12-18T06:44:21+00:00",
       "events_seen_for_ashram": 0,
       "upcoming_public_approved_records": 0,
+      "event_match_methods": {
+        "ashram_id": 0,
+        "slug": 0,
+        "ashram_code": 0,
+        "ashram_name": 0
+      },
       "payload_event_count": 5,
       "payload_ashram_ids": {
         "1": 5
