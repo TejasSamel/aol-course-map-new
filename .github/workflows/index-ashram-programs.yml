@@ -2,12 +2,6 @@ name: Index Ashram Programs (separate dataset)
 # Diagnostic pilot includes the separate Swarg Dham source.
 
 on:
-  push:
-    branches:
-      - optimization
-    paths:
-      - .github/workflows/index-ashram-programs.yml
-      - scrape_ashram_programs.py
   workflow_dispatch:
     inputs:
       scope:
