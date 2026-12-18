@@ -1,6 +1,11 @@
 name: Index Ashram Programs (separate dataset)
 
 on:
+  push:
+    branches:
+      - optimization
+    paths:
+      - .github/workflows/index-ashram-programs.yml
   workflow_dispatch:
     inputs:
       scope:
