@@ -190,3 +190,9 @@
 - Confirmed the image file exists in the Cloudflare Pages `website/` output directory.
 - Bumped the service-worker cache to v6 and synchronized both service-worker copies.
 - Root and website HTML copies remain identical. Await staging visual confirmation.
+
+## 18 December 2026 — Multi-city OR search
+- Smart course search now parses alternative city names joined by `or`, e.g. `DSN in Pune or Nagpur`.
+- A course is included when it matches the selected category/teacher/date/language criteria and is located in any one of the listed cities.
+- Existing single-city location matching (including Pune's coordinate-based metro radius) is preserved.
+- Updated both root and `website/index.html`; bumped synchronized service-worker cache to v7.
