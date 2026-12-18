@@ -270,3 +270,12 @@ Use the user's exact instruction:
 - Without a city constraint, continue showing only Ashrams explicitly identified as venues in matching course records.
 - Added city canonicalization for common aliases (Bangalore/Bengaluru, Mysore/Mysuru, Trivandrum/Thiruvananthapuram, Baroda/Vadodara, Cuttack/Kataka).
 - Root and website HTML copies are synchronized; service-worker cache is v11. Pending staging browser verification. Production remains untouched.
+
+## Latest Ashram marker behaviour — 18 December 2026
+- Ashram landmarks are no longer intended to be visible on the initial map.
+- A city-only search (for example, `Pune`) shows registered Ashram landmark(s) in that city.
+- A course/teacher/filter + city search (for example, `DSN in Pune`) shows an Ashram marker only when a matching program is actually identified as being held at that Ashram. City match alone is not enough.
+- Course/teacher searches without a city use the same actual-venue requirement.
+- Marker labels remain attached to the visible Ashram markers; marker clicks continue to open the configured Ashram programs URL.
+- Limitation: individual Ashram programs are not yet indexed. A separate Ashram programs feed is needed for Ashram-only batches to trigger markers reliably. Do not infer their existence from city proximity.
+- Latest change was made only on `optimization` in the optimization repository. Production remains untouched; no data refresh or deployment was run.
