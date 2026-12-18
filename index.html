@@ -2179,7 +2179,7 @@
             const days = Math.round((endDate - startDate) / 86400000) + 1;
             if (!Number.isFinite(days) || days !== smartSearch.durationDays) return false;
           }
-          const nonLocationWords = queryWords.filter(word =>
+          const nonLocationWords = smartSearch?.category ? [] : queryWords.filter(word =>
             !city.includes(word) && !["ashram", "course", "program", "programme", "in", "at", "near"].includes(word)
           );
           return !nonLocationWords.length || nonLocationWords.every(word => recordText.includes(word));
