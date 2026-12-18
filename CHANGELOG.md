@@ -258,3 +258,14 @@
 - Ashram marker popups now list programme names, types, dates and registration links, with the Ashram page as a fallback.
 - Added the programme JSON to the service-worker cache and bumped the cache version to v13.
 - Teacher names and comments remain blank where the source snapshot provides no values. Registration links are generated from Event IDs and still require live-page validation.
+
+
+## 2026-12-18 — Ashram programmes integrated into normal course search and map
+- Removed the separate Ashram landmark marker layer and its dedicated popup flow.
+- Approved, public Ashram snapshot records are converted into normal searchable course records and plotted at their Ashram coordinates.
+- Ashram records retain their own source data and are loaded separately from `ashram_programs.json`; they are combined with regular records only for the map/search pipeline.
+- Normal course search, category filtering, marker clustering, labels, and popup actions now apply to Ashram programmes too.
+- Ashram programme popups identify the programme as an Ashram programme and show the Ashram address, dates, contact when available, and registration link.
+- Added a generic Ashram Programmes category fallback for approved records that do not match an existing course family.
+- Service-worker cache bumped to v14.
+- Production repository and live site were not modified.
