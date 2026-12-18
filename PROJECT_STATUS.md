@@ -298,3 +298,14 @@ Use the user's exact instruction:
 - The scraper continues to resolve curated Ashrams by official slug/ID and updates only the separate `ashram_programs.json` dataset.
 - Not yet live-validated: Bangalore and Nagpur uploaded snapshots differed by two records (590 vs 588). Do not treat the new source as proven stable until a manual pilot run and per-Ashram count checks succeed.
 - No GitHub Actions workflow was dispatched, no regular Course Finder data was changed, and production remains untouched.
+
+
+## Ashram programme integration — 18 December 2026
+
+- `ashram_programs.json` now contains 426 public records with workflow status `approved` only, imported from the December 2026 Excel snapshot.
+- The Ashram feed is loaded independently from `courses_for_map_final.json`; it is not inserted into `allCourses`, regular course markers, category dropdowns or regular course totals.
+- Programme records are associated with the existing 26 curated Ashram pins. Explicit source-name aliases cover Triveni/Pune, Vidarbha/Nagpur, Bodh Gaya/Bodhgaya, Farrukhabad and SSU Gurukul/Sri Sri University. Current source records map to 21 of the 26 pins; the remaining five stay in the curated registry without programme rows.
+- Clicking a relevant Ashram pin opens a popup with approved programmes, dates, course type and registration link; the Ashram page is retained as a fallback.
+- Registration URLs are generated using the event-ID URL pattern. They are not individually verified as working. Teacher names and comments are blank because they are absent from the current source.
+- Root `index.html` and `website/index.html` are byte-identical. Service worker cache is v13 and includes `ashram_programs.json`.
+- All inline scripts pass JavaScript syntax compilation. Browser interaction testing remains outstanding. No production repository or deployment was touched.
