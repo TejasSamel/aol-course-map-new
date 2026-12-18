@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "description": "Canonical Ashram programme search mapping. Search families are broad; display labels preserve meaningful programme variants.",
+  "families": [
+    {
+      "category": "Advance Meditation Program",
+      "search_terms": [
+        "amp",
+        "advance meditation",
+        "advanced meditation",
+        "advance course",
+        "advanced course"
+      ],
+      "matches": [
+        "4 Days AMP",
+        "4 Day AMP",
+        "4 Days Amp",
+        "5 Days AMP",
+        "5 Day AMP",
+        "7 Days AMP",
+        "7 Day AMP",
+        "Intensive AMP",
+        "Busy Bee AMP",
+        "Weekly AMP",
+        "Special AMP",
+        "Advance Meditation Program",
+        "Advanced Meditation Program",
+        "Advance Course"
+      ],
+      "display_rules": [
+        {
+          "match": "4 Days AMP",
+          "label": "AMP"
+        },
+        {
+          "match": "4 Day AMP",
+          "label": "AMP"
+        },
+        {
+          "match": "4 Days Amp",
+          "label": "AMP"
+        },
+        {
+          "match": "Advance Meditation Program",
+          "label": "AMP"
+        },
+        {
+          "match": "Advanced Meditation Program",
+          "label": "AMP"
+        },
+        {
+          "match": "Advance Course",
+          "label": "AMP"
+        },
+        {
+          "match": "5 Days AMP",
+          "label": "5 Day AMP"
+        },
+        {
+          "match": "5 Day AMP",
+          "label": "5 Day AMP"
+        },
+        {
+          "match": "7 Days AMP",
+          "label": "7 Day AMP"
+        },
+        {
+          "match": "7 Day AMP",
+          "label": "7 Day AMP"
+        },
+        {
+          "match": "Intensive AMP",
+          "label": "Intensive AMP"
+        },
+        {
+          "match": "Busy Bee AMP",
+          "label": "Busy Bee AMP"
+        },
+        {
+          "match": "Weekly AMP",
+          "label": "Weekly AMP"
+        },
+        {
+          "match": "Special AMP",
+          "label": "Special AMP"
+        }
+      ]
+    },
+    {
+      "category": "Happiness Program",
+      "search_terms": [
+        "happiness",
+        "happiness program",
+        "hp"
+      ],
+      "matches": [
+        "Happiness Program",
+        "Rural Happiness Program",
+        "Happiness Program for Youth"
+      ],
+      "display_rules": [
+        {
+          "match": "Rural Happiness",
+          "label": "Rural HP"
+        },
+        {
+          "match": "Youth",
+          "label": "HP – Youth"
+        },
+        {
+          "match": "*",
+          "label": "HP"
+        }
+      ]
+    },
+    {
+      "category": "Happiness Journey",
+      "search_terms": [
+        "happiness journey"
+      ],
+      "matches": [
+        "Happiness Journey"
+      ],
+      "display_label": "Happiness Journey"
+    },
+    {
+      "category": "Sahaj Samadhi",
+      "search_terms": [
+        "sahaj",
+        "sahaj samadhi",
+        "dhyana yoga"
+      ],
+      "matches": [
+        "Sahaj Samadhi",
+        "Sahaj Samadhi Dhyan Yoga"
+      ],
+      "display_label": "Sahaj"
+    },
+    {
+      "category": "DSN",
+      "search_terms": [
+        "dsn"
+      ],
+      "matches": [
+        "DSN",
+        "DSN Program"
+      ],
+      "display_label": "DSN"
+    },
+    {
+      "category": "VTP",
+      "search_terms": [
+        "vtp",
+        "volunteer training"
+      ],
+      "matches": [
+        "VTP",
+        "Volunteer Training Program"
+      ],
+      "display_label": "VTP"
+    },
+    {
+      "category": "Intuition Process",
+      "search_terms": [
+        "ip",
+        "intuition",
+        "intuition process"
+      ],
+      "matches": [
+        "Intuition Process",
+        "Intuition Process for Kids",
+        "Intuition Process for Teens",
+        "Intuition Process Junior",
+        "IP-II",
+        "IP2"
+      ],
+      "display_rules": [
+        {
+          "match": "Kids",
+          "label": "IP Kids"
+        },
+        {
+          "match": "Teens",
+          "label": "IP Teens"
+        },
+        {
+          "match": "Junior",
+          "label": "IP Junior"
+        },
+        {
+          "match": "IP-II",
+          "label": "IP2"
+        },
+        {
+          "match": "IP2",
+          "label": "IP2"
+        },
+        {
+          "match": "*",
+          "label": "IP"
+        }
+      ]
+    },
+    {
+      "category": "Kids Programs",
+      "search_terms": [
+        "medha",
+        "utkarsh",
+        "kyc",
+        "kyt",
+        "kids programs"
+      ],
+      "matches": [
+        "Medha Yoga Level I",
+        "Medha Yoga Level II",
+        "Utkarsh Yoga",
+        "Know Your Child",
+        "Know Your Teens"
+      ],
+      "display_rules": [
+        {
+          "match": "Medha Yoga Level I",
+          "label": "Medha I"
+        },
+        {
+          "match": "Medha Yoga Level II",
+          "label": "Medha II"
+        },
+        {
+          "match": "Utkarsh",
+          "label": "Utkarsh"
+        },
+        {
+          "match": "*",
+          "label": "Kids Program"
+        }
+      ]
+    },
+    {
+      "category": "Sri Sri Yoga Courses",
+      "search_terms": [
+        "sri sri yoga",
+        "ssy",
+        "deep dive",
+        "hatha yoga"
+      ],
+      "matches": [
+        "Sri Sri Yoga",
+        "Sri Sri Yoga Deep Dive",
+        "Sri Sri Hatha Yoga",
+        "Lemurian Yoga",
+        "Padmasadhana Instructor",
+        "Spine Care",
+        "Face Yoga"
+      ],
+      "display_rules": [
+        {
+          "match": "Deep Dive",
+          "label": "Yoga Deep Dive"
+        },
+        {
+          "match": "Hatha",
+          "label": "Hatha Yoga"
+        },
+        {
+          "match": "*",
+          "label": "Sri Sri Yoga"
+        }
+      ]
+    },
+    {
+      "category": "Sanyam 1",
+      "search_terms": [
+        "sanyam 1",
+        "sanyam one"
+      ],
+      "matches": [
+        "Sanyam 1",
+        "Sanyam Level 1"
+      ],
+      "display_label": "Sanyam 1"
+    },
+    {
+      "category": "Sanyam 2",
+      "search_terms": [
+        "sanyam 2",
+        "sanyam two"
+      ],
+      "matches": [
+        "Sanyam 2",
+        "Sanyam Level 2"
+      ],
+      "display_label": "Sanyam 2"
+    },
+    {
+      "category": "Blessings Program",
+      "search_terms": [
+        "blessing",
+        "blessings"
+      ],
+      "matches": [
+        "Blessing Program",
+        "Blessings Program"
+      ],
+      "display_label": "Blessings"
+    },
+    {
+      "category": "Wellness Program",
+      "search_terms": [
+        "wellness"
+      ],
+      "matches": [
+        "Wellness Program"
+      ],
+      "display_label": "Wellness"
+    },
+    {
+      "category": "Eternity",
+      "search_terms": [
+        "eternity"
+      ],
+      "matches": [
+        "Eternity",
+        "Eternity Process"
+      ],
+      "display_label": "Eternity"
+    },
+    {
+      "category": "Shakti Kriya",
+      "search_terms": [
+        "shakti kriya"
+      ],
+      "matches": [
+        "Shakti Kriya"
+      ],
+      "display_label": "Shakti Kriya"
+    },
+    {
+      "category": "SSSK",
+      "search_terms": [
+        "sssk",
+        "sri sri sanskar"
+      ],
+      "matches": [
+        "Sri Sri Sanskar Kendra",
+        "Sri Sri Sanskar Kendras",
+        "Ramayana"
+      ],
+      "display_label": "Sri Sri Sanskar"
+    }
+  ],
+  "rules": {
+    "amp_search_matches_all_amp_variants": true,
+    "display_label_is_not_search_filter": true,
+    "unknown_programs": "preserve original title and flag for review",
+    "external_registration_sources": "deferred"
+  }
+}
