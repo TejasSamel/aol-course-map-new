@@ -1891,16 +1891,22 @@
         }
       }
 
-      let location = remaining
+      const locationText = remaining
         .replace(/\b(?:in|at|near|around|within|course|courses|program|programs|city|district|area|on|starting|starts|from)\b/gi, " ")
-        .split(/\s+/).filter(Boolean).join(" ").trim();
+        .replace(/\s+/g, " ").trim();
 
-      // Common spelling variants for Indian state names.
+      // Support alternative locations: "DSN in Pune or Nagpur".
+      // Each city is checked independently and matching is OR-based.
       const locationAliases = { gujrat: "gujarat", gujarath: "gujarat" };
-      location = locationAliases[location] || location;
+      const locations = locationText
+        .split(/\s+\bor\b\s+/i)
+        .map(value => value.trim())
+        .filter(Boolean)
+        .map(value => locationAliases[value] || value);
+      const location = locations.length ? locations.join(" or ") : "";
 
       if (!category && !teacher && !language && !dateRange && !durationDays) return null;
-      return { category, subtype, vacationOnly, location, durationDays, teacher, teacherAll, language, dateRange };
+      return { category, subtype, vacationOnly, location, locations, durationDays, teacher, teacherAll, language, dateRange };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -1978,8 +1984,11 @@
           const end = parseSearchDate(course.end_date) || start;
           if (!start || !end || end < smartSearch.dateRange.from || start > smartSearch.dateRange.to) return false;
         }
-        if (smartSearch.location && !courseMatchesSearchLocation(course, smartSearch.location)) return false;
-        if (smartSearch.category || smartSearch.teacher || smartSearch.language || smartSearch.dateRange || smartSearch.durationDays || smartSearch.location) return true;
+        const searchLocations = smartSearch.locations && smartSearch.locations.length
+          ? smartSearch.locations
+          : (smartSearch.location ? [smartSearch.location] : []);
+        if (searchLocations.length && !searchLocations.some(location => courseMatchesSearchLocation(course, location))) return false;
+        if (smartSearch.category || smartSearch.teacher || smartSearch.language || smartSearch.dateRange || smartSearch.durationDays || searchLocations.length) return true;
       }
       if (!searchTerm) return true;
       return (courseSearchTextCache.get(course) || "").includes(searchTerm) || matchesFuzzySearch(course, searchTerm);
@@ -1992,7 +2001,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.vacationOnly, smartSearch.location, smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.vacationOnly, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
