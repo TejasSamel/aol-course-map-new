@@ -1,13 +1,12 @@
 name: Index Ashram Programs (separate dataset)
 # All curated Ashrams on the official VVMVP portal are indexed independently.
-
+on:
   push:
     branches:
       - optimization
     paths:
       - .github/workflows/index-ashram-programs.yml
       - scrape_ashram_programs.py
-on:
   workflow_dispatch:
     inputs:
       scope:
