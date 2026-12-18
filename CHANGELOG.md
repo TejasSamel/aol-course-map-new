@@ -248,3 +248,13 @@
 - Retained the minimum 100-event fail-closed check and added a minimum five-distinct-Ashram-ID check, so a page-local or truncated response cannot replace the last-known-good dataset.
 - The scraper still splits the shared records by official Ashram ID and curated registry slug, writing only to `ashram_programs.json`.
 - No workflow was dispatched; live response consistency and the Bangalore/Nagpur snapshot difference (590 vs 588) still need validation. No production, regular Course Finder data, or deployment was touched.
+
+
+## 18 December 2026 — Ashram programme map integration
+
+- Replaced the five-record Ashram pilot feed with the approved-only snapshot of 426 public programme records.
+- Kept Ashram programme data separate from regular Course Finder records, markers, filters and totals.
+- Connected programme records to the 26 curated Ashram pins, including explicit source-name aliases for Pune/Triveni, Nagpur/Vidarbha, Bodhgaya/Bodh Gaya, Farrukhabad and Sri Sri University/SSU Gurukul.
+- Ashram marker popups now list programme names, types, dates and registration links, with the Ashram page as a fallback.
+- Added the programme JSON to the service-worker cache and bumped the cache version to v13.
+- Teacher names and comments remain blank where the source snapshot provides no values. Registration links are generated from Event IDs and still require live-page validation.
