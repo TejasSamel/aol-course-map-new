@@ -2126,8 +2126,33 @@
       // Show an Ashram landmark only when at least one currently matching
       // course is actually located at that Ashram. Coordinates are the primary
       // signal; explicit venue/address wording is a fallback for geocoder drift.
-      const matchingAshramEntries = ashramLandmarkEntries.filter(ashram =>
-        resultEntries.some(entry => {
+      const canonicalAshramCity = value => {
+        const city = clean(value).toLowerCase().replace(/\\s+/g, " ").trim();
+        const aliases = {
+          bangalore: "bengaluru", bengaluru: "bengaluru",
+          mysore: "mysuru", mysuru: "mysuru",
+          trivandrum: "thiruvananthapuram", thiruvananthapuram: "thiruvananthapuram",
+          baroda: "vadodara", vadodara: "vadodara",
+          cuttack: "cuttack", kataka: "cuttack"
+        };
+        return aliases[city] || city;
+      };
+
+      const matchingAshramEntries = ashramLandmarkEntries.filter(ashram => {
+        // When the user specifies one or more cities, include the Ashram
+        // landmark(s) in those cities as well. Their separate Ashram program
+        // pages may list courses (such as DSN) that are intentionally absent
+        // from the regular course dataset.
+        if (searchLocations.length) {
+          const ashramCity = canonicalAshramCity(ashram.city);
+          if (searchLocations.some(location =>
+            canonicalAshramCity(location) === ashramCity
+          )) return true;
+        }
+
+        // Without a city constraint, show an Ashram only when a matching
+        // course explicitly identifies that Ashram as its venue.
+        return resultEntries.some(entry => {
           const venueText = [
             entry.course.title,
             entry.course.center_name,
@@ -2137,14 +2162,12 @@
             entry.course.street_address_2,
             entry.course.city
           ].map(value => clean(value).toLowerCase()).join(" ");
-          // Require an explicit venue identity. Proximity alone is not enough:
-          // a course elsewhere in the same city must not trigger an Ashram pin.
           const exactAshramName = ashram.name.toLowerCase();
           const universityVenue = ashram.name.toLowerCase() === "sri sri university" &&
             venueText.includes("sri sri university");
           return venueText.includes(exactAshramName) || universityVenue;
-        })
-      );
+        });
+      });
 
       if (ashramLandmarkLayer) {
         ashramLandmarkLayer.clearLayers();
