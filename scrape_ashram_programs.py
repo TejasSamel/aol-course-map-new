@@ -12,8 +12,9 @@ ROOT = Path(__file__).resolve().parent
 REGISTRY_PATH = ROOT / "ashrams.json"
 OUTPUT_PATH = ROOT / "ashram_programs.json"
 BASE_URL = "https://programs.vvmvp.org"
-SHARED_SOURCE_URL = f"{BASE_URL}/ashrams/bangalore/"
+SHARED_SOURCE_URL = f"{BASE_URL}/ashrams/nagpur/"
 MIN_SHARED_EVENTS = 100  # Fail closed if the server returns a page-local/truncated event list.
+MIN_SHARED_ASHRAMS = 5  # Require a genuinely shared, multi-Ashram event payload.
 PILOT_NAMES = ["Bangalore Ashram", "Pune Ashram", "Rishikesh Ashram", "Rishikesh Swarg Dham (Ved Nikethan)"]
 IST = ZoneInfo("Asia/Kolkata")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; AOLCourseFinder/1.0)", "Accept": "text/html,application/xhtml+xml"}
@@ -131,6 +132,16 @@ def main():
             f"Shared payload validation failed: received only {len(payload['events'])} events "
             f"(minimum expected {MIN_SHARED_EVENTS}). Refusing to overwrite the existing Ashram dataset. "
             "The response may be page-local or truncated."
+        )
+    distinct_event_ashrams = {
+        str(event.get("ashram_id") or "").strip()
+        for event in payload["events"]
+        if isinstance(event, dict) and str(event.get("ashram_id") or "").strip()
+    }
+    if len(distinct_event_ashrams) < MIN_SHARED_ASHRAMS:
+        raise ValueError(
+            f"Shared payload validation failed: events cover only {len(distinct_event_ashrams)} Ashram IDs "
+            f"(minimum expected {MIN_SHARED_ASHRAMS}). Refusing to overwrite the existing Ashram dataset."
         )
 
     metadata_by_slug: dict[str, list[dict]] = {}
