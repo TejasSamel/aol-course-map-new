@@ -2312,9 +2312,18 @@
 
     function getProgramsForAshram(ashram) {
       const target = normalizeAshramText(ashram.name);
+      // Source workbook and curated map registry use a few different official labels.
+      const sourceAliases = {
+        "pune ashram": ["triveni ashram"],
+        "nagpur ashram": ["vidarbha ashram"],
+        "bodhgaya ashram": ["bodh gaya ashram"],
+        "farrukhabad gurukul ashram": ["farrukhabad ashram"],
+        "sri sri university": ["ssu gurukul"]
+      };
+      const accepted = [target, ...(sourceAliases[target] || [])];
       return ashramProgramRecords.filter(record => {
         const source = normalizeAshramText(record.ashram_name);
-        return source === target || source.startsWith(target + " ");
+        return accepted.some(name => source === name || source.startsWith(name + " "));
       });
     }
 
