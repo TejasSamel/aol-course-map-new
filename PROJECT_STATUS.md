@@ -255,3 +255,11 @@ Use the user's exact instruction:
 - Course pins, course filters, and the separate Ashram click-through layer are otherwise unchanged.
 - Root and website HTML/service-worker copies are synchronized; cache version is v9.
 - Pending staging browser verification. Production remains untouched.
+
+## Corrected course-linked Ashram landmark behaviour — 18 December 2026
+- User clarified that Ashram landmarks should appear only when a currently matching course is actually hosted at that Ashram.
+- Removed explicit-search-word gating. For each current course result, the frontend checks the course title/centre/address/street/city text for the exact Ashram venue name (or Sri Sri University).
+- Only matching Ashram landmark(s) are displayed, with a permanent name label; all unrelated Ashram markers stay hidden. Mere proximity to an Ashram is not sufficient, preventing false positives for other venues in the same city.
+- Async landmark loading triggers a fresh render after the registry is ready.
+- Root and website HTML copies are synchronized; service-worker cache is v10.
+- Pending staging verification. Production remains untouched.
