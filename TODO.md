@@ -143,3 +143,11 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Combine aliases with city and course terms, e.g. `Bawa Dinesh in Pune` and `IP with Kashi Bhaiya`.
 
 - [ ] Browser-test `Yogi Umesh` and `Umesh Pradhan`, including combinations with course and city filters.
+
+## Ashram search visibility — 2026-12-18
+- [x] Hide Ashram landmarks on the initial map; show them only in response to search intent.
+- [x] City-only search shows registered Ashram landmark(s) in that city.
+- [x] Course/teacher/filter + city search requires an actual matching program venue at that Ashram; city coincidence alone is insufficient.
+- [x] Keep matching Ashram marker labels and click-through program links in the separate landmark layer.
+- [ ] Build and validate the separate Ashram programs dataset so Ashram-only programs (for example DSN at Pune Ashram) can trigger the correct marker on course + city searches.
+- [ ] Browser-test city-only, course + city, teacher-only, course-only, multi-city OR, and clear-search behaviour on staging.
