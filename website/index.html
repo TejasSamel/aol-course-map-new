@@ -2130,7 +2130,7 @@
       // 3) Course/teacher search without a city: same actual-venue requirement.
       // Never infer an Ashram program from city proximity alone.
       const canonicalAshramCity = value => {
-        const city = clean(value).toLowerCase().replace(/\\s+/g, " ").trim();
+        const city = clean(value).toLowerCase().replace(/\s+/g, " ").trim();
         const aliases = {
           bangalore: "bengaluru", bengaluru: "bengaluru",
           mysore: "mysuru", mysuru: "mysuru",
