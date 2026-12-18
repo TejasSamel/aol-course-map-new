@@ -290,3 +290,11 @@ Use the user's exact instruction:
 - Registry entries outside `programs.vvmvp.org` are marked unsupported/skipped rather than guessed or scraped from unrelated sites.
 - Production, regular course data, regular refresh workflow and deployment remain untouched.
 
+
+
+## Separate Ashram source update — 18 December 2026
+- Updated `scrape_ashram_programs.py` to fetch the Nagpur Ashram page as the shared event-payload source. The uploaded Nagpur source snapshot contained 588 events across 22 Ashram IDs; its page initialization applies a local filter for Nagpur after loading the shared payload.
+- Added a second fail-closed guard requiring at least five distinct Ashram IDs in addition to the existing 100-event minimum.
+- The scraper continues to resolve curated Ashrams by official slug/ID and updates only the separate `ashram_programs.json` dataset.
+- Not yet live-validated: Bangalore and Nagpur uploaded snapshots differed by two records (590 vs 588). Do not treat the new source as proven stable until a manual pilot run and per-Ashram count checks succeed.
+- No GitHub Actions workflow was dispatched, no regular Course Finder data was changed, and production remains untouched.
