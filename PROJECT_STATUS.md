@@ -233,3 +233,10 @@ Use the user's exact instruction:
 - Switched the marker image to the root-relative deployed file `/ashram-landmark.jpg`; verified that the JPEG exists in `website/`.
 - Bumped PWA cache to v6. Root and website HTML/service-worker copies are synchronized.
 - Pending: staging screenshot confirmation that the photo is visible. Production remains untouched.
+
+## Multi-city OR search — 18 December 2026
+- Added OR-based location alternatives to smart search. Example: `DSN in Pune or Nagpur` matches DSN courses in either city.
+- Location alternatives are evaluated independently; other parsed constraints continue to apply to every result.
+- Existing single-city matching and Pune coordinate-based radius behaviour are preserved.
+- Root and website HTML copies are synchronized. Service-worker cache is v7 in both copies.
+- Pending browser verification after the optimization branch deployment.
