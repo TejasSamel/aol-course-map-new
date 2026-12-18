@@ -1,4 +1,5 @@
 name: Index Ashram Programs (separate dataset)
+# Diagnostic pilot includes the separate Swarg Dham source.
 
 on:
   push:
