@@ -851,6 +851,7 @@
     let map;
     let courseMarkerEntries = [];
     let ashramLandmarkLayer = null;
+    let ashramLandmarkEntries = [];
     let indiaFocusOverlay = null;
     let indiaBoundaryLayer = null;
     let indiaBoundaryFeature = null;
@@ -2053,14 +2054,6 @@
       const rawSearch = clean(searchInput.value);
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
-      // Keep the map focused on courses by default. Ashram landmarks appear
-      // only when the user explicitly searches for "ashram".
-      const showAshramLandmarks = /\\bashram\\b/i.test(rawSearch);
-      if (ashramLandmarkLayer && map) {
-        const layerVisible = map.hasLayer(ashramLandmarkLayer);
-        if (showAshramLandmarks && !layerVisible) ashramLandmarkLayer.addTo(map);
-        else if (!showAshramLandmarks && layerVisible) map.removeLayer(ashramLandmarkLayer);
-      }
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
       const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.vacationOnly, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
@@ -2129,6 +2122,42 @@
         visibleLatLngs.push([entry.lat, entry.lng]);
         shown++;
       });
+
+      // Show an Ashram landmark only when at least one currently matching
+      // course is actually located at that Ashram. Coordinates are the primary
+      // signal; explicit venue/address wording is a fallback for geocoder drift.
+      const matchingAshramEntries = ashramLandmarkEntries.filter(ashram =>
+        resultEntries.some(entry => {
+          const distanceKm = distanceBetweenCoordinatesKm(
+            ashram.latitude, ashram.longitude, entry.lat, entry.lng
+          );
+          if (Number.isFinite(distanceKm) && distanceKm <= 1.5) return true;
+
+          const venueText = [
+            entry.course.center_name,
+            entry.course.address,
+            entry.course.address_short,
+            entry.course.street_address_1,
+            entry.course.street_address_2,
+            entry.course.city
+          ].map(value => clean(value).toLowerCase()).join(" ");
+          const ashramName = ashram.name.toLowerCase().replace(/\\s+ashram\\b/g, "").trim();
+          const cityName = ashram.city.toLowerCase();
+          return /\\bashram\\b/.test(venueText) &&
+            ((ashramName && venueText.includes(ashramName)) ||
+             (cityName && venueText.includes(cityName)));
+        })
+      );
+
+      if (ashramLandmarkLayer) {
+        ashramLandmarkLayer.clearLayers();
+        matchingAshramEntries.forEach(ashram => ashramLandmarkLayer.addLayer(ashram.marker));
+        if (matchingAshramEntries.length) {
+          if (!map.hasLayer(ashramLandmarkLayer)) ashramLandmarkLayer.addTo(map);
+        } else if (map.hasLayer(ashramLandmarkLayer)) {
+          map.removeLayer(ashramLandmarkLayer);
+        }
+      }
 
       const nextMarkerSet = new Set(visibleMarkers);
       const markersToRemove = [];
@@ -2265,19 +2294,30 @@
             zIndexOffset: 900
           });
           marker.bindTooltip(escapeHtml(name), {
+            permanent: true,
             direction: "top",
             offset: [0, -19],
             className: "ashram-landmark-tooltip",
             opacity: 1,
-            sticky: true
+            sticky: false
           });
           marker.on("click", () => {
             window.open(url, "_blank", "noopener,noreferrer");
           });
-          ashramLandmarkLayer.addLayer(marker);
+          ashramLandmarkEntries.push({
+            name,
+            city: clean(ashram.city),
+            latitude: lat,
+            longitude: lng,
+            marker
+          });
           added++;
         });
         console.info(`Ashram landmarks loaded: ${added}`);
+        // Course data may have finished loading first; recalculate the
+        // conditional Ashram markers now that the registry is available.
+        lastRenderedSearchTerm = null;
+        if (courseMarkerEntries.length) renderMarkers();
       } catch (error) {
         console.error("Ashram landmarks could not be loaded:", error);
       }
