@@ -2128,12 +2128,8 @@
       // signal; explicit venue/address wording is a fallback for geocoder drift.
       const matchingAshramEntries = ashramLandmarkEntries.filter(ashram =>
         resultEntries.some(entry => {
-          const distanceKm = distanceBetweenCoordinatesKm(
-            ashram.latitude, ashram.longitude, entry.lat, entry.lng
-          );
-          if (Number.isFinite(distanceKm) && distanceKm <= 1.5) return true;
-
           const venueText = [
+            entry.course.title,
             entry.course.center_name,
             entry.course.address,
             entry.course.address_short,
@@ -2141,11 +2137,12 @@
             entry.course.street_address_2,
             entry.course.city
           ].map(value => clean(value).toLowerCase()).join(" ");
-          const ashramName = ashram.name.toLowerCase().replace(/\\s+ashram\\b/g, "").trim();
-          const cityName = ashram.city.toLowerCase();
-          return /\\bashram\\b/.test(venueText) &&
-            ((ashramName && venueText.includes(ashramName)) ||
-             (cityName && venueText.includes(cityName)));
+          // Require an explicit venue identity. Proximity alone is not enough:
+          // a course elsewhere in the same city must not trigger an Ashram pin.
+          const exactAshramName = ashram.name.toLowerCase();
+          const universityVenue = ashram.name.toLowerCase() === "sri sri university" &&
+            venueText.includes("sri sri university");
+          return venueText.includes(exactAshramName) || universityVenue;
         })
       );
 
