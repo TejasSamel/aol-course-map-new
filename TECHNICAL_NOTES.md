@@ -116,3 +116,17 @@ These notes supersede older conflicting statements in this file:
 - Latest build reported zero Ashram courses excluded. This is an audit item, not proof that the exclusion requirement is satisfied.
 - Workflow schedule is daily at 08:00 IST (`30 2 * * *` UTC), with manual dispatch, concurrency control and rebase-before-push.
 - Latest known frontend commit: `c116385e3251982a1d50de835e51a655bd4efb41`. Latest data commit: `146fba9714924738daf05af9ac5580defb73145b`.
+
+## Separate Ashram event index (18 December 2026)
+
+- Official source pages embed `var vvmvp_event_list = {...}` in HTML. The object includes `events`, `ashrams`, `programs` and `languages`; events are joined to Ashrams by `ashram_id`.
+- `scrape_ashram_programs.py` parses the JSON-compatible object with balanced-brace scanning (so braces inside quoted descriptions do not terminate extraction).
+- Output is `ashram_programs.json`, deliberately separate from all active Course Finder inputs and `website/courses_for_map_final.json`.
+- Stable identity is `{ashram_id}:{event_id}`. Do not deduplicate across Ashrams. Within one Ashram, duplicate event IDs are ignored; otherwise separate batches are retained.
+- Default pilot scope is Bangalore, Pune and Rishikesh. `--all` selects registry entries whose source URL is on `programs.vvmvp.org`; non-platform registry URLs are explicitly skipped.
+- Only future, public, approved/published/active events are indexed by default. `--include-past` is a diagnostic option.
+- Each Ashram is fetched and replaced independently. If parsing, network access or Ashram ID matching fails, its previous records remain and status becomes `failed_preserved_previous`.
+- Event timestamps from the source are interpreted in Asia/Kolkata. Do not infer registration availability from the `enabled` flag.
+- Dedicated manual workflow: `.github/workflows/index-ashram-programs.yml`. It writes only the separate dataset on `optimization`; never run the regular course refresh for this task.
+- Current limitation: the live workflow has not yet been executed. Confirm event counts against each Ashram page and investigate any pagination/partial-list behaviour before scaling to all supported Ashrams.
+
