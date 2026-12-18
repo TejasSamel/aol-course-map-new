@@ -1,0 +1,54 @@
+name: Index Ashram Programs (separate dataset)
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: Pilot three Ashrams or all official-platform Ashrams
+        required: true
+        default: pilot
+        type: choice
+        options:
+          - pilot
+          - all
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ashram-program-index
+  cancel-in-progress: false
+
+jobs:
+  index-ashram-programs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout optimization branch
+        uses: actions/checkout@v4
+        with:
+          ref: optimization
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install dependencies
+        run: python -m pip install requests
+      - name: Refresh separate Ashram dataset
+        shell: bash
+        run: |
+          if [ "${{ inputs.scope }}" = "all" ]; then
+            python scrape_ashram_programs.py --all
+          else
+            python scrape_ashram_programs.py
+          fi
+      - name: Commit Ashram-only index
+        shell: bash
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add ashram_programs.json
+          if git diff --cached --quiet; then echo 'No changes'; exit 0; fi
+          git commit -m 'Refresh separate Ashram programs index'
+          git pull --rebase origin optimization
+          git push origin HEAD:optimization
