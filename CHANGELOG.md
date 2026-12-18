@@ -217,3 +217,10 @@
 - Matching Ashram markers include a permanent name label. All unrelated Ashram markers remain hidden.
 - Landmark data loads independently; once loaded, the current course result set is recalculated so asynchronous load order does not suppress relevant markers.
 - Root and website HTML copies synchronized; PWA cache bumped to v10.
+
+## 18 December 2026 — Ashram landmarks included for city-scoped course searches
+- Refined Ashram visibility for searches with an explicit city. When a user searches a course/teacher plus a city (e.g. `DSN in Pune`), show the Ashram landmark(s) located in that city as well as regular matching course pins.
+- This allows users to discover Ashram-run courses such as DSN that are listed on the Ashram's own programs page and intentionally excluded from the regular course dataset.
+- For searches without a city constraint, Ashram markers remain limited to Ashrams explicitly identified as the venue of a matching course.
+- Multi-city OR queries include Ashram landmarks in each requested city. Added common city-name aliases (e.g. Bangalore/Bengaluru).
+- Cache bumped to v11.
