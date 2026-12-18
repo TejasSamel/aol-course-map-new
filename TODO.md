@@ -151,3 +151,15 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Keep matching Ashram marker labels and click-through program links in the separate landmark layer.
 - [ ] Build and validate the separate Ashram programs dataset so Ashram-only programs (for example DSN at Pune Ashram) can trigger the correct marker on course + city searches.
 - [ ] Browser-test city-only, course + city, teacher-only, course-only, multi-city OR, and clear-search behaviour on staging.
+
+## Separate Ashram program index — 2026-12-18
+- [x] Identify official embedded `vvmvp_event_list` object and event/Ashram ID relationship.
+- [x] Add independent scraper and empty `ashram_programs.json` without connecting it to the regular course pipeline.
+- [x] Add a manual-only workflow scoped to the `optimization` branch.
+- [ ] Run the three-Ashram pilot (Bangalore, Pune, Rishikesh) and inspect per-Ashram success/failure status.
+- [ ] Verify event counts against each page and confirm whether the embedded event array is complete or paginated.
+- [ ] Check event dates, status, registration links, language names and Ashram IDs against official event detail pages.
+- [ ] Confirm same course/date at different Ashrams remains as separate records.
+- [ ] After pilot validation, run the all-supported-official-platform scope; keep unsupported external Ashram sources clearly marked.
+- [ ] Keep this dataset separate from the regular Course Finder map until the user explicitly asks to integrate it.
+
