@@ -209,3 +209,11 @@
 - Any ordinary course search (e.g. `Bawa Dinesh`, `DSN in Pune or Nagpur`) removes the Ashram layer from the map so only matching course markers remain.
 - The Ashram layer remains separate from course clustering and retains its existing click-through behaviour.
 - Updated both frontend copies and bumped synchronized service-worker cache to v9.
+
+## 18 December 2026 — Corrected course-linked Ashram landmarks
+- Corrected the visibility rule: Ashram landmarks are not controlled by an explicit `ashram` search term.
+- The map now shows only the Ashram landmark(s) whose exact venue name appears in the currently matching course's title, centre name, address, short address, street fields or city field.
+- A course elsewhere in the same city will not trigger an Ashram marker based on proximity alone.
+- Matching Ashram markers include a permanent name label. All unrelated Ashram markers remain hidden.
+- Landmark data loads independently; once loaded, the current course result set is recalculated so asynchronous load order does not suppress relevant markers.
+- Root and website HTML copies synchronized; PWA cache bumped to v10.
