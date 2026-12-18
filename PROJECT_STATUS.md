@@ -240,3 +240,11 @@ Use the user's exact instruction:
 - Existing single-city matching and Pune coordinate-based radius behaviour are preserved.
 - Root and website HTML copies are synchronized. Service-worker cache is v7 in both copies.
 - Pending browser verification after the optimization branch deployment.
+
+## Nearby course fallback — 18 December 2026
+- Added a 50 km nearby fallback for city searches with no exact matching courses. The map displays up to 10 closest eligible courses within that radius.
+- Exact city results are preferred. In multi-city OR searches, fallback is evaluated separately for each city with no exact match.
+- Existing course/teacher/language/date and selected course-type filters are retained. Stats indicate when nearby results are being shown.
+- Added a static coordinate index for common Indian cities; less-common city names without a coordinate entry will not yet trigger nearby fallback.
+- Root and website HTML copies are synchronized; service-worker cache is v8.
+- Pending browser verification on the optimization preview. Production remains untouched.
