@@ -1,13 +1,19 @@
 name: Index Ashram Programs (separate dataset)
-# Diagnostic pilot includes the separate Swarg Dham source.
+# All curated Ashrams on the official VVMVP portal are indexed independently.
 
+  push:
+    branches:
+      - optimization
+    paths:
+      - .github/workflows/index-ashram-programs.yml
+      - scrape_ashram_programs.py
 on:
   workflow_dispatch:
     inputs:
       scope:
-        description: Pilot three Ashrams or all official-platform Ashrams
+        description: Pilot Ashrams or all curated Ashrams on the official portal
         required: true
-        default: pilot
+        default: all
         type: choice
         options:
           - pilot
@@ -38,7 +44,7 @@ jobs:
       - name: Refresh separate Ashram dataset
         shell: bash
         run: |
-          if [ "${{ inputs.scope }}" = "all" ]; then
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.scope }}" = "all" ]; then
             python scrape_ashram_programs.py --all
           else
             python scrape_ashram_programs.py
