@@ -175,3 +175,11 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Keep root and website HTML copies identical; validate inline JavaScript syntax.
 - [ ] Browser-test Ashram pin visibility, city/course/date searches, popup layout and registration links on the optimization preview.
 - [ ] Validate generated registration URLs against live event pages before treating them as confirmed working links.
+
+
+## Ashram integration verification
+- [ ] Browser-test `AMP in Bodhgaya` and verify the Ashram programme pins appear at Bodh Gaya Ashram.
+- [ ] Verify popup dates and registration links for multiple Ashram programmes.
+- [ ] Verify Ashram markers no longer appear as separate landmark icons.
+- [ ] Verify regular course search/counts still work and Ashram programmes are included in the combined programme count.
+- [ ] Verify non-approved/private Ashram records remain excluded.
