@@ -309,3 +309,12 @@ Use the user's exact instruction:
 - Registration URLs are generated using the event-ID URL pattern. They are not individually verified as working. Teacher names and comments are blank because they are absent from the current source.
 - Root `index.html` and `website/index.html` are byte-identical. Service worker cache is v13 and includes `ashram_programs.json`.
 - All inline scripts pass JavaScript syntax compilation. Browser interaction testing remains outstanding. No production repository or deployment was touched.
+
+
+## Ashram programme map integration update — 2026-12-18
+- Separate Ashram landmark markers and their dedicated popup layer have been removed.
+- Approved/public records from `ashram_programs.json` are converted into standard map/search records at the coordinates in `ashrams.json`.
+- Ashram records remain separately sourced and are combined with regular course records only after loading for shared search, filters, clustering, labels, and popups.
+- Ashram popups use the standard course popup and include Ashram identification plus the registration link.
+- Browser interaction testing is still pending; verify searches such as `AMP in Bodhgaya`, `Hatha Yoga in Bodhgaya`, and `Happiness in Pune`.
+- Production remains untouched.
