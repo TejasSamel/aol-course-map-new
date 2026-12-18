@@ -203,3 +203,9 @@
 - Course category, teacher, language, date and selected course-type filters remain applied before nearby results are selected.
 - Added approximate coordinates for common Indian cities. Search stats explicitly identify nearby fallback results.
 - Updated both frontend copies and bumped the synchronized PWA cache to v8.
+
+## 18 December 2026 — Conditional Ashram landmark visibility
+- Ashram landmarks are now hidden by default and appear only when the search field explicitly contains the word `ashram`.
+- Any ordinary course search (e.g. `Bawa Dinesh`, `DSN in Pune or Nagpur`) removes the Ashram layer from the map so only matching course markers remain.
+- The Ashram layer remains separate from course clustering and retains its existing click-through behaviour.
+- Updated both frontend copies and bumped synchronized service-worker cache to v9.
