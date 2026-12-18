@@ -232,3 +232,12 @@
 - Synchronized root and website HTML copies and bumped both service-worker caches to v12.
 - Important data limitation: individual Ashram programs are not yet indexed in the active map. Since Ashram-hosted records are excluded from the regular course dataset, course + city searches will show an Ashram marker only when a matching Ashram venue record is present; the separate Ashram programs feed is still required to surface Ashram-only DSN/AMP batches reliably.
 - Static source checks and root/website parity verification performed. No data refresh, deployment, or production change made.
+
+## 18 December 2026 — Separate Ashram programs index
+
+- Identified the official page's embedded `vvmvp_event_list` data object, including the Ashram registry and event records.
+- Added `scrape_ashram_programs.py`, separate `ashram_programs.json`, and a dedicated manual GitHub Actions workflow for the pilot or all supported official-platform Ashrams.
+- Record identity includes both Ashram ID and event ID; cross-Ashram duplicates are intentionally preserved.
+- Fetch failures retain last-known-good records per Ashram and are recorded in the dataset status map.
+- No live scrape has run yet; event counts and completeness/pagination still require workflow verification. No regular course data, production repository, or deployment was changed.
+
