@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent
 REGISTRY_PATH = ROOT / "ashrams.json"
 OUTPUT_PATH = ROOT / "ashram_programs.json"
 BASE_URL = "https://programs.vvmvp.org"
-PILOT_NAMES = ["Bangalore Ashram", "Pune Ashram", "Rishikesh Ashram"]
+PILOT_NAMES = ["Bangalore Ashram", "Pune Ashram", "Rishikesh Ashram", "Rishikesh Swarg Dham (Ved Nikethan)"]
 IST = ZoneInfo("Asia/Kolkata")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; AOLCourseFinder/1.0)", "Accept": "text/html,application/xhtml+xml"}
 TIMEOUT = (15, 45)
@@ -120,6 +120,13 @@ def main():
             programs = {str(p.get("id")):p for p in (payload.get("programs") or []) if isinstance(p,dict)}
             languages = {str(v.get("id")):str(v.get("language")) for v in (payload.get("languages") or []) if isinstance(v,dict)}
             refreshed, seen = [], set()
+            # Keep the complete ID distribution for diagnosis. A zero match is not
+            # interpreted as "no programs": the page may use another campus/event ID.
+            event_id_counts = {}
+            for item in payload["events"]:
+                if isinstance(item, dict):
+                    event_aid = str(item.get("ashram_id") or "<missing>")
+                    event_id_counts[event_aid] = event_id_counts.get(event_aid, 0) + 1
             source_events = [e for e in payload["events"] if isinstance(e,dict) and str(e.get("ashram_id") or "") == aid]
             for event in source_events:
                 start = parse_dt(event.get("event_start"))
@@ -133,9 +140,14 @@ def main():
             existing.extend(refreshed)
             statuses[name] = {"status":"success","ashram_id":aid,"slug":slug,"source_url":source_url,
                 "checked_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "events_seen_for_ashram":len(source_events),"upcoming_public_approved_records":len(refreshed)}
+                "events_seen_for_ashram":len(source_events),"upcoming_public_approved_records":len(refreshed),
+                "payload_event_count":len(payload["events"]),
+                "payload_ashram_ids":event_id_counts,
+                "payload_ashrams":[{"id":str(a.get("id") or ""),"slug":str(a.get("slug") or ""),"name":str(a.get("ashram") or "")} for a in payload["ashrams"]]}
             successes += 1
-            print(f"OK {name} (ID {aid}): {len(refreshed)} upcoming public approved events")
+            print(f"OK {name} (ID {aid}): {len(refreshed)} upcoming public approved events; payload IDs={event_id_counts}")
+            if not source_events:
+                print(f"WARNING {name}: zero events matched Ashram ID {aid}; inspect payload_ashram_ids and payload_ashrams before treating as empty.")
         except Exception as exc:
             failures += 1
             statuses[name] = {"status":"failed_preserved_previous","source_url":source_url,
