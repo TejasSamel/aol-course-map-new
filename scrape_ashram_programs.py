@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Index official Ashram events separately from the regular Course Finder data."""
+"""Index official Ashram events from one shared VVMVP payload, separately from Course Finder."""
 from __future__ import annotations
 import argparse, json, re, sys
 from datetime import datetime, timezone
@@ -12,10 +12,12 @@ ROOT = Path(__file__).resolve().parent
 REGISTRY_PATH = ROOT / "ashrams.json"
 OUTPUT_PATH = ROOT / "ashram_programs.json"
 BASE_URL = "https://programs.vvmvp.org"
+SHARED_SOURCE_URL = f"{BASE_URL}/ashrams/bangalore/"
 PILOT_NAMES = ["Bangalore Ashram", "Pune Ashram", "Rishikesh Ashram", "Rishikesh Swarg Dham (Ved Nikethan)"]
 IST = ZoneInfo("Asia/Kolkata")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; AOLCourseFinder/1.0)", "Accept": "text/html,application/xhtml+xml"}
 TIMEOUT = (15, 45)
+
 
 def extract_event_list(html: str) -> dict[str, Any]:
     marker = re.search(r"\bvar\s+vvmvp_event_list\s*=\s*", html)
@@ -39,27 +41,43 @@ def extract_event_list(html: str) -> dict[str, Any]:
             if depth == 0:
                 end = pos + 1
                 break
-    if end is None: raise ValueError("Embedded event-list object is incomplete")
+    if end is None:
+        raise ValueError("Embedded event-list object is incomplete")
     payload = json.loads(html[start:end])
     if not isinstance(payload, dict) or not isinstance(payload.get("events"), list) or not isinstance(payload.get("ashrams"), list):
         raise ValueError("Event-list payload missing events or Ashram registry")
     return payload
 
-def parse_dt(value: Any) -> datetime | None:
-    if not value: return None
-    try: return datetime.strptime(str(value), "%Y-%m-%d %H:%M:%S").replace(tzinfo=IST)
-    except ValueError: return None
 
-def clean_record(event, ashram, programs, languages, source_url):
-    event_id, ashram_id = str(event.get("id") or "").strip(), str(event.get("ashram_id") or "").strip()
-    if not event_id or not ashram_id: raise ValueError("Event missing id or ashram_id")
+def parse_dt(value: Any) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.strptime(str(value), "%Y-%m-%d %H:%M:%S").replace(tzinfo=IST)
+    except ValueError:
+        return None
+
+
+def slug_from_url(url: str) -> str:
+    parts = [p for p in url.rstrip("/").split("/") if p]
+    if len(parts) < 2 or parts[-2] != "ashrams":
+        raise ValueError(f"Cannot derive official Ashram slug from {url}")
+    return parts[-1]
+
+
+def clean_record(event, ashram, programs, languages, source_url, page_url):
+    event_id = str(event.get("id") or "").strip()
+    ashram_id = str(event.get("ashram_id") or "").strip()
+    if not event_id or not ashram_id:
+        raise ValueError("Event missing id or ashram_id")
     lang_ids = event.get("languages") or []
-    if isinstance(lang_ids, str): lang_ids = [lang_ids]
+    if isinstance(lang_ids, str):
+        lang_ids = [lang_ids]
     program = programs.get(str(event.get("program_id")), {})
     return {
         "record_id": f"{ashram_id}:{event_id}", "event_id": event_id, "ashram_id": ashram_id,
         "ashram_name": ashram.get("ashram") or event.get("ashramName") or "",
-        "ashram_slug": ashram.get("slug") or event.get("slug") or "",
+        "ashram_slug": ashram.get("slug") or "",
         "city": ashram.get("city") or "", "state": ashram.get("state") or "",
         "address": ashram.get("address") or "", "latitude": None, "longitude": None,
         "title": event.get("name") or "", "program": event.get("program") or program.get("program") or "",
@@ -72,17 +90,22 @@ def clean_record(event, ashram, programs, languages, source_url):
         "registration_status": event.get("last_status") or "", "visibility": event.get("visibility_mode") or "",
         "registration_count": event.get("registrations"), "contact": event.get("contact") or event.get("ashram_contact") or "",
         "registration_url": f"{BASE_URL}/events/{event_id}/", "source_url": source_url,
-        "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "ashram_page_url": page_url, "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
 
+
 def load_dataset():
-    if not OUTPUT_PATH.exists(): return {"schema_version": 1, "updated_at": None, "records": [], "ashram_status": {}}
+    if not OUTPUT_PATH.exists():
+        return {"schema_version": 1, "updated_at": None, "records": [], "ashram_status": {}}
     try:
         data = json.loads(OUTPUT_PATH.read_text(encoding="utf-8"))
-        if not isinstance(data, dict) or not isinstance(data.get("records"), list): raise ValueError("Unexpected dataset structure")
+        if not isinstance(data, dict) or not isinstance(data.get("records"), list):
+            raise ValueError("Unexpected dataset structure")
         data.setdefault("ashram_status", {})
         return data
-    except Exception as exc: raise RuntimeError(f"Refusing to overwrite unreadable dataset: {exc}") from exc
+    except Exception as exc:
+        raise RuntimeError(f"Refusing to overwrite unreadable dataset: {exc}") from exc
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -92,110 +115,107 @@ def main():
     args = parser.parse_args()
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     targets = [a for a in registry if args.all or (args.ashrams and a["name"] in args.ashrams) or (not args.ashrams and not args.all and a["name"] in PILOT_NAMES)]
-    # Multiple registry labels can point to the same official page (e.g. Rishikesh).
-    unique_targets, seen_urls = [], set()
-    for item in targets:
-        if item["programs_url"] not in seen_urls:
-            unique_targets.append(item); seen_urls.add(item["programs_url"])
-    targets = unique_targets
     if not targets:
-        print("No matching Ashram registry entries selected.", file=sys.stderr); return 2
-    dataset, session = load_dataset(), requests.Session()
+        print("No matching Ashram registry entries selected.", file=sys.stderr)
+        return 2
+
+    # One shared cross-Ashram payload fetch; do not fetch each Ashram page separately.
+    session = requests.Session()
     session.headers.update(HEADERS)
+    response = session.get(SHARED_SOURCE_URL, timeout=TIMEOUT)
+    response.raise_for_status()
+    payload = extract_event_list(response.text)
+
+    metadata_by_slug: dict[str, list[dict]] = {}
+    for item in payload["ashrams"]:
+        slug = str(item.get("slug") or "").strip().casefold()
+        if slug:
+            metadata_by_slug.setdefault(slug, []).append(item)
+    programs = {str(p.get("id")): p for p in (payload.get("programs") or []) if isinstance(p, dict)}
+    languages = {str(v.get("id")): str(v.get("language")) for v in (payload.get("languages") or []) if isinstance(v, dict)}
+    events_by_ashram_id: dict[str, list[dict]] = {}
+    for event in payload["events"]:
+        if isinstance(event, dict):
+            aid = str(event.get("ashram_id") or "").strip()
+            if aid:
+                events_by_ashram_id.setdefault(aid, []).append(event)
+
+    dataset = load_dataset()
     existing, statuses = dataset["records"], dataset["ashram_status"]
-    now, failures, successes = datetime.now(IST), 0, 0
+    now = datetime.now(IST)
+    successes = failures = skipped = 0
     for target in targets:
-        source_url, name = target["programs_url"], target["name"]
-        if not source_url.startswith(BASE_URL + "/"):
-            statuses[name] = {"status":"skipped_unsupported_source","source_url":source_url,"checked_at":now.isoformat(timespec="seconds"),"note":"Not hosted on official programs.vvmvp.org."}
-            print(f"SKIP {name}: unsupported source"); continue
+        name, page_url = target["name"], target["programs_url"]
+        if not page_url.startswith(BASE_URL + "/"):
+            statuses[name] = {"status": "skipped_unsupported_source", "source_url": page_url,
+                              "checked_at": now.isoformat(timespec="seconds"),
+                              "note": "Not hosted on official programs.vvmvp.org; retained for future source research."}
+            skipped += 1
+            print(f"SKIP {name}: unsupported source")
+            continue
         try:
-            response = session.get(source_url, timeout=TIMEOUT); response.raise_for_status()
-            payload = extract_event_list(response.text)
-            slug = source_url.rstrip("/").split("/")[-1]
-            matches = [a for a in payload["ashrams"] if str(a.get("slug","")).casefold() == slug.casefold()]
-            if len(matches) != 1: raise ValueError(f"Expected one Ashram slug {slug!r}; found {len(matches)}")
-            ashram = matches[0]; aid = str(ashram.get("id") or "")
-            if not aid: raise ValueError("Ashram registry row missing id")
-            programs = {str(p.get("id")):p for p in (payload.get("programs") or []) if isinstance(p,dict)}
-            languages = {str(v.get("id")):str(v.get("language")) for v in (payload.get("languages") or []) if isinstance(v,dict)}
+            slug = slug_from_url(page_url)
+            candidates = metadata_by_slug.get(slug.casefold(), [])
+            if not candidates:
+                raise ValueError(f"Slug {slug!r} not present in shared Ashram metadata")
+            if len(candidates) > 1:
+                candidates = [a for a in candidates if any(
+                    str(e.get("slug") or "").casefold() == slug.casefold()
+                    for e in events_by_ashram_id.get(str(a.get("id") or ""), [])
+                )]
+            if len(candidates) != 1:
+                raise ValueError(f"Expected one metadata match for slug {slug!r}; found {len(candidates)} after event-ID validation")
+            ashram = candidates[0]
+            aid = str(ashram.get("id") or "").strip()
+            if not aid:
+                raise ValueError(f"Shared metadata for {slug!r} has no ID")
+            source_events = events_by_ashram_id.get(aid, [])
+            mismatches = [e for e in source_events if str(e.get("slug") or "").casefold() != slug.casefold()]
+            if mismatches:
+                raise ValueError(f"{len(mismatches)} events for Ashram ID {aid} carry a different slug")
+
             refreshed, seen = [], set()
-            # Keep the complete ID distribution for diagnosis. A zero match is not
-            # interpreted as "no programs": the page may use another campus/event ID.
-            event_id_counts = {}
-            for item in payload["events"]:
-                if isinstance(item, dict):
-                    event_aid = str(item.get("ashram_id") or "<missing>")
-                    event_id_counts[event_aid] = event_id_counts.get(event_aid, 0) + 1
-            # Match by the official Ashram ID first. Some page payloads contain
-            # event rows whose Ashram metadata is more reliable than the page-local
-            # registry ID, so also accept exact slug/code/name matches. This avoids
-            # silently dropping real Pune/Rishikesh events when IDs are inconsistent.
-            def norm(value):
-                return re.sub(r"[^a-z0-9]+", "", str(value or "").casefold())
-            target_slug = norm(slug)
-            target_code = norm(ashram.get("ashram_code") or ashram.get("code") or "")
-            target_names = {
-                norm(ashram.get("ashram") or ""),
-                norm(ashram.get("name") or ""),
-                norm(target.get("name") or ""),
-            } - {""}
-            def belongs(event):
-                if str(event.get("ashram_id") or "") == aid:
-                    return True
-                event_slug = norm(event.get("slug") or "")
-                event_code = norm(event.get("ashram_code") or "")
-                event_names = {
-                    norm(event.get("ashramName") or ""),
-                    norm(event.get("ashram_name") or ""),
-                } - {""}
-                if event_slug and event_slug == target_slug:
-                    return True
-                if target_code and event_code and event_code == target_code:
-                    return True
-                if event_names & target_names:
-                    return True
-                return False
-            source_events = [e for e in payload["events"] if isinstance(e,dict) and belongs(e)]
-            matched_by = {
-                "ashram_id": sum(1 for e in source_events if str(e.get("ashram_id") or "") == aid),
-                "slug": sum(1 for e in source_events if norm(e.get("slug") or "") == target_slug),
-                "ashram_code": sum(1 for e in source_events if target_code and norm(e.get("ashram_code") or "") == target_code),
-                "ashram_name": sum(1 for e in source_events if {norm(e.get("ashramName") or ""), norm(e.get("ashram_name") or "")} & target_names),
-            }
             for event in source_events:
                 start = parse_dt(event.get("event_start"))
-                if not args.include_past and (start is None or start < now): continue
-                if str(event.get("visibility_mode") or "").casefold() != "public": continue
-                if str(event.get("last_status") or "").casefold() not in {"approved","published","active"}: continue
-                record = clean_record(event, ashram, programs, languages, source_url)
-                if record["record_id"] not in seen: seen.add(record["record_id"]); refreshed.append(record)
-            # Replace only this Ashram's slice after a validated fetch; cross-Ashram duplicates stay distinct.
+                if not args.include_past and (start is None or start < now):
+                    continue
+                if str(event.get("visibility_mode") or "").casefold() != "public":
+                    continue
+                if str(event.get("last_status") or "").casefold() not in {"approved", "published", "active"}:
+                    continue
+                record = clean_record(event, ashram, programs, languages, SHARED_SOURCE_URL, page_url)
+                if record["record_id"] not in seen:
+                    seen.add(record["record_id"])
+                    refreshed.append(record)
+
+            # Replace only this Ashram's slice after validated slug/ID mapping.
             existing = [r for r in existing if str(r.get("ashram_id")) != aid]
             existing.extend(refreshed)
-            statuses[name] = {"status":"success","ashram_id":aid,"slug":slug,"source_url":source_url,
-                "checked_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "events_seen_for_ashram":len(source_events),"upcoming_public_approved_records":len(refreshed),
-                "event_match_methods":matched_by,
-                "payload_event_count":len(payload["events"]),
-                "payload_ashram_ids":event_id_counts,
-                "payload_ashrams":[{"id":str(a.get("id") or ""),"slug":str(a.get("slug") or ""),"name":str(a.get("ashram") or "")} for a in payload["ashrams"]]}
+            statuses[name] = {
+                "status": "success", "ashram_id": aid, "slug": slug,
+                "source_url": SHARED_SOURCE_URL, "ashram_page_url": page_url,
+                "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "events_seen_for_ashram": len(source_events),
+                "upcoming_public_approved_records": len(refreshed),
+                "payload_event_count": len(payload["events"]),
+                "payload_ashram_count": len(payload["ashrams"]),
+            }
             successes += 1
-            print(f"OK {name} (ID {aid}): {len(refreshed)} upcoming public approved events; payload IDs={event_id_counts}")
-            if not source_events:
-                print(f"WARNING {name}: no events matched by ID, slug, code, or exact name; inspect payload_ashram_ids and payload_ashrams before treating as empty.")
-            else:
-                print(f"  Match methods: {matched_by}")
+            print(f"OK {name} (ID {aid}, slug {slug}): {len(source_events)} source events; {len(refreshed)} upcoming public approved")
         except Exception as exc:
             failures += 1
-            statuses[name] = {"status":"failed_preserved_previous","source_url":source_url,
-                "checked_at":datetime.now(timezone.utc).isoformat(timespec="seconds"),"error":str(exc)}
+            statuses[name] = {"status": "failed_preserved_previous", "source_url": SHARED_SOURCE_URL,
+                              "ashram_page_url": page_url,
+                              "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "error": str(exc)}
             print(f"FAIL {name}; previous records retained: {exc}", file=sys.stderr)
-    dataset["records"] = sorted(existing,key=lambda r:(str(r.get("ashram_name","")).casefold(),str(r.get("event_start","")),str(r.get("record_id",""))))
+
+    dataset["records"] = sorted(existing, key=lambda r: (str(r.get("ashram_name", "")).casefold(), str(r.get("event_start", "")), str(r.get("record_id", ""))))
     dataset["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     dataset["ashram_status"] = statuses
-    OUTPUT_PATH.write_text(json.dumps(dataset,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"Finished: {successes} Ashrams refreshed, {failures} failures; {len(dataset['records'])} total records.")
+    OUTPUT_PATH.write_text(json.dumps(dataset, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"Finished: {successes} Ashrams refreshed, {skipped} skipped, {failures} failures; {len(dataset['records'])} total records.")
     return 1 if failures else 0
 
-if __name__ == "__main__": raise SystemExit(main())
+
+if __name__ == "__main__":
+    raise SystemExit(main())
