@@ -982,8 +982,8 @@
 
       map.addLayer(markerCluster);
 
-      // Keep Ashram landmarks in their own pane and layer: they never join
-      // course clustering and remain visible while course searches change.
+      // Keep Ashram landmarks in a separate layer so they never join course
+      // clustering. renderMarkers shows them only for an explicit "ashram" search.
       if (!map.getPane("ashramLandmarkPane")) {
         map.createPane("ashramLandmarkPane");
         map.getPane("ashramLandmarkPane").style.zIndex = "650";
@@ -2053,6 +2053,14 @@
       const rawSearch = clean(searchInput.value);
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
+      // Keep the map focused on courses by default. Ashram landmarks appear
+      // only when the user explicitly searches for "ashram".
+      const showAshramLandmarks = /\\bashram\\b/i.test(rawSearch);
+      if (ashramLandmarkLayer && map) {
+        const layerVisible = map.hasLayer(ashramLandmarkLayer);
+        if (showAshramLandmarks && !layerVisible) ashramLandmarkLayer.addTo(map);
+        else if (!showAshramLandmarks && layerVisible) map.removeLayer(ashramLandmarkLayer);
+      }
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
       const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.vacationOnly, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
