@@ -196,3 +196,10 @@
 - A course is included when it matches the selected category/teacher/date/language criteria and is located in any one of the listed cities.
 - Existing single-city location matching (including Pune's coordinate-based metro radius) is preserved.
 - Updated both root and `website/index.html`; bumped synchronized service-worker cache to v7.
+
+## 18 December 2026 — Nearby course fallback for empty city searches
+- When a requested city has no matching courses, smart search now checks approximate city-centre coordinates and offers up to the 10 closest matching courses within 50 km.
+- Exact matches always take priority. For OR searches, each requested city is evaluated independently; a city with exact results uses those, while a city without exact results can contribute nearby alternatives.
+- Course category, teacher, language, date and selected course-type filters remain applied before nearby results are selected.
+- Added approximate coordinates for common Indian cities. Search stats explicitly identify nearby fallback results.
+- Updated both frontend copies and bumped the synchronized PWA cache to v8.
