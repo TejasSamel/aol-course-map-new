@@ -13,6 +13,7 @@ REGISTRY_PATH = ROOT / "ashrams.json"
 OUTPUT_PATH = ROOT / "ashram_programs.json"
 BASE_URL = "https://programs.vvmvp.org"
 SHARED_SOURCE_URL = f"{BASE_URL}/ashrams/bangalore/"
+MIN_SHARED_EVENTS = 100  # Fail closed if the server returns a page-local/truncated event list.
 PILOT_NAMES = ["Bangalore Ashram", "Pune Ashram", "Rishikesh Ashram", "Rishikesh Swarg Dham (Ved Nikethan)"]
 IST = ZoneInfo("Asia/Kolkata")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; AOLCourseFinder/1.0)", "Accept": "text/html,application/xhtml+xml"}
@@ -125,6 +126,12 @@ def main():
     response = session.get(SHARED_SOURCE_URL, timeout=TIMEOUT)
     response.raise_for_status()
     payload = extract_event_list(response.text)
+    if len(payload["events"]) < MIN_SHARED_EVENTS:
+        raise ValueError(
+            f"Shared payload validation failed: received only {len(payload['events'])} events "
+            f"(minimum expected {MIN_SHARED_EVENTS}). Refusing to overwrite the existing Ashram dataset. "
+            "The response may be page-local or truncated."
+        )
 
     metadata_by_slug: dict[str, list[dict]] = {}
     for item in payload["ashrams"]:
@@ -173,6 +180,8 @@ def main():
             mismatches = [e for e in source_events if str(e.get("slug") or "").casefold() != slug.casefold()]
             if mismatches:
                 raise ValueError(f"{len(mismatches)} events for Ashram ID {aid} carry a different slug")
+            if not source_events:
+                raise ValueError(f"No source events found for curated Ashram {name} (ID {aid}); preserving previous records")
 
             refreshed, seen = [], set()
             for event in source_events:
@@ -187,8 +196,6 @@ def main():
                 if record["record_id"] not in seen:
                     seen.add(record["record_id"])
                     refreshed.append(record)
-
-            # Replace only this Ashram's slice after validated slug/ID mapping.
             existing = [r for r in existing if str(r.get("ashram_id")) != aid]
             existing.extend(refreshed)
             statuses[name] = {
