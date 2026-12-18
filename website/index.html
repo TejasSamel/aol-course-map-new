@@ -2368,9 +2368,9 @@
         });
 
       } catch (error) {
-        document.getElementById("stats").innerHTML =
-          "Error loading courses_for_map_final.json";
-        console.error(error);
+        document.getElementById("stats").textContent =
+          "Error loading map data. Please refresh and check the console.";
+        console.error("Course Finder data loading failed:", error);
       }
     }
 
