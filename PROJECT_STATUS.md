@@ -227,3 +227,9 @@ Use the user's exact instruction:
 - Updated both frontend copies to embed the shared Vishalakshi Mantap JPEG directly in the marker HTML as a data URI, avoiding relative-path and stale-file caching issues.
 - Bumped service-worker cache to v5 and synchronized root/website service-worker files.
 - Pending: hard-refresh staging and visually confirm photo rendering and click-through destinations. Production remains untouched.
+
+## Ashram marker image URL follow-up — 18 December 2026
+- The staging screenshot still showed blank white circles after the embedded-image approach.
+- Switched the marker image to the root-relative deployed file `/ashram-landmark.jpg`; verified that the JPEG exists in `website/`.
+- Bumped PWA cache to v6. Root and website HTML/service-worker copies are synchronized.
+- Pending: staging screenshot confirmation that the photo is visible. Production remains untouched.
