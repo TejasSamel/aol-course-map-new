@@ -163,3 +163,15 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] After pilot validation, run the all-supported-official-platform scope; keep unsupported external Ashram sources clearly marked.
 - [ ] Keep this dataset separate from the regular Course Finder map until the user explicitly asks to integrate it.
 
+
+
+## Ashram programme integration — remaining verification
+
+- [x] Replace the stale five-record pilot feed with 426 approved public snapshot records.
+- [x] Keep Ashram programme feed separate from regular Course Finder data and totals.
+- [x] Connect records to curated Ashram pins, including verified source-name aliases.
+- [x] Add programme details and registration links to Ashram marker popups.
+- [x] Add the new JSON to the service-worker cache and bump cache version.
+- [x] Keep root and website HTML copies identical; validate inline JavaScript syntax.
+- [ ] Browser-test Ashram pin visibility, city/course/date searches, popup layout and registration links on the optimization preview.
+- [ ] Validate generated registration URLs against live event pages before treating them as confirmed working links.
