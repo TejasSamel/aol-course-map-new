@@ -2187,7 +2187,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
