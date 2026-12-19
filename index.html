@@ -2120,6 +2120,18 @@
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const addDays = (date, days) => { const next = new Date(date); next.setDate(next.getDate() + days); return next; };
+
+      // Holi 2027 falls on 22 March. "After Holi week" means courses
+      // starting after the following seven-day celebration window (from 28 March).
+      const holiWeekMatch = remaining.match(/\\b(?:after|post)\\s+holi(?:\\s+week)?\\b/);
+      if (holiWeekMatch) {
+        const holiWeekEnd = new Date(2027, 2, 27);
+        const firstDayAfterHoliWeek = addDays(holiWeekEnd, 1);
+        dateRange = { from: firstDayAfterHoliWeek, to: new Date(2099, 11, 31) };
+        dateStartOnly = true;
+        remaining = remaining.replace(holiWeekMatch[0], " ");
+      }
+
       const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
       const weekdayMatch = remaining.match(/\b(?:(starting|starts?|from)\s+)?(?:(next|coming|this)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
       if (weekdayMatch) {
