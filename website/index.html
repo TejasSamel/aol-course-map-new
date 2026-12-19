@@ -1679,6 +1679,56 @@
 
       if (!items.length) return;
 
+      // For the Kailash / Dharamshala Ashram search, organise individual
+      // clickable labels into three readable columns. Pins stay at their
+      // geographic positions; only their labels are repositioned.
+      const activeSearch = clean(document.getElementById("searchInput")?.value).toLowerCase();
+      if (/dharamshala\\s+ashram|kailash\\s+ashram/.test(activeSearch)) {
+        const buckets = [
+          { title: "Happiness Programmes", test: item => getCoursePresentation(item.entry.course)?.category === "Happiness Program" },
+          { title: "AMP Programmes", test: item => getCoursePresentation(item.entry.course)?.category === "Advance Meditation Program" },
+          { title: "Other Programmes", test: item => !["Happiness Program", "Advance Meditation Program"].includes(getCoursePresentation(item.entry.course)?.category) }
+        ];
+        const groups = buckets.map(bucket => ({
+          title: bucket.title,
+          items: items.filter(bucket.test).sort((a, b) =>
+            clean(a.entry.course.start_date).localeCompare(clean(b.entry.course.start_date))
+          )
+        })).filter(group => group.items.length);
+        const gap = 14;
+        const sidePad = 12;
+        const colWidth = Math.max(150, (mapSize.x - sidePad * 2 - gap * (groups.length - 1)) / groups.length);
+        const maxRows = Math.max(...groups.map(group => group.items.length));
+        const rowGap = 7;
+        const availableHeight = Math.max(240, mapSize.y - 150);
+        const totalRowsHeight = Math.min(availableHeight, maxRows * 48 + (maxRows - 1) * rowGap);
+        const rowHeight = maxRows > 1 ? Math.min(48, (totalRowsHeight - (maxRows - 1) * rowGap) / maxRows) : 48;
+        groups.forEach((group, columnIndex) => {
+          const left = sidePad + columnIndex * (colWidth + gap);
+          group.items.forEach((item, rowIndex) => {
+            const x = left + colWidth / 2;
+            const y = 82 + rowIndex * (rowHeight + rowGap);
+            item.tooltip.setLatLng(map.containerPointToLatLng([x, y + item.height]));
+            item.x = x - item.width / 2;
+            item.y = y;
+            const element = item.tooltip.getElement();
+            if (element) {
+              element.style.maxWidth = Math.max(120, colWidth - 8) + "px";
+              element.style.whiteSpace = "normal";
+              element.style.textAlign = "center";
+              element.title = clean(item.entry.course.title);
+            }
+            L.polyline([
+              item.entry.marker.getLatLng(),
+              map.containerPointToLatLng([x, y + item.height + 5])
+            ], {
+              color: "#64748b", weight: 1, opacity: 0.42, interactive: false
+            }).addTo(courseLabelConnectors);
+          });
+        });
+        return;
+      }
+
       // Place each label near its own pin. Candidate positions are tested in
       // increasing distance from the natural position; the least-displaced
       // position that avoids other labels wins. Pins themselves never move.
