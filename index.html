@@ -1987,7 +1987,10 @@
       }
 
       const locationText = remaining
-        .replace(/\b(?:in|at|near|around|within|course|courses|program|programs|city|district|area|on|starting|starts|from)\b/gi, " ")
+        // "Ashram" describes the venue type, not a separate location.
+        // So "Bangalore Ashram" must resolve to Bangalore and include all
+        // Bangalore courses, not only records whose address literally says Ashram.
+        .replace(/\b(?:in|at|near|around|within|course|courses|program|programs|ashram|ashramam|city|district|area|on|starting|starts|from)\b/gi, " ")
         .replace(/\s+/g, " ").trim();
 
       // Support alternative locations: "DSN in Pune or Nagpur".
