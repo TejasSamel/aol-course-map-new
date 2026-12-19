@@ -129,124 +129,152 @@ def main():
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--include-past", action="store_true")
     args = parser.parse_args()
+
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
-    targets = [a for a in registry if args.all or (args.ashrams and a["name"] in args.ashrams) or (not args.ashrams and not args.all and a["name"] in PILOT_NAMES)]
+    targets = [
+        item for item in registry
+        if args.all
+        or (args.ashrams and item["name"] in args.ashrams)
+        or (not args.ashrams and not args.all and item["name"] in PILOT_NAMES)
+    ]
     if not targets:
         print("No matching Ashram registry entries selected.", file=sys.stderr)
         return 2
 
-    # One shared cross-Ashram payload fetch; do not fetch each Ashram page separately.
     session = requests.Session()
     session.headers.update(HEADERS)
-    response = session.get(SHARED_SOURCE_URL, timeout=TIMEOUT)
-    response.raise_for_status()
-    payload = extract_event_list(response.text)
-    if len(payload["events"]) < MIN_SHARED_EVENTS:
-        raise ValueError(
-            f"Shared payload validation failed: received only {len(payload['events'])} events "
-            f"(minimum expected {MIN_SHARED_EVENTS}). Refusing to overwrite the existing Ashram dataset. "
-            "The response may be page-local or truncated."
-        )
-    distinct_event_ashrams = {
-        str(event.get("ashram_id") or "").strip()
-        for event in payload["events"]
-        if isinstance(event, dict) and str(event.get("ashram_id") or "").strip()
-    }
-    if len(distinct_event_ashrams) < MIN_SHARED_ASHRAMS:
-        raise ValueError(
-            f"Shared payload validation failed: events cover only {len(distinct_event_ashrams)} Ashram IDs "
-            f"(minimum expected {MIN_SHARED_ASHRAMS}). Refusing to overwrite the existing Ashram dataset."
-        )
-
-    metadata_by_slug: dict[str, list[dict]] = {}
-    for item in payload["ashrams"]:
-        slug = str(item.get("slug") or "").strip().casefold()
-        if slug:
-            metadata_by_slug.setdefault(slug, []).append(item)
-    programs = {str(p.get("id")): p for p in (payload.get("programs") or []) if isinstance(p, dict)}
-    languages = {str(v.get("id")): str(v.get("language")) for v in (payload.get("languages") or []) if isinstance(v, dict)}
-    events_by_ashram_id: dict[str, list[dict]] = {}
-    for event in payload["events"]:
-        if isinstance(event, dict):
-            aid = str(event.get("ashram_id") or "").strip()
-            if aid:
-                events_by_ashram_id.setdefault(aid, []).append(event)
-
     dataset = load_dataset()
-    existing, statuses = dataset["records"], dataset["ashram_status"]
+    existing = dataset["records"]
+    statuses = dataset["ashram_status"]
     now = datetime.now(IST)
     successes = failures = skipped = 0
+
     for target in targets:
         name, page_url = target["name"], target["programs_url"]
         if not page_url.startswith(BASE_URL + "/"):
-            statuses[name] = {"status": "skipped_unsupported_source", "source_url": page_url,
-                              "checked_at": now.isoformat(timespec="seconds"),
-                              "note": "Not hosted on official programs.vvmvp.org; retained for future source research."}
+            statuses[name] = {
+                "status": "skipped_unsupported_source",
+                "source_url": page_url,
+                "checked_at": now.isoformat(timespec="seconds"),
+                "note": "This Ashram uses a different website; it needs a source-specific adapter.",
+            }
             skipped += 1
-            print(f"SKIP {name}: unsupported source")
+            print(f"SKIP {name}: unsupported source {page_url}")
             continue
+
         try:
-            slug = slug_from_url(page_url)
-            candidates = metadata_by_slug.get(slug.casefold(), [])
-            if not candidates:
-                raise ValueError(f"Slug {slug!r} not present in shared Ashram metadata")
-            if len(candidates) > 1:
-                candidates = [a for a in candidates if any(
-                    str(e.get("slug") or "").casefold() == slug.casefold()
-                    for e in events_by_ashram_id.get(str(a.get("id") or ""), [])
-                )]
-            if len(candidates) != 1:
-                raise ValueError(f"Expected one metadata match for slug {slug!r}; found {len(candidates)} after event-ID validation")
-            ashram = candidates[0]
+            response = session.get(page_url, timeout=TIMEOUT)
+            response.raise_for_status()
+            payload = extract_event_list(response.text)
+
+            slug = slug_from_url(page_url).casefold()
+            metadata = [
+                item for item in payload["ashrams"]
+                if str(item.get("slug") or "").strip().casefold() == slug
+            ]
+            if len(metadata) != 1:
+                raise ValueError(
+                    f"Expected one Ashram metadata record for slug {slug!r}; found {len(metadata)}"
+                )
+            ashram = metadata[0]
             aid = str(ashram.get("id") or "").strip()
             if not aid:
-                raise ValueError(f"Shared metadata for {slug!r} has no ID")
-            source_events = events_by_ashram_id.get(aid, [])
-            mismatches = [e for e in source_events if str(e.get("slug") or "").casefold() != slug.casefold()]
-            if mismatches:
-                raise ValueError(f"{len(mismatches)} events for Ashram ID {aid} carry a different slug")
-            # A valid Ashram can have no events in the shared feed. Treat that
-            # as a successful connection with an empty upcoming-program list,
-            # rather than a connection failure. The Ashram's map landmark is
-            # maintained independently in ashrams.json.
+                raise ValueError(f"Ashram metadata for {slug!r} has no ID")
+
+            source_events = [
+                event for event in payload["events"]
+                if isinstance(event, dict)
+                and str(event.get("ashram_id") or "").strip() == aid
+            ]
+            # A valid page with no current events is acceptable only if it is
+            # not about to erase a previously populated Ashram feed.
+            previous_for_ashram = [
+                record for record in existing
+                if str(record.get("ashram_id") or "").strip() == aid
+            ]
+            if not source_events and previous_for_ashram:
+                raise ValueError(
+                    "The page returned zero events for an Ashram that previously had "
+                    f"{len(previous_for_ashram)} records; preserving the previous snapshot."
+                )
+
+            programs = {
+                str(item.get("id")): item
+                for item in (payload.get("programs") or [])
+                if isinstance(item, dict)
+            }
+            languages = {
+                str(item.get("id")): str(item.get("language"))
+                for item in (payload.get("languages") or [])
+                if isinstance(item, dict)
+            }
+
             refreshed, seen = [], set()
             for event in source_events:
-                start = parse_dt(event.get("event_start"))
-                if not args.include_past and (start is None or start < now):
+                start_dt = parse_dt(event.get("event_start"))
+                if not args.include_past and (start_dt is None or start_dt < now):
                     continue
-                if str(event.get("visibility_mode") or "").casefold() != "public":
+                if str(event.get("visibility_mode") or "").strip().casefold() != "public":
                     continue
-                if str(event.get("last_status") or "").casefold() not in {"approved", "published", "active"}:
+                status = str(event.get("last_status") or "").strip().casefold()
+                if status not in {"approved", "published", "active"}:
                     continue
-                record = clean_record(event, ashram, programs, languages, SHARED_SOURCE_URL, page_url)
+                record = clean_record(
+                    event, ashram, programs, languages, page_url, page_url
+                )
                 if record["record_id"] not in seen:
                     seen.add(record["record_id"])
                     refreshed.append(record)
-            existing = [r for r in existing if str(r.get("ashram_id")) != aid]
+
+            existing = [
+                record for record in existing
+                if str(record.get("ashram_id") or "").strip() != aid
+            ]
             existing.extend(refreshed)
             statuses[name] = {
-                "status": "success", "ashram_id": aid, "slug": slug,
-                "source_url": SHARED_SOURCE_URL, "ashram_page_url": page_url,
+                "status": "success",
+                "ashram_id": aid,
+                "slug": slug,
+                "source_url": page_url,
                 "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "events_seen_for_ashram": len(source_events),
                 "upcoming_public_approved_records": len(refreshed),
-                "payload_event_count": len(payload["events"]),
-                "payload_ashram_count": len(payload["ashrams"]),
+                "page_event_count": len(payload["events"]),
+                "page_ashram_count": len(payload["ashrams"]),
             }
             successes += 1
-            print(f"OK {name} (ID {aid}, slug {slug}): {len(source_events)} source events; {len(refreshed)} upcoming public approved")
+            print(
+                f"OK {name} (ID {aid}, slug {slug}): "
+                f"{len(source_events)} source events; {len(refreshed)} upcoming public approved"
+            )
         except Exception as exc:
             failures += 1
-            statuses[name] = {"status": "failed_preserved_previous", "source_url": SHARED_SOURCE_URL,
-                              "ashram_page_url": page_url,
-                              "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "error": str(exc)}
+            statuses[name] = {
+                "status": "failed_preserved_previous",
+                "source_url": page_url,
+                "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "error": str(exc),
+            }
             print(f"FAIL {name}; previous records retained: {exc}", file=sys.stderr)
 
-    dataset["records"] = sorted(existing, key=lambda r: (str(r.get("ashram_name", "")).casefold(), str(r.get("event_start", "")), str(r.get("record_id", ""))))
+    dataset["records"] = sorted(
+        existing,
+        key=lambda record: (
+            str(record.get("ashram_name", "")).casefold(),
+            str(record.get("event_start") or record.get("course_dates", {}).get("start", "")),
+            str(record.get("record_id", record.get("event_id", ""))),
+        ),
+    )
     dataset["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     dataset["ashram_status"] = statuses
-    OUTPUT_PATH.write_text(json.dumps(dataset, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Finished: {successes} Ashrams refreshed, {skipped} skipped, {failures} failures; {len(dataset['records'])} total records.")
+    OUTPUT_PATH.write_text(
+        json.dumps(dataset, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    print(
+        f"Finished: {successes} Ashrams refreshed, {skipped} skipped, "
+        f"{failures} failures; {len(dataset['records'])} total records."
+    )
     return 1 if failures else 0
 
 
