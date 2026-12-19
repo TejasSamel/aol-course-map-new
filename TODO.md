@@ -295,5 +295,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Exclude accommodation links from map programme records.
 - [x] Preserve previous Dharamshala records if Linktree fetch or parsing fails.
 - [x] Schedule the separate Ashram index refresh daily (08:00 IST).
-- [ ] Run the Linktree scraper and inspect every generated Dharamshala programme/date/registration URL.
+- [x] First Linktree run extracted 20 upcoming programme records; verify persisted dataset after partial-failure commit rerun.
 - [ ] Verify Kailash Ashram markers and popup registration links on the optimization preview.
