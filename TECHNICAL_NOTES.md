@@ -130,3 +130,12 @@ These notes supersede older conflicting statements in this file:
 - Dedicated manual workflow: `.github/workflows/index-ashram-programs.yml`. It writes only the separate dataset on `optimization`; never run the regular course refresh for this task.
 - Current limitation: the live workflow has not yet been executed. Confirm event counts against each Ashram page and investigate any pagination/partial-list behaviour before scaling to all supported Ashrams.
 
+
+
+## Map loading performance notes — 19 December 2026
+- Current regular course payload is approximately 5.74 MB uncompressed JSON; Ashram programme JSON is approximately 0.49 MB and the simplified India boundary GeoJSON is approximately 0.46 MB. These are observed repository text sizes, not measured wire-transfer sizes (Cloudflare may compress them).
+- Course popup HTML is now supplied to Leaflet as a callback, so it is generated only when a marker popup opens instead of during initial marker construction.
+- Service-worker install precaches only the app shell and small Ashram registry. Large course, Ashram-event and boundary datasets use stale-while-revalidate. A warm visit can render from the local cache while refreshing data in the background; a cold visit still downloads required data.
+- Both frontend copies and both service-worker copies must remain synchronized. Current cache name: `aol-course-map-v25`.
+- Remaining major costs are the Turf.js CDN payload, boundary dissolve and point-in-polygon filtering, full-record JSON parse, synchronous search-index preparation and creation of all marker objects/popups. Optimise these in measured, isolated steps; preserve the India boundary rule, complete search coverage, all source records and exact coordinates.
+- Do not claim a measured speedup until first-load and repeat-load timings have been captured on the optimization preview across desktop and mobile.
