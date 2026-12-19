@@ -1938,7 +1938,7 @@
     }
     function updateDateFilterLabel() {
       const trigger=document.getElementById("dateFilterTrigger"); if(!trigger)return;
-      trigger.textContent=activeDateFilter ? activeDateFilter.label : "Date";
+      trigger.textContent=activeDateFilter ? activeDateFilter.label : "Choose Date";
       document.querySelectorAll("[data-date-preset]").forEach(button=>button.classList.toggle("active",!!activeDateFilter && button.dataset.datePreset===activeDateFilter.preset));
     }
     function applyDatePreset(preset) {
@@ -2671,8 +2671,7 @@
         const dateFilterMenu=document.getElementById("dateFilterMenu");
         dateFilterTrigger.addEventListener("click",()=>{const open=dateFilterMenu.classList.toggle("open");document.getElementById("dateFilterCard").classList.toggle("menu-open",open);dateFilterTrigger.setAttribute("aria-expanded",String(open));});
         dateFilterMenu.querySelectorAll("[data-date-preset]").forEach(button=>button.addEventListener("click",()=>{applyDatePreset(button.dataset.datePreset);dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");}));
-        document.getElementById("clearDateFilter").addEventListener("click",()=>{applyDatePreset("all");document.getElementById("dateFilterFrom").value="";});
-        document.getElementById("applyCustomDateFilter").addEventListener("click",()=>{const from=parseCourseDate(document.getElementById("dateFilterFrom").value);if(!from){alert("Please choose a start date.");return;}activeDateFilter={from,to:new Date(2099,11,31),preset:"custom",label:"Starts from "+document.getElementById("dateFilterFrom").value};updateDateFilterLabel();renderMarkers();dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");});
+        document.getElementById("clearDateFilter").addEventListener("click",()=>{applyDatePreset("all");dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");});
         document.addEventListener("click",event=>{const card=document.getElementById("dateFilterCard");if(card&&!card.contains(event.target)){dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");}});
 
         const courseFilterTrigger = document.getElementById("courseFilterTrigger");
