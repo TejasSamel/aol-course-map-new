@@ -76,22 +76,36 @@ def clean_record(event, ashram, programs, languages, source_url, page_url):
     if isinstance(lang_ids, str):
         lang_ids = [lang_ids]
     program = programs.get(str(event.get("program_id")), {})
+    event_start = event.get("event_start") or ""
+    event_end = event.get("event_end") or ""
+    start_dt = parse_dt(event_start)
+    end_dt = parse_dt(event_end)
+    course_start = start_dt.strftime("%Y-%m-%d %H:%M") if start_dt else ""
+    course_end = end_dt.strftime("%Y-%m-%d %H:%M") if end_dt else ""
+    title = event.get("name") or ""
+    program_name = event.get("program") or program.get("program") or ""
+    visibility = str(event.get("visibility_mode") or "").strip().casefold()
+    status = str(event.get("last_status") or "").strip().casefold()
+    registration_url = f"{BASE_URL}/events/{event_id}/"
     return {
         "record_id": f"{ashram_id}:{event_id}", "event_id": event_id, "ashram_id": ashram_id,
         "ashram_name": ashram.get("ashram") or event.get("ashramName") or "",
         "ashram_slug": ashram.get("slug") or "",
         "city": ashram.get("city") or "", "state": ashram.get("state") or "",
-        "address": ashram.get("address") or "", "latitude": None, "longitude": None,
-        "title": event.get("name") or "", "program": event.get("program") or program.get("program") or "",
+        "address": ashram.get("address") or "",
+        "course_name": title, "title": title, "course_type": program_name, "program": program_name,
+        "course_dates": {"start": course_start, "end": course_end},
+        "workflow_status": status, "visibility": visibility,
+        "registration_link": registration_url,
         "program_code": event.get("program_code") or program.get("prefix") or "",
         "category": event.get("category") or event.get("program_category") or program.get("category") or "",
-        "event_start": event.get("event_start") or "", "event_end": event.get("event_end") or "",
+        "event_start": event_start, "event_end": event_end,
         "checkin_start": event.get("checkin_start") or "", "checkin_end": event.get("checkin_end") or "",
         "mode": event.get("mode") or "", "languages": [languages.get(str(v), str(v)) for v in lang_ids],
         "min_age": event.get("min_age"), "max_age": event.get("max_age"),
-        "registration_status": event.get("last_status") or "", "visibility": event.get("visibility_mode") or "",
-        "registration_count": event.get("registrations"), "contact": event.get("contact") or event.get("ashram_contact") or "",
-        "registration_url": f"{BASE_URL}/events/{event_id}/", "source_url": source_url,
+        "registration_status": status, "registration_count": event.get("registrations"),
+        "contact": event.get("contact") or event.get("ashram_contact") or "",
+        "registration_url": registration_url, "source_url": source_url,
         "ashram_page_url": page_url, "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
 
