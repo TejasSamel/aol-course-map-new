@@ -359,6 +359,10 @@
       overflow: visible;
     }
 
+    /* Keep city-wide views clean; permanent course labels appear when zoomed in. */
+    .course-labels-hidden .leaflet-tooltip.date-label-tooltip {
+      display: none !important;
+    }
     .leaflet-tooltip.date-label-tooltip {
       background: transparent;
       border: 0;
@@ -1599,9 +1603,15 @@
     function layoutCourseLabels() {
       if (!map || !courseMarkerEntries.length) return;
 
+      // A city view can contain hundreds of programmes. Keep all pins and
+      // marker clusters visible, but reveal individual text labels only when
+      // the user zooms in far enough for them to be useful.
+      const showIndividualLabels = map.getZoom() >= 15;
+      map.getContainer().classList.toggle("course-labels-hidden", !showIndividualLabels);
+
       // At country/region zoom, clusters represent groups of courses. Do not
       // draw individual-label connectors across the map at those zoom levels.
-      if (map.getZoom() < 9) {
+      if (map.getZoom() < 9 || !showIndividualLabels) {
         if (courseLabelConnectors) {
           map.removeLayer(courseLabelConnectors);
           courseLabelConnectors = null;
