@@ -352,4 +352,4 @@ Use the user's exact instruction:
 ## Latest frontend adjustment — compact date labels (19 December 2026)
 - Permanent map labels now format ISO start dates as `D Mon` (example: `2026-12-26` → `26 Dec`).
 - Full dates in popups and share details are unchanged; only the small permanent marker label is shortened.
-- Root and website HTML copies are identical. Dense-area browser verification remains pending on the optimization preview. Production remains untouched.
+- Root and website HTML copies are identical; both service-worker copies are identical and bumped to cache v16. Dense-area browser verification remains pending on the optimization preview. Production remains untouched.
