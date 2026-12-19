@@ -2210,7 +2210,15 @@
         : [];
 
       const baseCandidates = courseMarkerEntries.filter(entry => {
-        if (smartSearch?.isAshramSearch && !entry.course.is_ashram_programme) return false;
+        if (smartSearch?.isAshramSearch) {
+          const ashramVenueText = [
+            entry.course.ashram_name, entry.course.address, entry.course.venue,
+            entry.course.location, entry.course.center_name, entry.course.city
+          ].map(clean).join(" ");
+          const isKnownDharamshalaAshramVenue =
+            /vvki art of living yoga and meditation centre|village gujrehra|kailash ashram/i.test(ashramVenueText);
+          if (!entry.course.is_ashram_programme && !isKnownDharamshalaAshramVenue) return false;
+        }
         if (!courseMatches(entry.course, searchTerm, smartSearch, searchLocations.length > 0)) return false;
         const presentation = getCoursePresentation(entry.course);
         if (!presentation) return false;
