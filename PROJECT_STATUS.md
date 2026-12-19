@@ -370,3 +370,9 @@ Use the user's exact instruction:
 - The optimization dataset has four Sanyam records, distributed across Shoranur-I (Kerala), Sonarpur (West Bengal), Ludhiana (East), and Gopalpur/Palampur (Himachal Pradesh). A global Sanyam search therefore spans multiple states rather than one city.
 - Small result sets (1–10 programmes) now show labels from zoom 5+, even across state-wide bounds. Larger sets retain the zoom-15 label threshold to avoid dense-city clutter.
 - Root/website HTML and service workers are synchronized at cache v19. Verify Sanyam and Bengaluru on preview. Production untouched.
+
+
+## Sanyam search parser fix — 19 December 2026
+- Root cause confirmed: `Sanyam` was parsed as a location because it was missing from smart course-term parsing. This prevented matching both regular and Ashram records.
+- `Sanyam`, `Sanyam 1` / `Sanyam Level 1`, and `Sanyam 2` / `Sanyam Level 2` now parse as course terms; additional city/location terms can still be applied.
+- Small-result label threshold is now 25. Root and website HTML copies are identical; both service-worker copies are identical at cache v20. Browser testing on optimization preview remains pending. Production untouched.
