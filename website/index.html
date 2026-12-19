@@ -1683,7 +1683,7 @@
       // clickable labels into three readable columns. Pins stay at their
       // geographic positions; only their labels are repositioned.
       const activeSearch = clean(document.getElementById("searchInput")?.value).toLowerCase();
-      if (/dharamshala\\s+ashram|kailash\\s+ashram/.test(activeSearch)) {
+      if (/dharamshala\s+ashram|kailash\s+ashram/.test(activeSearch)) {
         const buckets = [
           { title: "Happiness Programmes", test: item => getCoursePresentation(item.entry.course)?.category === "Happiness Program" },
           { title: "AMP Programmes", test: item => getCoursePresentation(item.entry.course)?.category === "Advance Meditation Program" },
