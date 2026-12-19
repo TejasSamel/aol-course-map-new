@@ -318,3 +318,12 @@ Use the user's exact instruction:
 - Ashram popups use the standard course popup and include Ashram identification plus the registration link.
 - Browser interaction testing is still pending; verify searches such as `AMP in Bodhgaya`, `Hatha Yoga in Bodhgaya`, and `Happiness in Pune`.
 - Production remains untouched.
+
+
+## Ashram all-centre event feed — 2026-12-19
+- User confirmed the map must show programmes from all curated Ashrams, not only the four Bodh Gaya records or the initial pilot.
+- The official shared VVMVP event feed is indexed across every curated Ashram whose programme page is hosted on `programs.vvmvp.org` (workflow uses `--all`).
+- Scraper output now includes the exact fields consumed by the map adapter: `course_name`, `course_type`, `course_dates`, `workflow_status`, `visibility`, and `registration_link`, while retaining source audit fields.
+- The Ashram workflow copies the refreshed JSON into `website/ashram_programs.json` so Cloudflare Pages receives the same all-Ashram snapshot.
+- Curated Ashram sources outside the VVMVP portal are not silently treated as scraped; they require source-specific integrations.
+- Workflow execution and final record counts are pending after this change. Production remains untouched.
