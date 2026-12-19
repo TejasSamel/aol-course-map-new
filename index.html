@@ -2220,15 +2220,19 @@
         searchLocations.forEach(location => {
           const exact = baseCandidates.filter(entry => courseMatchesSearchLocation(entry.course, location));
           let chosen = exact;
+          const locationKey = clean(location).toLowerCase();
           const includeNearbyDharamshalaAmps =
-            clean(location).toLowerCase() === "dharamshala" &&
+            locationKey === "dharamshala" &&
             smartSearch?.category === "Advance Meditation Program";
+          const includeNearbyLocalityCourses = [
+            "turbhe","ghansoli","vashi","koparkhairane","airoli","sanpada",
+            "nerul","belapur","seawoods","juinagar"
+          ].includes(locationKey);
 
-          // For AMP in Dharamshala, retain every exact Ashram/venue match and
-          // also include non-Ashram AMP courses within 50 km of Dharamshala.
-          // Nearby results are additive here, not a fallback that replaces
-          // exact Ashram results.
-          if (!exact.length || includeNearbyDharamshalaAmps) {
+          // Nearby results are additive for locality searches and Dharamshala
+          // AMP searches: preserve exact matches and add qualifying nearby
+          // courses rather than using proximity only as an empty-result fallback.
+          if (!exact.length || includeNearbyDharamshalaAmps || includeNearbyLocalityCourses) {
             const centre = getSearchCityCentre(location);
             if (centre) {
               const localityKeys = new Set([
