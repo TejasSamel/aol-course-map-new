@@ -237,3 +237,10 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Reveal individual labels and connector layout at zoom 15 and closer.
 - [x] Keep root/website HTML and service-worker copies synchronized; PWA cache v18.
 - [ ] Browser-test city overview, cluster click/zoom, and close-up label spacing on Bengaluru and Bodh Gaya.
+
+
+## Small cross-country search visibility — 2026-12-19
+- [x] Keep individual labels visible for small result sets of 1–10 programmes from zoom 5+, even when results span multiple states (e.g. Sanyam).
+- [x] Retain zoom-15 threshold for larger city result sets to avoid hundreds of overlapping labels.
+- [x] Synchronize root/website frontend and service-worker files; cache v19.
+- [ ] Browser-test Sanyam global search and dense Bengaluru city search on the optimization preview.
