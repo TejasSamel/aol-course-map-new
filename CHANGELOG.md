@@ -297,3 +297,9 @@
 - Changed course marker date labels from ISO `YYYY-MM-DD` to compact `D Mon` (for example, `26 Dec`) to reduce label width and collisions in dense areas.
 - Full date values in course popups and share details remain unchanged. Bumped both synchronized service-worker caches to v16 so installed PWAs fetch the updated frontend.
 - Root and `website/index.html` are identical. Browser verification on the optimization preview remains pending. Production untouched.
+
+
+## 2026-12-19 — Improve dense-city course label arrangement
+- Expanded permanent label placement to search up to 240px around each pin in 16 directions, prioritising locally dense clusters and penalising label collisions and pin coverage more strongly.
+- Pins remain at their true coordinates; connector lines continue to identify each label's pin. No courses are intentionally hidden.
+- Root and website HTML copies are synchronized. Browser testing on the optimization preview remains pending. No calendar UI was added; production untouched.
