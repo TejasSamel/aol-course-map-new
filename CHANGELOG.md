@@ -269,3 +269,10 @@
 - Added a generic Ashram Programmes category fallback for approved records that do not match an existing course family.
 - Service-worker cache bumped to v14.
 - Production repository and live site were not modified.
+
+
+## 2026-12-19 — All-Ashram feed compatibility
+- Updated the official VVMVP shared-event scraper to emit map-compatible course title, type, date, approval/visibility and registration-link fields, while preserving original source audit fields.
+- Updated the all-Ashram workflow to publish the refreshed Ashram JSON to both repository root and the Cloudflare Pages `website/` output folder.
+- The workflow refreshes all curated Ashrams hosted on the VVMVP programme portal; other source types remain explicitly outstanding.
+- Workflow execution and browser verification are pending.
