@@ -291,3 +291,9 @@
 - Confirmed Bodh Gaya has all nine records (four approved and five pushed_to_gws), all 564 records map to curated Ashram coordinates through the frontend aliases, and event IDs are unique.
 - Confirmed root/website HTML and service-worker copies are identical, the frontend accepts public `pushed_to_gws` records, and cache v15 precaches the Ashram JSON.
 - Live registration URL validation and browser testing on the optimization preview remain pending. No production repository or deployment was touched.
+
+
+## 2026-12-19 — Compact permanent map date labels
+- Changed course marker date labels from ISO `YYYY-MM-DD` to compact `D Mon` (for example, `26 Dec`) to reduce label width and collisions in dense areas.
+- Full date values in course popups and share details remain unchanged.
+- Root and `website/index.html` are identical. Browser verification on the optimization preview remains pending. Production untouched.
