@@ -233,15 +233,12 @@
   .course-filter-menu.open { display:flex; flex-direction:column; }
   .date-filter-card { min-width:0; }
   .date-filter-trigger {
-    width:48px; min-width:44px; height:58px; padding:0;
-    justify-content:center; gap:0; font-size:0;
+    width:auto; min-width:104px; height:58px; padding:0 12px;
+    justify-content:center; gap:0; font-size:13px; white-space:nowrap;
     border-radius:16px; background:#f1f7fc; border-color:#d5e5f1;
     color:#245b80;
   }
-  .date-filter-trigger::before {
-    content:"▦"; width:28px; height:28px; border-radius:9px;
-    background:#dcecf8; color:#245b80; font-size:18px; flex:0 0 28px;
-  }
+  .date-filter-trigger::before { display:none; }
   .date-filter-trigger::after { display:none; }
   .date-filter-trigger[aria-expanded="true"] { border-color:#75add4; background:#eaf4fb; }
   .date-filter-trigger:not(:empty) { position:relative; }
@@ -867,7 +864,7 @@
       </div>
 
 	  <div class="course-filter-card date-filter-card" id="dateFilterCard" style="grid-area:date-filter">
-        <button id="dateFilterTrigger" class="course-filter-trigger date-filter-trigger" type="button" aria-label="Date filter" aria-expanded="false" aria-controls="dateFilterMenu">Date</button>
+        <button id="dateFilterTrigger" class="course-filter-trigger date-filter-trigger" type="button" aria-label="Choose Date" aria-expanded="false" aria-controls="dateFilterMenu">Choose Date</button>
         <div id="dateFilterMenu" class="course-filter-menu date-filter-menu" role="group" aria-label="Filter courses by date">
           <div class="course-filter-menu-header"><span>Show programmes</span><button id="clearDateFilter" class="course-filter-clear" type="button">Clear</button></div>
           <div class="date-filter-presets">
