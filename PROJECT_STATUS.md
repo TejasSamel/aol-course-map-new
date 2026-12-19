@@ -416,4 +416,4 @@ Use the user's exact instruction:
 - Added a Linktree-specific scraper for Kailash Ashram, Dharamshala. It associates each programme heading with its `Program Registration` URL, ignores accommodation links, interprets yearless date ranges, and keeps only upcoming entries.
 - Successful refresh replaces only records with the `linktree:kailashashram:` identity prefix. On fetch or parse failure, previous records are preserved.
 - Ashram index workflow now runs daily at 08:00 IST and installs BeautifulSoup for parsing. Manual `--all` also includes the Linktree adapter.
-- Pending: first successful scheduled/manual run, inspect resulting Dharamshala record count and dates, then verify markers and registration buttons on optimization preview. No production changes.
+- First GitHub Actions run extracted 20 upcoming Kailash Ashram programmes, but 18 unrelated VVMVP source failures caused the job to stop before committing the dataset. Scraper exit handling has been corrected so successful sources can still be committed on a partial run. Await rerun and verify markers/registration buttons on optimization preview. No production changes.
