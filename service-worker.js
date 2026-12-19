@@ -1,19 +1,24 @@
 const CACHE_NAME = "aol-course-map-v24";
 const CACHE_PREFIX = "aol-course-map-";
 
+// Keep installation lightweight: large course datasets are cached after
+// first use rather than downloaded as part of service-worker installation.
 const CORE_ASSETS = [
   "/",
   "/index.html",
   "/manifest.json",
-  "/courses_for_map_final.json",
   "/ashrams.json",
-  "/ashram_programs.json",
   "/ashram-landmark.jpg",
   "/icons/icon-192.png",
   "/icons/icon-512.png"
 ];
 
 const CORE_ASSET_PATHS = new Set(CORE_ASSETS);
+const DATA_ASSET_PATHS = new Set([
+  "/courses_for_map_final.json",
+  "/ashram_programs.json",
+  "/india-boundary-simplified.geojson"
+]);
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -43,19 +48,35 @@ self.addEventListener("fetch", event => {
   // Do not cache third-party resources such as OpenStreetMap tiles or CDN scripts.
   if (requestUrl.origin !== self.location.origin) return;
 
-  // Cache only the app shell and its essential data/assets.
-  if (!CORE_ASSET_PATHS.has(requestUrl.pathname)) return;
+  // Large datasets use stale-while-revalidate: show the last cached copy
+  // immediately on repeat visits while refreshing it for the next visit.
+  if (DATA_ASSET_PATHS.has(requestUrl.pathname)) {
+    const refreshPromise = fetch(event.request).then(async response => {
+      if (response && response.ok && response.type !== "opaque") {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(event.request, response.clone());
+      }
+      return response;
+    });
+    event.waitUntil(refreshPromise.then(() => undefined).catch(() => undefined));
+    event.respondWith((async () => {
+      const cached = await caches.match(event.request);
+      if (cached) return cached;
+      return refreshPromise;
+    })());
+    return;
+  }
 
+  // App-shell assets remain network-first, with an offline cache fallback.
+  if (!CORE_ASSET_PATHS.has(requestUrl.pathname)) return;
   event.respondWith(
     (async () => {
       try {
         const response = await fetch(event.request);
-
         if (response && response.ok && response.type !== "opaque") {
           const cache = await caches.open(CACHE_NAME);
           await cache.put(event.request, response.clone());
         }
-
         return response;
       } catch (error) {
         const cached = await caches.match(event.request);
