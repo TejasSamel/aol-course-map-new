@@ -354,3 +354,11 @@
 - [x] Root/website HTML and service-worker copies synchronized; PWA cache v25.
 - [ ] Measure first-visit and repeat-visit load times on desktop/mobile; inspect network transfer size and CPU profile.
 - [ ] Next high-impact work: reduce the 5.74 MB course JSON payload, replace expensive runtime Turf boundary processing with a precomputed India-membership field/index without changing plotted records, and build markers in responsive batches.
+
+
+## Kailash Ashram Linktree integration — 19 December 2026
+- Added a source-specific adapter for `https://linktr.ee/KailashAshram`; it extracts programme headings and their `Program Registration` links, parses date ranges (including year-crossing ranges), and indexes upcoming AMP, Happiness Program and Sanyam listings.
+- Registration URLs are taken directly from Linktree; accommodation links are intentionally excluded. Records use the existing separate `ashram_programs.json` schema and map coordinates from `ashrams.json`.
+- Refresh is fail-safe: if Linktree fetch/parsing fails or no dated registration links are found, the prior Kailash Ashram records are retained and the Ashram status records the failure.
+- Added a daily GitHub Actions schedule, which exceeds the requested three-day refresh interval. The workflow still writes only the separate Ashram dataset on `optimization`; production is untouched.
+- Date parser patterns were checked against Dec 10–13, Dec 31–Jan 03, Jan 07–10 and Apr 28–May 02 labels. A live GitHub Actions scrape and browser/map verification are still pending.
