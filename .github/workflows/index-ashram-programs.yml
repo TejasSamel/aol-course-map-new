@@ -1,5 +1,9 @@
 name: Index Ashram Programs (separate dataset)
-# All curated Ashrams on the official VVMVP portal are indexed independently.
+# VVMVP Ashrams and the Kailash Ashram Linktree are indexed independently.
+on:
+  schedule:
+    - cron: '30 2 * * *' # Daily; safely exceeds the three-day refresh requirement
+
 on:
   push:
     branches:
@@ -43,7 +47,7 @@ jobs:
       - name: Refresh separate Ashram dataset
         shell: bash
         run: |
-          if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.scope }}" = "all" ]; then
+          if [ "${{ github.event_name }}" = "push" ] || [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.scope }}" = "all" ]; then
             python scrape_ashram_programs.py --all
           else
             python scrape_ashram_programs.py
