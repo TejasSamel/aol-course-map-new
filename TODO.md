@@ -288,3 +288,12 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Root/website HTML and service-worker copies synchronized; PWA cache v25.
 - [ ] Measure first-visit and repeat-visit load times on desktop/mobile; inspect network transfer size and CPU profile.
 - [ ] Next high-impact work: reduce the 5.74 MB course JSON payload, replace expensive runtime Turf boundary processing with a precomputed India-membership field/index without changing plotted records, and build markers in responsive batches.
+
+
+## Kailash Ashram Linktree integration — 19 December 2026
+- [x] Add Linktree-specific parser for Kailash Ashram programme and registration links.
+- [x] Exclude accommodation links from map programme records.
+- [x] Preserve previous Dharamshala records if Linktree fetch or parsing fails.
+- [x] Schedule the separate Ashram index refresh daily (08:00 IST).
+- [ ] Run the Linktree scraper and inspect every generated Dharamshala programme/date/registration URL.
+- [ ] Verify Kailash Ashram markers and popup registration links on the optimization preview.
