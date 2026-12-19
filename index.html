@@ -1715,7 +1715,6 @@
             const displacement = Math.hypot(x - baseX, y - baseY);
             const score = displacement + overlapArea * 250 + coversPin * 8000 + overflow * 20000;
             if (!best || score < best.score) best = { x, y, score, overlapArea, overflow };
-            if (best.overlapArea === 0 && best.overflow === 0) break;
           });
           if (best && best.overlapArea === 0 && best.overflow === 0 && best.score <= radius + 1) return;
         });
