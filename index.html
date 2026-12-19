@@ -2095,7 +2095,15 @@
       kolkata:[22.5726,88.3639], kollam:[8.8932,76.6141], kota:[25.2138,75.8648],
       kozhikode:[11.2588,75.7804], lucknow:[26.8467,80.9462], ludhiana:[30.9010,75.8573],
       madurai:[9.9252,78.1198], mangaluru:[12.9141,74.8560], meerut:[28.9845,77.7064],
-      mumbai:[19.0760,72.8777], mysuru:[12.2958,76.6394], mysore:[12.2958,76.6394],
+      mumbai:[19.0760,72.8777],
+      // Navi Mumbai localities: use locality-level centres so a search such
+      // as "Turbhe" can surface a course in nearby Ghansoli.
+      turbhe:[19.0783,73.0180], ghansoli:[19.1240,72.9990],
+      vashi:[19.0771,72.9986], koparkhairane:[19.1020,73.0000],
+      airoli:[19.1590,72.9986], sanpada:[19.0610,73.0120],
+      nerul:[19.0330,73.0197], belapur:[19.0160,73.0390],
+      seawoods:[19.0210,73.0160], juinagar:[19.0470,73.0170],
+      mysuru:[12.2958,76.6394], mysore:[12.2958,76.6394],
       nagpur:[21.1458,79.0882], nashik:[19.9975,73.7898], nellore:[14.4426,79.9865],
       noida:[28.5355,77.3910], panaji:[15.4909,73.8278], patna:[25.5941,85.1376],
       pondicherry:[11.9416,79.8083], puducherry:[11.9416,79.8083], pune:[18.5204,73.8567],
@@ -2223,6 +2231,12 @@
           if (!exact.length || includeNearbyDharamshalaAmps) {
             const centre = getSearchCityCentre(location);
             if (centre) {
+              const localityKeys = new Set([
+                "turbhe","ghansoli","vashi","koparkhairane","airoli","sanpada",
+                "nerul","belapur","seawoods","juinagar"
+              ]);
+              const isLocalitySearch = localityKeys.has(clean(location).toLowerCase());
+              const nearbyRadiusKm = includeNearbyDharamshalaAmps ? 50 : isLocalitySearch ? 10 : 50;
               const nearbyRanked = baseCandidates
                 .filter(entry => !courseMatchesSearchLocation(entry.course, location))
                 .filter(entry => !includeNearbyDharamshalaAmps || !entry.course.is_ashram_programme)
@@ -2230,7 +2244,7 @@
                   entry,
                   distance: distanceBetweenCoordinatesKm(centre[0], centre[1], entry.lat, entry.lng)
                 }))
-                .filter(item => Number.isFinite(item.distance) && item.distance <= 50)
+                .filter(item => Number.isFinite(item.distance) && item.distance <= nearbyRadiusKm)
                 .sort((a, b) => a.distance - b.distance);
               // Dharamshala AMP search shows every qualifying nearby
               // non-Ashram AMP; other fallback searches retain the top ten.
@@ -2274,7 +2288,7 @@
 
       scheduleCourseLabelLayout();
       document.getElementById("stats").textContent = usedNearbyFallback
-        ? `${shown} courses (nearby, within 50 km)`
+        ? `${shown} courses (including nearby, within ${clean(searchLocations[0]).toLowerCase() === "dharamshala" ? 50 : ["turbhe","ghansoli","vashi","koparkhairane","airoli","sanpada","nerul","belapur","seawoods","juinagar"].includes(clean(searchLocations[0]).toLowerCase()) ? 10 : 50} km)`
         : `${shown} of ${selectableCourseCount} programmes`;
 
       if ((searchTerm || smartSearch) && visibleLatLngs.length > 1) {
