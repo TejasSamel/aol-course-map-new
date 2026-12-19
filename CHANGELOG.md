@@ -333,3 +333,8 @@
 - [x] Raised the exact-search individual-label threshold from 25 to 40 results, so searches such as Sanyam (21) and Blessings (29) both retain their individual labels at India-wide zoom.
 - [x] Root/website HTML and service-worker copies synchronized; PWA cache v22.
 - [ ] Verify Blessings labels in browser; watch for overlap with other 26–40 result searches.
+
+
+## Blessing marker label — 2026-12-19
+- [x] Changed the displayed course label from `Blessings Program` to `Blessing` while retaining the existing `Blessings Program` category/grouping and search aliases.
+- [x] Root/website HTML and service-worker copies synchronized; PWA cache v23.
