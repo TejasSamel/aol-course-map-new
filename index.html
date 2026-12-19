@@ -57,12 +57,11 @@
 	  z-index: 1000;
 	  width: min(520px, calc(100vw - 28px));
 	  display: grid;
-	  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
 	  grid-template-areas:
-		"actions actions"
-		"search search"
-		"course-filter date-filter"
-		"count count"
+		"actions actions actions"
+		"search course-filter date-filter"
+		"count count count"
 		"credit credit credit";
 	  gap: 8px;
 	  align-items: center;
@@ -629,12 +628,11 @@
 		  width: calc(100vw - 20px);
 		  max-width: 520px;
 		  min-width: 0;
-		  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
 		  grid-template-areas:
-			"actions actions"
-			"search search"
-			"course-filter date-filter"
-			"count count"
+			"actions actions actions"
+			"search course-filter date-filter"
+			"count count count"
 			"credit credit credit";
 		  gap: 7px;
 		  background: transparent;
