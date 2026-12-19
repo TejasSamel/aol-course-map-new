@@ -261,3 +261,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Audit snapshot: 7,464 source records (6,900 regular + 564 Ashram); 6,814 classified for the map. Remaining 650 are the existing intentionally excluded/unknown titles (mainly Follow Up and Satsang); no data rows changed.
 - [x] Synchronize root/website HTML and service-worker files; PWA cache v21.
 - [ ] Browser-test representative terms from every mapped category, with and without a city/teacher modifier; verify excluded titles stay excluded by existing policy.
+
+
+## Course-label visibility adjustment — 2026-12-19
+- [x] Raised the exact-search individual-label threshold from 25 to 40 results, so searches such as Sanyam (21) and Blessings (29) both retain their individual labels at India-wide zoom.
+- [x] Root/website HTML and service-worker copies synchronized; PWA cache v22.
+- [ ] Verify Blessings labels in browser; watch for overlap with other 26–40 result searches.
