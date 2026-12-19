@@ -804,7 +804,27 @@
         bottom:calc(10px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px));
         width:auto;
         max-width:none;
+        display:grid;
+        grid-template-columns:minmax(0, 1fr);
+        grid-template-areas:
+          "actions"
+          "search"
+          "course-filter"
+          "date-filter"
+          "count"
+          "credit";
         gap:8px;
+      }
+      .top-panel .search-card,
+      .top-panel .course-filter-card,
+      .top-panel .date-filter-card {
+        width:100%;
+        min-width:0;
+      }
+      .top-panel .course-filter-trigger,
+      .top-panel .date-filter-trigger {
+        width:100%;
+        justify-content:space-between;
       }
       .search-card, .course-filter-trigger { height:56px; min-height:48px; }
       .search-row { gap:8px; padding:0 10px; }
