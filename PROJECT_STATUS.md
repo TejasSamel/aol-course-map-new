@@ -364,3 +364,9 @@ Use the user's exact instruction:
 ## Latest correction — city-scale course label density (19 December 2026)
 - Bengaluru search returned 582 programmes in the visible city extent. Individual labels cannot all be legible at that scale; therefore labels are hidden below zoom 15 while every course remains represented by its pin/marker-cluster count. Individual labels return at zoom 15+.
 - Root and website HTML are identical; root and website service workers are identical at cache v18. Verify city overview, cluster expansion and close-up labels on the optimization preview. Production untouched.
+
+
+## Search visibility correction — Sanyam (19 December 2026)
+- The optimization dataset has four Sanyam records, distributed across Shoranur-I (Kerala), Sonarpur (West Bengal), Ludhiana (East), and Gopalpur/Palampur (Himachal Pradesh). A global Sanyam search therefore spans multiple states rather than one city.
+- Small result sets (1–10 programmes) now show labels from zoom 5+, even across state-wide bounds. Larger sets retain the zoom-15 label threshold to avoid dense-city clutter.
+- Root/website HTML and service workers are synchronized at cache v19. Verify Sanyam and Bengaluru on preview. Production untouched.
