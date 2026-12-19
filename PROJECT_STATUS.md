@@ -383,3 +383,9 @@ Use the user's exact instruction:
 - This addresses the general class of bug where an unrecognised course name was mistaken for a city, including labels such as KYC/KYT, Medha/Utkarsha Yoga, Yoga subtypes and Sanyam. Existing explicit aliases (AMP, HP, Sahaj, IP, etc.) remain, with longest-match precedence. Sanyam level parsing retained.
 - Audit snapshot: 7,464 source records total (6,900 regular + 564 Ashram); 6,814 classified for map display. 650 remain excluded/unclassified under the existing map policy, primarily Follow Up and Satsang. No source rows altered.
 - Root/website HTML copies match; both service-worker copies match at cache v21. Browser verification across all categories is still pending. Production untouched.
+
+
+## Course-label visibility adjustment — 2026-12-19
+- [x] Raised the exact-search individual-label threshold from 25 to 40 results, so searches such as Sanyam (21) and Blessings (29) both retain their individual labels at India-wide zoom.
+- [x] Root/website HTML and service-worker copies synchronized; PWA cache v22.
+- [ ] Verify Blessings labels in browser; watch for overlap with other 26–40 result searches.
