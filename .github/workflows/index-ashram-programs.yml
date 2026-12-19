@@ -9,6 +9,7 @@ on:
     paths:
       - .github/workflows/index-ashram-programs.yml
       - scrape_ashram_programs.py
+      - requirements.txt
   workflow_dispatch:
     inputs:
       scope:
