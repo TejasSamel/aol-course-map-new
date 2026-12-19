@@ -347,3 +347,9 @@ Use the user's exact instruction:
 - Remaining work: validate generated event URLs against live official event pages, then browser-test Bodh Gaya's nine programme markers/cards and broader Ashram search/popup behaviour on the optimization preview.
 - The workbook snapshot contains 10 records starting on 18 Dec 2026, one starting on 19 Dec, and 553 with later start dates. Do not silently discard past-starting records; confirm the intended display policy separately.
 - Production repository and production site remain untouched.
+
+
+## Latest frontend adjustment — compact date labels (19 December 2026)
+- Permanent map labels now format ISO start dates as `D Mon` (example: `2026-12-26` → `26 Dec`).
+- Full dates in popups and share details are unchanged; only the small permanent marker label is shortened.
+- Root and website HTML copies are identical. Dense-area browser verification remains pending on the optimization preview. Production remains untouched.
