@@ -261,10 +261,9 @@
     color:#245b80;
   }
   .date-filter-trigger::before { display:none; }
-  .date-filter-trigger::after { display:none; }
+  .date-filter-trigger::after { display:block; content:"⌄"; color:#245b80; font-size:19px; line-height:1; margin-left:8px; }
   .date-filter-trigger[aria-expanded="true"] { border-color:#75add4; background:#eaf4fb; }
-  .date-filter-trigger:not(:empty) { position:relative; }
-  .date-filter-trigger[aria-expanded="true"]::after { display:block; content:""; }
+  .date-filter-trigger[aria-expanded="true"]::after { content:"⌃"; }
 
   .date-filter-menu { min-width:220px; }
   .date-filter-presets { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
@@ -886,7 +885,7 @@
       </div>
 
 	  <div class="course-filter-card date-filter-card" id="dateFilterCard" style="grid-area:date-filter">
-        <button id="dateFilterTrigger" class="course-filter-trigger date-filter-trigger" type="button" aria-label="Choose Date" aria-expanded="false" aria-controls="dateFilterMenu">Choose Date</button>
+        <button id="dateFilterTrigger" class="course-filter-trigger date-filter-trigger" type="button" aria-label="Dates" aria-expanded="false" aria-controls="dateFilterMenu">Dates</button>
         <div id="dateFilterMenu" class="course-filter-menu date-filter-menu" role="group" aria-label="Filter courses by date">
           <div class="course-filter-menu-header"><span>Show programmes</span><button id="clearDateFilter" class="course-filter-clear" type="button">Clear</button></div>
           <div class="date-filter-presets">
