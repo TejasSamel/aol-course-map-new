@@ -2116,26 +2116,41 @@
       }
 
       let dateRange = null;
+      let dateStartOnly = false;
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const addDays = (date, days) => { const next = new Date(date); next.setDate(next.getDate() + days); return next; };
-      if (/\btomorrow\b/.test(remaining)) {
+      const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+      const weekdayMatch = remaining.match(/\b(?:(starting|starts?|from)\s+)?(?:(next|coming|this)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
+      if (weekdayMatch) {
+        const prefix = weekdayMatch[1] || "";
+        const qualifier = weekdayMatch[2] || "";
+        const targetDay = weekdayNames.indexOf(weekdayMatch[3]);
+        let offset = (targetDay - today.getDay() + 7) % 7;
+        if (qualifier === "next") offset = offset === 0 ? 7 : offset + (offset < 7 ? 0 : 0);
+        else if (qualifier === "coming" || (!qualifier && offset === 0)) offset = offset || 7;
+        const targetDate = addDays(today, offset);
+        dateRange = { from: targetDate, to: targetDate };
+        dateStartOnly = !!prefix;
+        remaining = remaining.replace(weekdayMatch[0], " ");
+      }
+      if (!dateRange && /\btomorrow\b/.test(remaining)) {
         const d = addDays(today, 1); dateRange = { from: d, to: d };
         remaining = remaining.replace(/\btomorrow\b/, " ");
-      } else if (/\btoday\b/.test(remaining)) {
+      } else if (!dateRange && /\btoday\b/.test(remaining)) {
         dateRange = { from: today, to: today };
         remaining = remaining.replace(/\btoday\b/, " ");
-      } else if (/\bthis weekend\b/.test(remaining)) {
+      } else if (!dateRange && /\bthis weekend\b/.test(remaining)) {
         const daysToSaturday = (6 - today.getDay() + 7) % 7;
         const saturday = addDays(today, daysToSaturday);
         dateRange = { from: saturday, to: addDays(saturday, 1) };
         remaining = remaining.replace(/\bthis weekend\b/, " ");
-      } else if (/\bnext week\b/.test(remaining)) {
+      } else if (!dateRange && /\bnext week\b/.test(remaining)) {
         const daysToMonday = (8 - today.getDay()) % 7 || 7;
         const monday = addDays(today, daysToMonday);
         dateRange = { from: monday, to: addDays(monday, 6) };
         remaining = remaining.replace(/\bnext week\b/, " ");
-      } else if (/\bnext month\b/.test(remaining)) {
+      } else if (!dateRange && /\bnext month\b/.test(remaining)) {
         const first = new Date(today.getFullYear(), today.getMonth() + 1, 1);
         dateRange = { from: first, to: new Date(first.getFullYear(), first.getMonth() + 1, 0) };
         remaining = remaining.replace(/\bnext month\b/, " ");
@@ -2186,7 +2201,7 @@
       const location = locations.length ? locations.join(" or ") : "";
 
       if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length) return null;
-      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, location, locations, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, language, dateRange };
+      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, location, locations, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, language, dateRange, dateStartOnly };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -2345,7 +2360,10 @@
         if (smartSearch.dateRange) {
           const start = parseSearchDate(course.start_date);
           const end = parseSearchDate(course.end_date) || start;
-          if (!start || !end || end < smartSearch.dateRange.from || start > smartSearch.dateRange.to) return false;
+          if (!start || !end) return false;
+          if (smartSearch.dateStartOnly) {
+            if (start < smartSearch.dateRange.from || start > smartSearch.dateRange.to) return false;
+          } else if (end < smartSearch.dateRange.from || start > smartSearch.dateRange.to) return false;
         }
         const searchLocations = smartSearch.locations && smartSearch.locations.length
           ? smartSearch.locations
