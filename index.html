@@ -47,8 +47,8 @@
       isolation: isolate;
     }
 
-    /* Subtle globe-like depth: keep the map flat and interactive, while
-       softly shading the outer edges to suggest a curved surface. */
+    /* Stronger globe illusion without changing Leaflet's projection:
+       bright central face, curved-looking shaded rim, and soft edge falloff. */
     #map::after {
       content: "";
       position: absolute;
@@ -56,15 +56,15 @@
       z-index: 450;
       pointer-events: none;
       background:
-        radial-gradient(ellipse at 50% 46%,
-          rgba(255,255,255,0) 48%,
-          rgba(27,54,76,0.035) 72%,
-          rgba(18,39,58,0.15) 100%),
-        linear-gradient(180deg,
-          rgba(255,255,255,0.07) 0%,
-          rgba(255,255,255,0) 22%,
-          rgba(8,29,48,0.045) 100%);
-      box-shadow: inset 0 0 54px rgba(18,39,58,0.10);
+        radial-gradient(ellipse 68% 76% at 50% 45%,
+          rgba(255,255,255,0) 43%,
+          rgba(255,255,255,0.035) 53%,
+          rgba(24,48,68,0.10) 72%,
+          rgba(12,30,48,0.34) 100%),
+        radial-gradient(ellipse 72% 82% at 50% 43%,
+          rgba(255,255,255,0.10) 0%,
+          rgba(255,255,255,0) 66%);
+      box-shadow: inset 0 0 110px rgba(12,30,48,0.20);
     }
 	
 	.leaflet-popup-content {
