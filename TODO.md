@@ -221,3 +221,11 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Keep full dates in course popups and share details unchanged.
 - [x] Bump both service-worker caches to v16 so installed PWAs fetch the updated map labels.
 - [ ] Browser-test dense Ashram marker labels at multiple zoom levels on the optimization preview.
+
+
+## Dense-city course label layout — 2026-12-19
+- [x] Expand label placement search from a 90px/eight-direction search to a 240px/sixteen-direction orbit around each true pin.
+- [x] Prioritise dense local clusters so their labels are arranged first; keep all course pins at their source coordinates.
+- [x] Increase collision penalties and retain connector lines from displaced labels to their exact pins.
+- [x] Keep root and website HTML copies synchronized.
+- [ ] Browser-test dense Bengaluru and Bodh Gaya areas at multiple zoom levels; adjust spacing based on the actual preview.
