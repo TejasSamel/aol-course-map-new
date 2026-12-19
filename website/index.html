@@ -2130,8 +2130,8 @@
         if (qualifier === "next") offset = offset === 0 ? 7 : offset + (offset < 7 ? 0 : 0);
         else if (qualifier === "coming" || (!qualifier && offset === 0)) offset = offset || 7;
         const targetDate = addDays(today, offset);
-        dateRange = { from: targetDate, to: targetDate };
         dateStartOnly = !!prefix;
+        dateRange = { from: targetDate, to: dateStartOnly ? new Date(2099, 11, 31) : targetDate };
         remaining = remaining.replace(weekdayMatch[0], " ");
       }
       if (!dateRange && /\btomorrow\b/.test(remaining)) {
@@ -2172,7 +2172,8 @@
             let year = dateMatch[3] ? Number(dateMatch[3]) : today.getFullYear();
             let d = new Date(year, monthIndex2, Number(dateMatch[1]));
             if (!dateMatch[3] && d < today) d = new Date(year + 1, monthIndex2, Number(dateMatch[1]));
-            dateRange = { from: d, to: d };
+            dateStartOnly = /^(?:from|starting|starts?)\s+/i.test(dateMatch[0].trim());
+            dateRange = { from: d, to: dateStartOnly ? new Date(2099, 11, 31) : d };
             remaining = remaining.replace(dateMatch[0], " ");
           }
         }
