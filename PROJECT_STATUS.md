@@ -358,4 +358,4 @@ Use the user's exact instruction:
 ## Latest map layout work — dense city labels (19 December 2026)
 - The permanent label layout now searches a wider 240px orbit in 16 directions and places the most locally crowded areas first.
 - Collision and pin-cover penalties are stronger; displaced labels retain connector lines to their actual pins. Course coordinates and course data are unchanged.
-- Root and website HTML copies are synchronized. Dense-city browser verification remains pending on the optimization preview. Calendar proposal deferred; production untouched.
+- Root and website HTML copies are synchronized; both service-worker copies are synchronized at cache v17. Dense-city browser verification remains pending on the optimization preview. Calendar proposal deferred; production untouched.
