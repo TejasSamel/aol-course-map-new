@@ -2274,7 +2274,13 @@
           return distanceKm <= 25;
         }
       }
-      return cityText.includes(locationKey) || addressText.includes(locationKey);
+      // Match complete place-name tokens, not arbitrary substrings.
+      // For example, "Goa" must not match "Vadagaon" or another village name.
+      const normalizeLocationText = value => " " + clean(value).toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
+      const wantedLocation = normalizeLocationText(locationKey);
+      return normalizeLocationText(cityText).includes(wantedLocation) ||
+        normalizeLocationText(addressText).includes(wantedLocation);
     }
 
     // Approximate centres for common Indian cities. Used only when a requested
