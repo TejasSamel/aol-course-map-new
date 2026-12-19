@@ -1659,13 +1659,6 @@
         return found;
       };
       items.forEach(item => addToCells(pinCells, item, item.pin.x, item.pin.y));
-      const rings = [0, 22, 44, 66, 90];
-      const directions = [
-        [0, 0],
-        [0, -1], [1, -1], [1, 0], [1, 1],
-        [0, 1], [-1, 1], [-1, 0], [-1, -1]
-      ];
-
       // Arrange dense-city labels in a wider, even orbit around their real pins.
       // Place the most crowded neighbourhoods first so their labels get first choice.
       const nearbyPinCount = item => nearbyCells(
