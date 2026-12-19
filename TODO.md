@@ -228,4 +228,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Prioritise dense local clusters so their labels are arranged first; keep all course pins at their source coordinates.
 - [x] Increase collision penalties and retain connector lines from displaced labels to their exact pins.
 - [x] Keep root and website HTML copies synchronized.
+- [x] Bump both PWA caches to v17 so installed PWAs fetch the improved layout.
 - [ ] Browser-test dense Bengaluru and Bodh Gaya areas at multiple zoom levels; adjust spacing based on the actual preview.
