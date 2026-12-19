@@ -320,3 +320,10 @@
 - Root cause: the smart search parser treated the unrecognised token `Sanyam` as a location, so the location matcher rejected the programmes. Ashram Sanyam records were in the combined data but did not pass the search.
 - Added explicit Sanyam course-term parsing, including optional Level 1/2 matching, with support for additional location terms. Search matches both regular and Ashram programme titles.
 - Raised small-result label visibility threshold to 25. Root/website HTML and service-worker files synchronized; cache v20. Browser verification pending; production untouched.
+
+
+## 2026-12-19 — Catalogue-wide smart course search audit
+- Replaced reliance on a small hand-maintained alias list alone with a search-term index built at load time from every course's existing `classifyCourseTitle()` presentation label. The map's grouping taxonomy is now also the source of searchable course names.
+- Longest phrase wins across the existing aliases and dynamic catalogue labels, so a specific name such as `HP Youth` is not reduced to `HP`; remaining words continue through location/teacher/date parsing. Matched labels are filtered exactly.
+- Snapshot audit: 6,900 regular + 564 Ashram source records; 6,814 classified for display. 650 remain unclassified under the current intentional exclusions/unknown-title policy (594 Follow Up, 25 Satsang Weekly, and other excluded/unknown types). Source data unchanged.
+- Root and website HTML copies are identical; service-worker copies are identical at cache v21. Browser testing remains pending. Production untouched.
