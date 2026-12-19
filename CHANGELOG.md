@@ -276,3 +276,11 @@
 - Updated the all-Ashram workflow to publish the refreshed Ashram JSON to both repository root and the Cloudflare Pages `website/` output folder.
 - The workflow refreshes all curated Ashrams hosted on the VVMVP programme portal; other source types remain explicitly outstanding.
 - Workflow execution and browser verification are pending.
+
+
+## 19 December 2026 — Ashram Excel master correction
+- Generated a complete 564-record Ashram programme JSON from the re-uploaded workbook, including all 138 public `pushed_to_gws` records previously filtered out.
+- Confirmed the workbook contains nine Bodh Gaya records (four approved and five pushed_to_gws).
+- Expanded the frontend's allowed public status filter to include `pushed_to_gws`.
+- Bumped service-worker cache to v15.
+- Replacement JSON still needs to be copied to both repository paths and browser-tested.
