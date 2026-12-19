@@ -1692,17 +1692,20 @@
       // clickable labels into three readable columns. Pins stay at their
       // geographic positions; only their labels are repositioned.
       const activeSearch = clean(document.getElementById("searchInput")?.value).toLowerCase();
-      const isDharamshalaAshramView =
-        /dharamshala/.test(activeSearch) &&
-        items.every(item => {
-          const course = item.entry.course;
-          const venue = [course.ashram_name, course.address, course.venue, course.location, course.center_name, course.city]
-            .map(clean).join(" ");
-          return !!course.is_ashram_programme ||
-            /vvki art of living yoga and meditation centre|village gujrehra|kailash ashram/i.test(venue);
-        });
+      const ashramVenueItems = items.filter(item => {
+        const course = item.entry.course;
+        const venue = [course.ashram_name, course.address, course.venue, course.location, course.center_name, course.city]
+          .map(clean).join(" ");
+        return !!course.is_ashram_programme ||
+          /vvki art of living yoga and meditation centre|village gujrehra|kailash ashram/i.test(venue);
+      });
 
-      if (isDharamshalaAshramView || /kailash\s+ashram/.test(activeSearch)) {
+      // Group the Ashram's own courses even when the location search also
+      // returns nearby non-Ashram courses. Those other labels retain the
+      // normal collision-avoidance layout.
+      if ((/dharamshala/.test(activeSearch) && ashramVenueItems.length >= 5) ||
+          (/kailash\s+ashram/.test(activeSearch) && ashramVenueItems.length > 0)) {
+        const groupedItems = ashramVenueItems;
         const buckets = [
           { title: "HAPPINESS PROGRAMMES", test: item => getCoursePresentation(item.entry.course)?.category === "Happiness Program" },
           { title: "ADVANCE MEDITATION PROGRAMMES", test: item => getCoursePresentation(item.entry.course)?.category === "Advance Meditation Program" },
@@ -1710,7 +1713,7 @@
         ];
         const groups = buckets.map(bucket => ({
           title: bucket.title,
-          items: items.filter(bucket.test).sort((a, b) =>
+          items: groupedItems.filter(bucket.test).sort((a, b) =>
             clean(a.entry.course.start_date).localeCompare(clean(b.entry.course.start_date))
           )
         })).filter(group => group.items.length);
