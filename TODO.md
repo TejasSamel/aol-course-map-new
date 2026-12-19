@@ -183,3 +183,13 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify Ashram markers no longer appear as separate landmark icons.
 - [ ] Verify regular course search/counts still work and Ashram programmes are included in the combined programme count.
 - [ ] Verify non-approved/private Ashram records remain excluded.
+
+
+## All-Ashram programme feed — 2026-12-19
+- [x] Make official portal scraper output directly compatible with the map's Ashram programme adapter.
+- [x] Ensure the Ashram workflow refreshes both root and website JSON snapshots.
+- [ ] Run the all-Ashram workflow and inspect per-Ashram success/failure status.
+- [ ] Verify that every supported portal Ashram has its current public, approved upcoming programmes indexed.
+- [ ] Investigate non-VVMVP curated Ashram sources individually; do not claim complete coverage for those without a working source integration.
+- [ ] Confirm Bodh Gaya's missing programme cards now appear with official event URLs.
+- [ ] Browser-test all-Ashram search and map pins on the optimization preview.
