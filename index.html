@@ -1606,7 +1606,11 @@
       // A city view can contain hundreds of programmes. Keep all pins and
       // marker clusters visible, but reveal individual text labels only when
       // the user zooms in far enough for them to be useful.
-      const showIndividualLabels = map.getZoom() >= 15;
+      // A small exact search result set (e.g. Sanyam's four programmes
+      // across India) should remain discoverable even when its bounds span
+      // several states. Dense city-wide result sets still wait for close zoom.
+      const smallResultSet = activeMapMarkers && activeMapMarkers.size > 0 && activeMapMarkers.size <= 10;
+      const showIndividualLabels = map.getZoom() >= 15 || (smallResultSet && map.getZoom() >= 5);
       map.getContainer().classList.toggle("course-labels-hidden", !showIndividualLabels);
 
       // At country/region zoom, clusters represent groups of courses. Do not
