@@ -302,4 +302,4 @@
 ## 2026-12-19 — Improve dense-city course label arrangement
 - Expanded permanent label placement to search up to 240px around each pin in 16 directions, prioritising locally dense clusters and penalising label collisions and pin coverage more strongly.
 - Pins remain at their true coordinates; connector lines continue to identify each label's pin. No courses are intentionally hidden.
-- Root and website HTML copies are synchronized. Browser testing on the optimization preview remains pending. No calendar UI was added; production untouched.
+- Root and website HTML copies are synchronized and both service-worker caches are bumped to v17. Browser testing on the optimization preview remains pending. No calendar UI was added; production untouched.
