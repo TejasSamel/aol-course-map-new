@@ -146,4 +146,4 @@ These notes supersede older conflicting statements in this file:
 - Yearless Linktree ranges are assigned to the next plausible calendar occurrence; ranges crossing December/January roll the end date into the following year. Past events are omitted.
 - Linktree records use `record_id` values prefixed with `linktree:kailashashram:` and are merged into the separate Ashram dataset. A successful run replaces only this adapter's records; failures preserve the prior snapshot.
 - The index workflow is scheduled daily at 02:30 UTC (08:00 IST) and manually supports `--all`. It does not run the regular course refresh.
-- First live run and staging verification are still required. Do not treat the adapter as verified until its extracted records and registration destinations have been inspected.
+- First live run extracted 20 upcoming programme records. The job had 18 unrelated VVMVP source failures and did not commit the output; the scraper now returns success when at least one source refreshes, allowing valid updates to be committed while preserving failed sources. Verify the rerun output and staging before treating the feed as complete.
