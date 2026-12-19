@@ -1979,7 +1979,12 @@
 
       // Support alternative locations: "DSN in Pune or Nagpur".
       // Each city is checked independently and matching is OR-based.
-      const locationAliases = { gujrat: "gujarat", gujarath: "gujarat" };
+      const locationAliases = {
+        gujrat: "gujarat", gujarath: "gujarat",
+        "dharamshala ashram": "dharamshala",
+        "kailash ashram": "dharamshala",
+        kailash: "dharamshala"
+      };
       const locations = locationText
         .split(/\s+\bor\b\s+/i)
         .map(value => value.trim())
@@ -2013,7 +2018,7 @@
 
     function courseMatchesSearchLocation(course, location) {
       const cityText = clean(course.city).toLowerCase();
-      const addressText = [course.address, course.venue, course.location]
+      const addressText = [course.address, course.venue, course.location, course.center_name, course.ashram_name, course.ashram]
         .map(value => clean(value).toLowerCase()).join(" ")
         // Do not treat a district reference (for example "Indapur, Dist Pune")
         // as if the course were located in Pune city.
@@ -2051,7 +2056,7 @@
       bhopal:[23.2599,77.4126], bhubaneswar:[20.2961,85.8245], bikaner:[28.0229,73.3119],
       bilaspur:[22.0797,82.1391], chandigarh:[30.7333,76.7794], chennai:[13.0827,80.2707],
       coimbatore:[11.0168,76.9558], cuttack:[20.4625,85.8830], dehradun:[30.3165,78.0322],
-      delhi:[28.6139,77.2090], dhanbad:[23.7957,86.4304], dharwad:[15.4589,75.0078],
+      delhi:[28.6139,77.2090], dhanbad:[23.7957,86.4304], dharamshala:[32.2190,76.3234], dharwad:[15.4589,75.0078],
       dibrugarh:[27.4728,94.9120], durg:[21.1904,81.2849], erode:[11.3410,77.7172],
       faridabad:[28.4089,77.3178], firozabad:[27.1592,78.3957], gangtok:[27.3389,88.6065],
       gaya:[24.7955,84.9994], ghaziabad:[28.6692,77.4538], gorakhpur:[26.7606,83.3732],
