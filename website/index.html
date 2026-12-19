@@ -2258,7 +2258,7 @@
         );
       };
       ashramProgramRecords = (payload.records || []).filter(record =>
-        ["approved", "published", "active"].includes(clean(record.workflow_status).toLowerCase()) &&
+        ["approved", "published", "active", "pushed_to_gws"].includes(clean(record.workflow_status).toLowerCase()) &&
         clean(record.visibility).toLowerCase() === "public"
       ).flatMap(record => {
         const ashram = getAshram(record);
