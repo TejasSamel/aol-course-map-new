@@ -314,3 +314,9 @@
 - Verified the optimization course dataset contains four Sanyam records: Shoranur-I (Kerala), Sonarpur (West Bengal), Ludhiana (East), and Gopalpur/Palampur (Himachal Pradesh).
 - Adjusted label visibility: searches returning 1–10 programmes show labels from zoom 5+, while larger result sets still require zoom 15+ to protect city readability.
 - Root/website HTML and service workers are synchronized; PWA cache v19. Browser verification pending; production untouched.
+
+
+## 2026-12-19 — Fix Sanyam search parsing
+- Root cause: the smart search parser treated the unrecognised token `Sanyam` as a location, so the location matcher rejected the programmes. Ashram Sanyam records were in the combined data but did not pass the search.
+- Added explicit Sanyam course-term parsing, including optional Level 1/2 matching, with support for additional location terms. Search matches both regular and Ashram programme titles.
+- Raised small-result label visibility threshold to 25. Root/website HTML and service-worker files synchronized; cache v20. Browser verification pending; production untouched.
