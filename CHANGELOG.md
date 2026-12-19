@@ -303,3 +303,8 @@
 - Expanded permanent label placement to search up to 240px around each pin in 16 directions, prioritising locally dense clusters and penalising label collisions and pin coverage more strongly.
 - Pins remain at their true coordinates; connector lines continue to identify each label's pin. No courses are intentionally hidden.
 - Root and website HTML copies are synchronized and both service-worker caches are bumped to v17. Browser testing on the optimization preview remains pending. No calendar UI was added; production untouched.
+
+
+## 2026-12-19 — City overview readability correction
+- The 582-result Bengaluru view showed that hundreds of permanent text labels cannot fit legibly at city scale. Individual labels are now hidden below zoom 15; all underlying course pins remain in the marker cluster layer, so counts and zoom-to-expand behaviour remain available. Individual labels and their connector layout appear at zoom 15+.
+- Root/website HTML copies are identical; both service-worker copies are identical and cache v18. Browser verification remains pending. Production untouched.
