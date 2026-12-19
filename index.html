@@ -1833,9 +1833,7 @@
       if (matchedCourseTerm) {
         category = matchedCourseTerm.category;
         courseLabel = matchedCourseTerm.label;
-        const safeTerm = matchedCourseTerm.term.replace(/[.*+?^${}()|[\]\\]/g, "\\      let category = null;
-      let subtype = null;
-      for (const alias of aliases) {").replace(/\s+/g, "\\s+");
+        const safeTerm = matchedCourseTerm.term.split(" ").join("\\s+");
         remaining = remaining.replace(new RegExp("\\b" + safeTerm + "\\b", "i"), " ");
       }
 
