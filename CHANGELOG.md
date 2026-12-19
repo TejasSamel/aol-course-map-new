@@ -361,4 +361,4 @@
 - Registration URLs are taken directly from Linktree; accommodation links are intentionally excluded. Records use the existing separate `ashram_programs.json` schema and map coordinates from `ashrams.json`.
 - Refresh is fail-safe: if Linktree fetch/parsing fails or no dated registration links are found, the prior Kailash Ashram records are retained and the Ashram status records the failure.
 - Added a daily GitHub Actions schedule, which exceeds the requested three-day refresh interval. The workflow still writes only the separate Ashram dataset on `optimization`; production is untouched.
-- Date parser patterns were checked against Dec 10–13, Dec 31–Jan 03, Jan 07–10 and Apr 28–May 02 labels. A live GitHub Actions scrape and browser/map verification are still pending.
+- The first GitHub Actions run successfully extracted 20 upcoming Kailash Ashram programmes. The overall run failed because 18 other VVMVP Ashram sources returned empty/ambiguous payloads; this prevented the workflow commit step from running. A follow-up fix now permits successful source updates to commit when other sources fail. Browser/map verification remains pending.
