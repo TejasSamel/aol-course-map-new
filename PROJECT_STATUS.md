@@ -327,3 +327,13 @@ Use the user's exact instruction:
 - The Ashram workflow copies the refreshed JSON into `website/ashram_programs.json` so Cloudflare Pages receives the same all-Ashram snapshot.
 - Curated Ashram sources outside the VVMVP portal are not silently treated as scraped; they require source-specific integrations.
 - Workflow execution and final record counts are pending after this change. Production remains untouched.
+
+
+## Excel-master Ashram programme snapshot correction — 19 December 2026
+- User re-uploaded `Ashram_Programme_List_Dec_2026(2).xlsx`.
+- Its `Public Programme Events` sheet contains 564 rows: all 564 are public; 426 are `approved` and 138 are `pushed_to_gws`.
+- Bodh Gaya has 9 rows (4 approved + 5 pushed_to_gws). The previous 426-record JSON wrongly dropped the 138 pushed_to_gws records.
+- Generated a replacement JSON from the workbook with all 564 records and retained the workbook's event IDs, Ashram names, programme titles/types, dates, categories, mode, age, contacts and source keys.
+- Frontend status filter now accepts `pushed_to_gws` as well as approved/published/active.
+- Registration URL is still derived from Event ID using the VVMVP URL pattern; the workbook has no separate registration URL column and individual URLs have not been independently validated.
+- The replacement JSON must be installed as both root and `website/` `ashram_programs.json`; browser verification remains pending. Production untouched.
