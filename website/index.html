@@ -2212,19 +2212,34 @@
         searchLocations.forEach(location => {
           const exact = baseCandidates.filter(entry => courseMatchesSearchLocation(entry.course, location));
           let chosen = exact;
-          if (!exact.length) {
+          const includeNearbyDharamshalaAmps =
+            clean(location).toLowerCase() === "dharamshala" &&
+            smartSearch?.category === "Advance Meditation Program";
+
+          // For AMP in Dharamshala, retain every exact Ashram/venue match and
+          // also include non-Ashram AMP courses within 50 km of Dharamshala.
+          // Nearby results are additive here, not a fallback that replaces
+          // exact Ashram results.
+          if (!exact.length || includeNearbyDharamshalaAmps) {
             const centre = getSearchCityCentre(location);
             if (centre) {
-              chosen = baseCandidates
+              const nearbyRanked = baseCandidates
+                .filter(entry => !courseMatchesSearchLocation(entry.course, location))
+                .filter(entry => !includeNearbyDharamshalaAmps || !entry.course.is_ashram_programme)
                 .map(entry => ({
                   entry,
                   distance: distanceBetweenCoordinatesKm(centre[0], centre[1], entry.lat, entry.lng)
                 }))
                 .filter(item => Number.isFinite(item.distance) && item.distance <= 50)
-                .sort((a, b) => a.distance - b.distance)
-                .slice(0, 10)
+                .sort((a, b) => a.distance - b.distance);
+              // Dharamshala AMP search shows every qualifying nearby
+              // non-Ashram AMP; other fallback searches retain the top ten.
+              const nearby = (includeNearbyDharamshalaAmps ? nearbyRanked : nearbyRanked.slice(0, 10))
                 .map(item => item.entry);
-              if (chosen.length) usedNearbyFallback = true;
+              if (nearby.length) {
+                chosen = [...exact, ...nearby];
+                usedNearbyFallback = true;
+              }
             }
           }
           chosen.forEach(entry => {
