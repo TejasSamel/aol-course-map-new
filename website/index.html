@@ -1827,12 +1827,15 @@
       // Recognise established multi-word aliases first (e.g. "Sahaj Samadhi").
       // Then use labels derived from every classified catalogue record for
       // course names not explicitly listed here (e.g. KYC, KYT, Hatha Yoga).
+      const courseTermSource = remaining;
+      let matchedAliasLength = 0;
       for (const alias of aliases) {
         const term = [...alias.terms].sort((x, y) => y.length - x.length).find(item =>
           (" " + remaining + " ").includes(" " + item + " ")
         );
         if (term) {
           category = alias.category;
+          matchedAliasLength = term.length;
           if (category === "Intuition Process") {
             subtype = /(?:ip\s*junior|intuition process junior)$/.test(term) ? "IP Junior"
               : /(?:ip\s*kids|intuition process kids)$/.test(term) ? "IP Kids"
@@ -1844,16 +1847,16 @@
         }
       }
 
-      if (!category) {
-        const normalizedRemaining = remaining.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+      {
+        const normalizedSource = courseTermSource.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
         const matchedCourseTerm = knownCourseSearchTerms.find(item =>
-          (" " + normalizedRemaining + " ").includes(" " + item.term + " ")
+          (" " + normalizedSource + " ").includes(" " + item.term + " ")
         );
-        if (matchedCourseTerm) {
+        if (matchedCourseTerm && matchedCourseTerm.term.length >= matchedAliasLength) {
           category = matchedCourseTerm.category;
           courseLabel = matchedCourseTerm.label;
           const safeTerm = matchedCourseTerm.term.split(" ").join("\\s+");
-          remaining = remaining.replace(new RegExp("\\b" + safeTerm + "\\b", "i"), " ");
+          remaining = courseTermSource.replace(new RegExp("\\b" + safeTerm + "\\b", "i"), " ");
         }
       }
 
