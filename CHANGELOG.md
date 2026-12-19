@@ -295,5 +295,5 @@
 
 ## 2026-12-19 — Compact permanent map date labels
 - Changed course marker date labels from ISO `YYYY-MM-DD` to compact `D Mon` (for example, `26 Dec`) to reduce label width and collisions in dense areas.
-- Full date values in course popups and share details remain unchanged.
+- Full date values in course popups and share details remain unchanged. Bumped both synchronized service-worker caches to v16 so installed PWAs fetch the updated frontend.
 - Root and `website/index.html` are identical. Browser verification on the optimization preview remains pending. Production untouched.
