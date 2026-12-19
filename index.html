@@ -856,6 +856,7 @@
     const coursePresentationCache = new WeakMap();
     const courseSearchTextCache = new WeakMap();
     let knownTeacherSearchNames = [];
+    let knownCourseSearchTerms = [];
     let selectableCourseCount = 0;
     let markerCluster;
     let map;
@@ -1447,6 +1448,20 @@
         courseSearchTextCache.set(course, searchText);
       });
       knownTeacherSearchNames = [...teacherNames].sort((a, b) => b.length - a.length);
+
+      // Build searchable course names from the same title classifier that
+      // controls map grouping. Search therefore stays aligned with the full
+      // regular + Ashram programme catalogue.
+      const courseTerms = new Map();
+      allCourses.forEach(course => {
+        const presentation = getCoursePresentation(course);
+        if (!presentation || !presentation.label) return;
+        const normalized = clean(presentation.label).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+        if (normalized.length >= 2 && !courseTerms.has(normalized)) courseTerms.set(normalized, presentation);
+      });
+      knownCourseSearchTerms = [...courseTerms.entries()]
+        .map(([term, presentation]) => ({ term, category: presentation.category, label: presentation.label }))
+        .sort((a, b) => b.term.length - a.term.length);
     }
 
         // Safety filter for the currently published dataset. The build script also
@@ -1807,7 +1822,24 @@
 
       let category = null;
       let subtype = null;
-      for (const alias of aliases) {
+      let courseLabel = null;
+
+      // Match the catalogue labels before treating leftover words as a city.
+      // For example, "KYC in Pune" is a course + location query, not a city.
+      const normalizedRemaining = remaining.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+      const matchedCourseTerm = knownCourseSearchTerms.find(item =>
+        (" " + normalizedRemaining + " ").includes(" " + item.term + " ")
+      );
+      if (matchedCourseTerm) {
+        category = matchedCourseTerm.category;
+        courseLabel = matchedCourseTerm.label;
+        const safeTerm = matchedCourseTerm.term.replace(/[.*+?^${}()|[\]\\]/g, "\\      let category = null;
+      let subtype = null;
+      for (const alias of aliases) {").replace(/\s+/g, "\\s+");
+        remaining = remaining.replace(new RegExp("\\b" + safeTerm + "\\b", "i"), " ");
+      }
+
+      for (const alias of (category ? [] : aliases)) {
         const term = [...alias.terms].sort((x, y) => y.length - x.length).find(item =>
           (" " + remaining + " ").includes(" " + item + " ")
         );
@@ -1951,7 +1983,7 @@
       const location = locations.length ? locations.join(" or ") : "";
 
       if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length) return null;
-      return { category, subtype, vacationOnly, location, locations, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, language, dateRange };
+      return { category, subtype, courseLabel, vacationOnly, location, locations, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, language, dateRange };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -2069,6 +2101,10 @@
           const presentation = getCoursePresentation(course);
           if (!presentation || presentation.label !== smartSearch.subtype) return false;
         }
+        if (smartSearch.courseLabel) {
+          const presentation = getCoursePresentation(course);
+          if (!presentation || presentation.label !== smartSearch.courseLabel) return false;
+        }
         if (smartSearch.vacationOnly && !/\bvacation\b/i.test(clean(course.title))) return false;
         if (smartSearch.durationDays) {
           const durationPattern = new RegExp("\\b" + smartSearch.durationDays + "\\s*[- ]?\\s*days?\\b", "i");
@@ -2104,7 +2140,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.vacationOnly, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
