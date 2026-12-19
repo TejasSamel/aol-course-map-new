@@ -1845,15 +1845,15 @@
       }
 
       if (!category) {
-        const normalizedRemaining = remaining.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\\s+/g, " ").trim();
+        const normalizedRemaining = remaining.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
         const matchedCourseTerm = knownCourseSearchTerms.find(item =>
           (" " + normalizedRemaining + " ").includes(" " + item.term + " ")
         );
         if (matchedCourseTerm) {
           category = matchedCourseTerm.category;
           courseLabel = matchedCourseTerm.label;
-          const safeTerm = matchedCourseTerm.term.split(" ").join("\\\\s+");
-          remaining = remaining.replace(new RegExp("\\\\b" + safeTerm + "\\\\b", "i"), " ");
+          const safeTerm = matchedCourseTerm.term.split(" ").join("\\s+");
+          remaining = remaining.replace(new RegExp("\\b" + safeTerm + "\\b", "i"), " ");
         }
       }
 
