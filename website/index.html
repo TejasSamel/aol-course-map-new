@@ -1137,7 +1137,7 @@
       if (/^dsn\b/.test(t) || /\bdsn youth\b/.test(t)) return { category: "DSN", label: /youth/.test(t) ? "DSN Youth" : "DSN" };
       if (/^vtp\b|rural vtp/.test(t)) return { category: "VTP", label: /rural/.test(t) ? "Rural VTP" : "VTP" };
       if (/sanyam/.test(t)) return { category: /\blevel\s*2\b|\bsanyam\s*2\b/.test(t) ? "Sanyam 2" : "Sanyam 1", label: /\blevel\s*2\b|\bsanyam\s*2\b/.test(t) ? "Sanyam 2" : "Sanyam 1" };
-      if (/blessing/.test(t)) return { category: "Blessings Program", label: "Blessings Program" };
+      if (/blessing/.test(t)) return { category: "Blessings Program", label: "Blessing" };
       if (/wellness program|wp-su|quit\s*tobacco|tobacco cessation|quit\s*smoking/.test(t)) return { category: "Wellness Program", label: /substance|wp-su|rehab/.test(t) ? "Wellness – Substance Users" : /quit\s*tobacco|tobacco cessation|quit\s*smoking/.test(t) ? "Quit Tobacco" : "Wellness Program" };
       if (/eternity process/.test(t)) return { category: "Eternity", label: "Eternity" };
       if (/shakti kriya/.test(t)) return { category: "Shakti Kriya", label: "Shakti Kriya" };
