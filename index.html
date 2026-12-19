@@ -1824,20 +1824,10 @@
       let subtype = null;
       let courseLabel = null;
 
-      // Match the catalogue labels before treating leftover words as a city.
-      // For example, "KYC in Pune" is a course + location query, not a city.
-      const normalizedRemaining = remaining.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
-      const matchedCourseTerm = knownCourseSearchTerms.find(item =>
-        (" " + normalizedRemaining + " ").includes(" " + item.term + " ")
-      );
-      if (matchedCourseTerm) {
-        category = matchedCourseTerm.category;
-        courseLabel = matchedCourseTerm.label;
-        const safeTerm = matchedCourseTerm.term.split(" ").join("\\s+");
-        remaining = remaining.replace(new RegExp("\\b" + safeTerm + "\\b", "i"), " ");
-      }
-
-      for (const alias of (category ? [] : aliases)) {
+      // Recognise established multi-word aliases first (e.g. "Sahaj Samadhi").
+      // Then use labels derived from every classified catalogue record for
+      // course names not explicitly listed here (e.g. KYC, KYT, Hatha Yoga).
+      for (const alias of aliases) {
         const term = [...alias.terms].sort((x, y) => y.length - x.length).find(item =>
           (" " + remaining + " ").includes(" " + item + " ")
         );
@@ -1851,6 +1841,19 @@
           }
           remaining = remaining.replace(" " + term + " ", " ");
           break;
+        }
+      }
+
+      if (!category) {
+        const normalizedRemaining = remaining.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\\s+/g, " ").trim();
+        const matchedCourseTerm = knownCourseSearchTerms.find(item =>
+          (" " + normalizedRemaining + " ").includes(" " + item.term + " ")
+        );
+        if (matchedCourseTerm) {
+          category = matchedCourseTerm.category;
+          courseLabel = matchedCourseTerm.label;
+          const safeTerm = matchedCourseTerm.term.split(" ").join("\\\\s+");
+          remaining = remaining.replace(new RegExp("\\\\b" + safeTerm + "\\\\b", "i"), " ");
         }
       }
 
