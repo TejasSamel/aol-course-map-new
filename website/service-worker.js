@@ -1,4 +1,4 @@
-const CACHE_NAME = "aol-course-map-v20";
+const CACHE_NAME = "aol-course-map-v21";
 const CACHE_PREFIX = "aol-course-map-";
 
 const CORE_ASSETS = [
