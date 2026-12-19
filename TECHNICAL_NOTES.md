@@ -139,3 +139,11 @@ These notes supersede older conflicting statements in this file:
 - Both frontend copies and both service-worker copies must remain synchronized. Current cache name: `aol-course-map-v25`.
 - Remaining major costs are the Turf.js CDN payload, boundary dissolve and point-in-polygon filtering, full-record JSON parse, synchronous search-index preparation and creation of all marker objects/popups. Optimise these in measured, isolated steps; preserve the India boundary rule, complete search coverage, all source records and exact coordinates.
 - Do not claim a measured speedup until first-load and repeat-load timings have been captured on the optimization preview across desktop and mobile.
+
+
+## Kailash Ashram Linktree adapter — 2026-12-19
+- `scrape_ashram_programs.py` now has a dedicated Linktree adapter for the `Kailash Ashram` registry entry. It uses BeautifulSoup to associate programme headings with the following `Program Registration` anchor, and deliberately ignores the separate accommodation anchor.
+- Yearless Linktree ranges are assigned to the next plausible calendar occurrence; ranges crossing December/January roll the end date into the following year. Past events are omitted.
+- Linktree records use `record_id` values prefixed with `linktree:kailashashram:` and are merged into the separate Ashram dataset. A successful run replaces only this adapter's records; failures preserve the prior snapshot.
+- The index workflow is scheduled daily at 02:30 UTC (08:00 IST) and manually supports `--all`. It does not run the regular course refresh.
+- First live run and staging verification are still required. Do not treat the adapter as verified until its extracted records and registration destinations have been inspected.
