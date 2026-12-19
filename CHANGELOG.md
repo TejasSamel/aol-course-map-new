@@ -308,3 +308,9 @@
 ## 2026-12-19 — City overview readability correction
 - The 582-result Bengaluru view showed that hundreds of permanent text labels cannot fit legibly at city scale. Individual labels are now hidden below zoom 15; all underlying course pins remain in the marker cluster layer, so counts and zoom-to-expand behaviour remain available. Individual labels and their connector layout appear at zoom 15+.
 - Root/website HTML copies are identical; both service-worker copies are identical and cache v18. Browser verification remains pending. Production untouched.
+
+
+## 2026-12-19 — Keep small cross-country search results visible
+- Verified the optimization course dataset contains four Sanyam records: Shoranur-I (Kerala), Sonarpur (West Bengal), Ludhiana (East), and Gopalpur/Palampur (Himachal Pradesh).
+- Adjusted label visibility: searches returning 1–10 programmes show labels from zoom 5+, while larger result sets still require zoom 15+ to protect city readability.
+- Root/website HTML and service workers are synchronized; PWA cache v19. Browser verification pending; production untouched.
