@@ -272,3 +272,10 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ## Blessing marker label — 2026-12-19
 - [x] Changed the displayed course label from `Blessings Program` to `Blessing` while retaining the existing `Blessings Program` category/grouping and search aliases.
 - [x] Root/website HTML and service-worker copies synchronized; PWA cache v23.
+
+
+## Per-marker label visibility — 2026-12-19
+- [x] Removed the global result-count threshold. At zoom 5+, every course marker that is individually visible (not represented by a cluster) displays its own course/date label, regardless of whether the search returns 21, 29, 130 or more results.
+- [x] Markers still represented by a cluster retain the cluster count; their individual labels appear automatically once zooming separates them from the cluster.
+- [x] Root/website HTML and service-worker copies synchronized; PWA cache v24.
+- [ ] Browser-test Yoga (130 results), Blessing (29), Sanyam (21), and dense Bengaluru at multiple zoom levels.
