@@ -2232,7 +2232,9 @@
                 }))
                 .filter(item => Number.isFinite(item.distance) && item.distance <= 50)
                 .sort((a, b) => a.distance - b.distance)
-                .slice(0, includeNearbyDharamshalaAmps ? 10 : 10)
+                // Dharamshala AMP search should show every qualifying nearby
+                // non-Ashram AMP, not an arbitrary top-ten subset.
+                .slice(0, includeNearbyDharamshalaAmps ? undefined : 10)
                 .map(item => item.entry);
               if (nearby.length) {
                 chosen = [...exact, ...nearby];
