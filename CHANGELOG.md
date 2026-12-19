@@ -284,3 +284,10 @@
 - Expanded the frontend's allowed public status filter to include `pushed_to_gws`.
 - Bumped service-worker cache to v15.
 - Replacement JSON still needs to be copied to both repository paths and browser-tested.
+
+
+## 2026-12-19 — Verify Ashram Excel-master snapshot in optimization
+- Confirmed the root and `website/` Ashram JSON files are identical and contain all 564 public workbook rows (426 approved + 138 pushed_to_gws).
+- Confirmed Bodh Gaya has all nine records (four approved and five pushed_to_gws), all 564 records map to curated Ashram coordinates through the frontend aliases, and event IDs are unique.
+- Confirmed root/website HTML and service-worker copies are identical, the frontend accepts public `pushed_to_gws` records, and cache v15 precaches the Ashram JSON.
+- Live registration URL validation and browser testing on the optimization preview remain pending. No production repository or deployment was touched.
