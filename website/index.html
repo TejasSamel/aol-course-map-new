@@ -2042,6 +2042,14 @@
         // as if the course were located in Pune city.
         .replace(/\\bdist(?:rict)?\\s+pune\\b/g, " ");
 
+      // VVKI Art of Living Yoga and Meditation Centre is the Dharamshala
+      // Ashram venue, although its source city field says Gujrehra/Gopalpur/
+      // Palampur. Treat every course at this exact venue as Dharamshala.
+      if (locationKey === "dharamshala" &&
+          /vvki art of living yoga and meditation centre|village gujrehra/i.test(addressText + " " + cityText)) {
+        return true;
+      }
+
       // For Pune, coordinates take priority over broad source labels such as
       // "Pune district" or a city field that incorrectly names Lonavala as Pune.
       // This also includes suburb-labelled courses such as Kothrud and Baner.
