@@ -200,6 +200,17 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Confirm 426 approved + 138 pushed_to_gws; Bodh Gaya has all 9 rows.
 - [x] Generate a complete replacement JSON from the workbook.
 - [x] Update frontend to include public pushed_to_gws records.
-- [ ] Replace root and website Ashram JSON with the generated 564-record workbook snapshot.
-- [ ] Validate event registration URL pattern with sample workbook Event IDs.
-- [ ] Browser-test Bodh Gaya search and confirm all 9 programme markers/cards appear.
+- [x] Replace root and website Ashram JSON with the generated 564-record workbook snapshot; verified both files are identical and contain 564 records.
+- [ ] Validate event registration URL pattern against live official event pages; web access to the sample event pages was unavailable during the 19 Dec check.
+- [ ] Browser-test Bodh Gaya search and confirm all 9 programme markers/cards appear on the optimization preview.
+
+
+## Ashram Excel-master repository verification — 2026-12-19
+- [x] Confirm root and website `ashram_programs.json` are byte-identical (same Git blob SHA), with 564 records: 426 approved and 138 pushed_to_gws.
+- [x] Confirm all 9 Bodh Gaya records are present (4 approved + 5 pushed_to_gws).
+- [x] Confirm all 564 records resolve to a curated Ashram coordinate through the frontend alias map; 21 Ashram locations are represented.
+- [x] Confirm event IDs are unique across the 564-record snapshot.
+- [x] Confirm root and website HTML copies are identical and the frontend includes public `pushed_to_gws` records.
+- [x] Confirm root and website service workers are identical, cache version is v15, and `ashram_programs.json` is precached.
+- [ ] Validate generated registration URLs against live official event pages; the two sample URLs could not be opened with available web access.
+- [ ] Browser-test Bodh Gaya and other Ashram searches, map markers, popups and registration links on the optimization preview.
