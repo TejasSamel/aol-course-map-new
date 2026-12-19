@@ -337,3 +337,13 @@ Use the user's exact instruction:
 - Frontend status filter now accepts `pushed_to_gws` as well as approved/published/active.
 - Registration URL is still derived from Event ID using the VVMVP URL pattern; the workbook has no separate registration URL column and individual URLs have not been independently validated.
 - The replacement JSON must be installed as both root and `website/` `ashram_programs.json`; browser verification remains pending. Production untouched.
+
+
+## Latest verified handover — 2026-12-19 (Ashram Excel master)
+- The replacement workbook snapshot is already installed at both `ashram_programs.json` and `website/ashram_programs.json`; both files have the same Git blob SHA.
+- Verified 564 records: 426 `approved` and 138 `pushed_to_gws`; Bodh Gaya has all nine records (4 + 5).
+- All 564 records resolve to one of the 26 curated Ashram pins through the frontend alias map; 21 Ashram locations currently have programme records. Event IDs are unique.
+- Root and website HTML copies and service-worker copies are identical. Frontend accepts public `pushed_to_gws` and service-worker cache v15 includes the Ashram JSON.
+- Remaining work: validate generated event URLs against live official event pages, then browser-test Bodh Gaya's nine programme markers/cards and broader Ashram search/popup behaviour on the optimization preview.
+- The workbook snapshot contains 10 records starting on 18 Dec 2026, one starting on 19 Dec, and 553 with later start dates. Do not silently discard past-starting records; confirm the intended display policy separately.
+- Production repository and production site remain untouched.
