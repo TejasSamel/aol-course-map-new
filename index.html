@@ -1904,11 +1904,11 @@
     function parseCourseDate(value) {
       const text = clean(value);
       if (!text) return null;
-      const iso = text.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+      const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
       if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
-      const named = text.match(/^(\\d{1,2})\\s+([a-z]{3,9})\\s+(\\d{4})$/i);
+      const named = text.match(/^(\d{1,2})\s+([a-z]{3,9})\s+(\d{4})$/i);
       if (named) { const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"]; const m=months.indexOf(named[2].slice(0,3).toLowerCase()); if(m>=0)return new Date(Number(named[3]),m,Number(named[1])); }
-      const dmy = text.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+      const dmy = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
       if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
       return null;
     }
