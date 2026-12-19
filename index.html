@@ -1546,7 +1546,10 @@
           iconAnchor: [8, 8]
         });
         const marker = L.marker([lat, lng], { icon: markerIcon });
-        marker.bindPopup(createPopup(course), {
+        // Build popup HTML only when a visitor opens this marker. Most of the
+        // thousands of map markers are never opened, so eager popup creation
+        // needlessly increases initial CPU time and memory use.
+        marker.bindPopup(() => createPopup(course), {
           autoPan: false,
           keepInView: false,
           maxHeight: 360
