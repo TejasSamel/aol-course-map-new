@@ -135,10 +135,10 @@ MONTHS.update({name[:3].lower(): index for index, name in enumerate(
 
 def parse_linktree_dates(label: str, today):
     match = re.search(
-        r"\\b([A-Za-z]{3,9})\\s*(\\d{1,2})\\s*[-–]\\s*"
+        r"\b([A-Za-z]{3,9})\s*(\d{1,2})\s*[-–]\s*"
         r"(?:(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
         r"Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|"
-        r"Dec(?:ember)?)\\s*)?(\\d{1,2})\\b",
+        r"Dec(?:ember)?)\s*)?(\d{1,2})\b",
         label, re.I
     )
     if not match:
@@ -173,12 +173,12 @@ def scrape_kailash_linktree(session, target, now):
         if not registration:
             continue
         label, url = registration
-        if not url or not re.match(r"https?://(?:www\\.)?aolt\\.in/", url, re.I):
+        if not url or not re.match(r"https?://(?:www\.)?aolt\.in/", url, re.I):
             continue
         start_date, end_date = parse_linktree_dates(label, now.date())
         if end_date < now.date():
             continue
-        match = re.search(r"aolt\\.in/([^/?#]+)", url, re.I)
+        match = re.search(r"aolt\.in/([^/?#]+)", url, re.I)
         if not match:
             raise ValueError(f"Could not derive stable registration ID from {url}")
         event_id = match.group(1)
@@ -190,13 +190,13 @@ def scrape_kailash_linktree(session, target, now):
         lower_title = heading_text.casefold()
         if "happiness" in lower_title:
             course_type = "Happiness Program"
-            teacher = re.sub(r"^Happiness Program\\s*[-–:]?\\s*", "", heading_text, flags=re.I)
+            teacher = re.sub(r"^Happiness Program\s*[-–:]?\s*", "", heading_text, flags=re.I)
         elif "sanyam" in lower_title:
             course_type = "Sanyam 2" if "2" in lower_title else "Sanyam 1"
-            teacher = re.sub(r"^Sanyam\\s*[12]\\s*[-–:]?\\s*", "", heading_text, flags=re.I)
+            teacher = re.sub(r"^Sanyam\s*[12]\s*[-–:]?\s*", "", heading_text, flags=re.I)
         elif "amp" in lower_title:
             course_type = "Advance Meditation Program"
-            teacher = re.sub(r"^(?:Malayalam\\s+)?(?:Intensive\\s+)?AMP\\s*", "", heading_text, flags=re.I)
+            teacher = re.sub(r"^(?:Malayalam\s+)?(?:Intensive\s+)?AMP\s*", "", heading_text, flags=re.I)
         else:
             course_type = heading_text
             teacher = ""
