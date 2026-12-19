@@ -1618,14 +1618,12 @@
     function layoutCourseLabels() {
       if (!map || !courseMarkerEntries.length) return;
 
-      // A city view can contain hundreds of programmes. Keep all pins and
-      // marker clusters visible, but reveal individual text labels only when
-      // the user zooms in far enough for them to be useful.
-      // Exact course searches with up to 40 results (e.g. Sanyam or Blessings)
-      // should keep their individual labels visible across India. Larger,
-      // dense city-wide result sets still wait for close zoom.
-      const smallResultSet = activeMapMarkers && activeMapMarkers.size > 0 && activeMapMarkers.size <= 40;
-      const showIndividualLabels = map.getZoom() >= 15 || (smallResultSet && map.getZoom() >= 5);
+      // Show labels for every marker that is individually visible at the
+      // current zoom. Clustered markers keep their cluster count instead of
+      // competing labels; when a marker separates from its cluster, its own
+      // course/date label appears automatically. This works for any result
+      // count and every course family, not just small searches.
+      const showIndividualLabels = map.getZoom() >= 5;
       map.getContainer().classList.toggle("course-labels-hidden", !showIndividualLabels);
 
       // At country/region zoom, clusters represent groups of courses. Do not
