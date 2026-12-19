@@ -1666,8 +1666,28 @@
         [0, 1], [-1, 1], [-1, 0], [-1, -1]
       ];
 
-      // Stable ordering makes the layout predictable between map redraws.
-      items.sort((a, b) => a.pin.y - b.pin.y || a.pin.x - b.pin.x);
+      // Arrange dense-city labels in a wider, even orbit around their real pins.
+      // Place the most crowded neighbourhoods first so their labels get first choice.
+      const nearbyPinCount = item => nearbyCells(
+        pinCells, item.pin.x - 190, item.pin.y - 190,
+        item.pin.x + 190, item.pin.y + 190
+      ).size;
+      items.forEach(item => { item.localDensity = nearbyPinCount(item); });
+      items.sort((a, b) =>
+        b.localDensity - a.localDensity ||
+        a.pin.y - b.pin.y ||
+        a.pin.x - b.pin.x
+      );
+
+      // Sixteen directions and wider rings give labels room to form tidy rows
+      // around dense clusters instead of exhausting the old 90px search radius.
+      const rings = [0, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240];
+      const directions = [
+        [0, -1], [0.383, -0.924], [0.707, -0.707], [0.924, -0.383],
+        [1, 0], [0.924, 0.383], [0.707, 0.707], [0.383, 0.924],
+        [0, 1], [-0.383, 0.924], [-0.707, 0.707], [-0.924, 0.383],
+        [-1, 0], [-0.924, -0.383], [-0.707, -0.707], [-0.383, -0.924]
+      ];
 
       items.forEach(item => {
         const baseX = item.pin.x - item.width / 2;
@@ -1676,7 +1696,7 @@
 
         rings.forEach(radius => {
           directions.forEach(([dx, dy]) => {
-            if (radius === 0 && (dx !== 0 || dy !== 0)) return;
+            if (radius === 0 && (dx !== 0 || dy !== -1)) return;
             const x = baseX + dx * radius;
             const y = baseY + dy * radius;
             const leftOverflow = Math.max(0, 8 - x);
@@ -1686,10 +1706,10 @@
             const overflow = leftOverflow + rightOverflow + topOverflow + bottomOverflow;
 
             let overlapArea = 0;
-            const nearbyLabels = nearbyCells(placedCells, x, y, x + item.width, y + item.height);
+            const nearbyLabels = nearbyCells(placedCells, x - 3, y - 3, x + item.width + 3, y + item.height + 3);
             nearbyLabels.forEach(other => {
-              const overlapWidth = Math.max(0, Math.min(x + item.width, other.x + other.width) - Math.max(x, other.x));
-              const overlapHeight = Math.max(0, Math.min(y + item.height, other.y + other.height) - Math.max(y, other.y));
+              const overlapWidth = Math.max(0, Math.min(x + item.width + 5, other.x + other.width + 5) - Math.max(x - 5, other.x));
+              const overlapHeight = Math.max(0, Math.min(y + item.height + 5, other.y + other.height + 5) - Math.max(y - 5, other.y));
               overlapArea += overlapWidth * overlapHeight;
             });
 
@@ -1700,9 +1720,11 @@
             });
 
             const displacement = Math.hypot(x - baseX, y - baseY);
-            const score = displacement + overlapArea * 120 + coversPin * 5000 + overflow * 10000;
-            if (!best || score < best.score) best = { x, y, score };
+            const score = displacement + overlapArea * 250 + coversPin * 8000 + overflow * 20000;
+            if (!best || score < best.score) best = { x, y, score, overlapArea, overflow };
+            if (best.overlapArea === 0 && best.overflow === 0) break;
           });
+          if (best && best.overlapArea === 0 && best.overflow === 0 && best.score <= radius + 1) return;
         });
 
         item.x = best ? best.x : baseX;
