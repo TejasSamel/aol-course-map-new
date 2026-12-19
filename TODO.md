@@ -252,3 +252,12 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Keep small-result labels visible up to 25 matches; retain zoom-15 rule for larger city-wide result sets.
 - [x] Synchronize root/website frontend and service-worker copies; cache v20.
 - [ ] Browser-test Sanyam (all levels), Sanyam 1, Sanyam 2, and Sanyam in Pune on optimization preview.
+
+
+## Catalogue-wide course search audit — 2026-12-19
+- [x] Build searchable terms dynamically from the same `classifyCourseTitle()` presentation taxonomy used by the map, across regular and Ashram records.
+- [x] Resolve the longest course phrase before interpreting remaining words as city/location (prevents short aliases such as HP from swallowing HP Youth).
+- [x] Apply the matched presentation label as an exact subtype filter; retain existing Sanyam level parsing and teacher/location/date filters.
+- [x] Audit snapshot: 7,464 source records (6,900 regular + 564 Ashram); 6,814 classified for the map. Remaining 650 are the existing intentionally excluded/unknown titles (mainly Follow Up and Satsang); no data rows changed.
+- [x] Synchronize root/website HTML and service-worker files; PWA cache v21.
+- [ ] Browser-test representative terms from every mapped category, with and without a city/teacher modifier; verify excluded titles stay excluded by existing policy.
