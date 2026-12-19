@@ -2223,7 +2223,7 @@
           if (!exact.length || includeNearbyDharamshalaAmps) {
             const centre = getSearchCityCentre(location);
             if (centre) {
-              const nearby = baseCandidates
+              const nearbyRanked = baseCandidates
                 .filter(entry => !courseMatchesSearchLocation(entry.course, location))
                 .filter(entry => !includeNearbyDharamshalaAmps || !entry.course.is_ashram_programme)
                 .map(entry => ({
@@ -2231,10 +2231,10 @@
                   distance: distanceBetweenCoordinatesKm(centre[0], centre[1], entry.lat, entry.lng)
                 }))
                 .filter(item => Number.isFinite(item.distance) && item.distance <= 50)
-                .sort((a, b) => a.distance - b.distance)
-                // Dharamshala AMP search should show every qualifying nearby
-                // non-Ashram AMP, not an arbitrary top-ten subset.
-                .slice(0, includeNearbyDharamshalaAmps ? undefined : 10)
+                .sort((a, b) => a.distance - b.distance);
+              // Dharamshala AMP search shows every qualifying nearby
+              // non-Ashram AMP; other fallback searches retain the top ten.
+              const nearby = (includeNearbyDharamshalaAmps ? nearbyRanked : nearbyRanked.slice(0, 10))
                 .map(item => item.entry);
               if (nearby.length) {
                 chosen = [...exact, ...nearby];
