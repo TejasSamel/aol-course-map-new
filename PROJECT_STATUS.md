@@ -359,3 +359,8 @@ Use the user's exact instruction:
 - The permanent label layout now searches a wider 240px orbit in 16 directions and places the most locally crowded areas first.
 - Collision and pin-cover penalties are stronger; displaced labels retain connector lines to their actual pins. Course coordinates and course data are unchanged.
 - Root and website HTML copies are synchronized; both service-worker copies are synchronized at cache v17. Dense-city browser verification remains pending on the optimization preview. Calendar proposal deferred; production untouched.
+
+
+## Latest correction — city-scale course label density (19 December 2026)
+- Bengaluru search returned 582 programmes in the visible city extent. Individual labels cannot all be legible at that scale; therefore labels are hidden below zoom 15 while every course remains represented by its pin/marker-cluster count. Individual labels return at zoom 15+.
+- Root and website HTML are identical; root and website service workers are identical at cache v18. Verify city overview, cluster expansion and close-up labels on the optimization preview. Production untouched.
