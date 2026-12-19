@@ -57,13 +57,12 @@
 	  z-index: 1000;
 	  width: min(520px, calc(100vw - 28px));
 	  display: grid;
-	  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 48px;
 	  grid-template-areas:
-		"actions actions"
-		"search search"
-		"course-filter date-filter"
-		"count count"
-		"credit credit";
+		"actions actions actions"
+		"search course-filter date-filter"
+		"count count count"
+		"credit credit credit";
 	  gap: 8px;
 	  align-items: center;
 	  pointer-events: none;
@@ -232,7 +231,22 @@
     box-shadow:0 12px 30px rgba(15,23,42,.20);
   }
   .course-filter-menu.open { display:flex; flex-direction:column; }
-  .date-filter-trigger::before { content:"▦"; }
+  .date-filter-card { min-width:0; }
+  .date-filter-trigger {
+    width:48px; min-width:44px; height:58px; padding:0;
+    justify-content:center; gap:0; font-size:0;
+    border-radius:16px; background:#f1f7fc; border-color:#d5e5f1;
+    color:#245b80;
+  }
+  .date-filter-trigger::before {
+    content:"▦"; width:28px; height:28px; border-radius:9px;
+    background:#dcecf8; color:#245b80; font-size:18px; flex:0 0 28px;
+  }
+  .date-filter-trigger::after { display:none; }
+  .date-filter-trigger[aria-expanded="true"] { border-color:#75add4; background:#eaf4fb; }
+  .date-filter-trigger:not(:empty) { position:relative; }
+  .date-filter-trigger[aria-expanded="true"]::after { display:block; content:""; }
+
   .date-filter-menu { min-width:220px; }
   .date-filter-presets { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
   .date-filter-presets button, .date-filter-custom button { border:1px solid #dce6ef; border-radius:9px; background:#f8fafc; color:#344054; padding:9px 7px; font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
@@ -617,13 +631,12 @@
 		  width: calc(100vw - 20px);
 		  max-width: 520px;
 		  min-width: 0;
-		  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) 44px;
 		  grid-template-areas:
-			"actions actions"
-			"search search"
-			"course-filter date-filter"
-			"count count"
-			"credit credit";
+			"actions actions actions"
+			"search course-filter date-filter"
+			"count count count"
+			"credit credit credit";
 		  gap: 7px;
 		  background: transparent;
 		  padding: 0;
