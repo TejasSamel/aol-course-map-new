@@ -1189,11 +1189,22 @@
       const start = clean(startDate);
       if (!start) return "";
 
+      // Keep permanent map labels compact; the popup retains the full date.
+      const isoDate = start.match(/^(\\d{4})-(\\d{2})-(\\d{2})$/);
+      if (isoDate) {
+        const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        const monthIndex = Number(isoDate[2]) - 1;
+        const day = Number(isoDate[3]);
+        if (monthIndex >= 0 && monthIndex < 12 && day >= 1 && day <= 31) {
+          return `${day} ${months[monthIndex]}`;
+        }
+      }
+
       const startParts = start.split(" ");
       if (startParts.length >= 2) {
         return `${startParts[0]} ${startParts[1]}`;
       }
-
       return start;
     }
 
