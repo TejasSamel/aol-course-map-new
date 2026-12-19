@@ -2017,6 +2017,11 @@
     }
 
     function courseMatchesSearchLocation(course, location) {
+      // Treat the Ashram's public names as aliases for its city, even if a
+      // caller passes the full display name rather than the parsed city alias.
+      const locationKey = clean(location).toLowerCase().replace(/\\s+ashram$/i, "") === "kailash"
+        ? "dharamshala"
+        : clean(location).toLowerCase().replace(/\\s+ashram$/i, "");
       const cityText = clean(course.city).toLowerCase();
       const addressText = [course.address, course.venue, course.location, course.center_name, course.ashram_name, course.ashram]
         .map(value => clean(value).toLowerCase()).join(" ")
@@ -2027,7 +2032,7 @@
       // For Pune, coordinates take priority over broad source labels such as
       // "Pune district" or a city field that incorrectly names Lonavala as Pune.
       // This also includes suburb-labelled courses such as Kothrud and Baner.
-      if (location === "pune") {
+      if (locationKey === "pune") {
         const lat = Number(course.final_map_latitude);
         const lng = Number(course.final_map_longitude);
         if (Number.isFinite(lat) && Number.isFinite(lng)) {
@@ -2040,7 +2045,7 @@
           return distanceKm <= 25;
         }
       }
-      return cityText.includes(location) || addressText.includes(location);
+      return cityText.includes(locationKey) || addressText.includes(locationKey);
     }
 
     // Approximate centres for common Indian cities. Used only when a requested
