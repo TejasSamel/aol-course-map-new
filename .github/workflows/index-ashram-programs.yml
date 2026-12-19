@@ -3,8 +3,6 @@ name: Index Ashram Programs (separate dataset)
 on:
   schedule:
     - cron: '30 2 * * *' # Daily; safely exceeds the three-day refresh requirement
-
-on:
   push:
     branches:
       - optimization
@@ -43,7 +41,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install dependencies
-        run: python -m pip install requests
+        run: python -m pip install requests beautifulsoup4
       - name: Refresh separate Ashram dataset
         shell: bash
         run: |
