@@ -244,3 +244,11 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Retain zoom-15 threshold for larger city result sets to avoid hundreds of overlapping labels.
 - [x] Synchronize root/website frontend and service-worker files; cache v19.
 - [ ] Browser-test Sanyam global search and dense Bengaluru city search on the optimization preview.
+
+
+## Sanyam search correction — 2026-12-19
+- [x] Parse `Sanyam`, `Sanyam 1` and `Sanyam Level 1` as course terms, not locations.
+- [x] Match both regular-course and Ashram-programme records by course title; support optional Sanyam level and remaining location constraints.
+- [x] Keep small-result labels visible up to 25 matches; retain zoom-15 rule for larger city-wide result sets.
+- [x] Synchronize root/website frontend and service-worker copies; cache v20.
+- [ ] Browser-test Sanyam (all levels), Sanyam 1, Sanyam 2, and Sanyam in Pune on optimization preview.
