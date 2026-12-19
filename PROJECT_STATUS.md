@@ -410,3 +410,10 @@ Use the user's exact instruction:
 - [x] Root/website HTML and service-worker copies synchronized; PWA cache v25.
 - [ ] Measure first-visit and repeat-visit load times on desktop/mobile; inspect network transfer size and CPU profile.
 - [ ] Next high-impact work: reduce the 5.74 MB course JSON payload, replace expensive runtime Turf boundary processing with a precomputed India-membership field/index without changing plotted records, and build markers in responsive batches.
+
+
+## Kailash Ashram Linktree feed — 19 December 2026
+- Added a Linktree-specific scraper for Kailash Ashram, Dharamshala. It associates each programme heading with its `Program Registration` URL, ignores accommodation links, interprets yearless date ranges, and keeps only upcoming entries.
+- Successful refresh replaces only records with the `linktree:kailashashram:` identity prefix. On fetch or parse failure, previous records are preserved.
+- Ashram index workflow now runs daily at 08:00 IST and installs BeautifulSoup for parsing. Manual `--all` also includes the Linktree adapter.
+- Pending: first successful scheduled/manual run, inspect resulting Dharamshala record count and dates, then verify markers and registration buttons on optimization preview. No production changes.
