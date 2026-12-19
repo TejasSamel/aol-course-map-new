@@ -376,3 +376,10 @@ Use the user's exact instruction:
 - Root cause confirmed: `Sanyam` was parsed as a location because it was missing from smart course-term parsing. This prevented matching both regular and Ashram records.
 - `Sanyam`, `Sanyam 1` / `Sanyam Level 1`, and `Sanyam 2` / `Sanyam Level 2` now parse as course terms; additional city/location terms can still be applied.
 - Small-result label threshold is now 25. Root and website HTML copies are identical; both service-worker copies are identical at cache v20. Browser testing on optimization preview remains pending. Production untouched.
+
+
+## Latest search work — catalogue-wide course parsing (19 December 2026)
+- Search terms are now generated dynamically from the same `classifyCourseTitle()` labels used to group map markers, across regular and Ashram programmes. The parser chooses the longest matching phrase before interpreting remaining tokens as location/teacher/date modifiers; exact presentation-label filtering is applied.
+- This addresses the general class of bug where an unrecognised course name was mistaken for a city, including labels such as KYC/KYT, Medha/Utkarsha Yoga, Yoga subtypes and Sanyam. Existing explicit aliases (AMP, HP, Sahaj, IP, etc.) remain, with longest-match precedence. Sanyam level parsing retained.
+- Audit snapshot: 7,464 source records total (6,900 regular + 564 Ashram); 6,814 classified for map display. 650 remain excluded/unclassified under the existing map policy, primarily Follow Up and Satsang. No source rows altered.
+- Root/website HTML copies match; both service-worker copies match at cache v21. Browser verification across all categories is still pending. Production untouched.
