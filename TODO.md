@@ -193,3 +193,13 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Investigate non-VVMVP curated Ashram sources individually; do not claim complete coverage for those without a working source integration.
 - [ ] Confirm Bodh Gaya's missing programme cards now appear with official event URLs.
 - [ ] Browser-test all-Ashram search and map pins on the optimization preview.
+
+
+## Ashram Excel-master correction — 19 December 2026
+- [x] Read the re-uploaded workbook and confirm 564 public rows.
+- [x] Confirm 426 approved + 138 pushed_to_gws; Bodh Gaya has all 9 rows.
+- [x] Generate a complete replacement JSON from the workbook.
+- [x] Update frontend to include public pushed_to_gws records.
+- [ ] Replace root and website Ashram JSON with the generated 564-record workbook snapshot.
+- [ ] Validate event registration URL pattern with sample workbook Event IDs.
+- [ ] Browser-test Bodh Gaya search and confirm all 9 programme markers/cards appear.
