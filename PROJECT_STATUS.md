@@ -353,3 +353,9 @@ Use the user's exact instruction:
 - Permanent map labels now format ISO start dates as `D Mon` (example: `2026-12-26` → `26 Dec`).
 - Full dates in popups and share details are unchanged; only the small permanent marker label is shortened.
 - Root and website HTML copies are identical; both service-worker copies are identical and bumped to cache v16. Dense-area browser verification remains pending on the optimization preview. Production remains untouched.
+
+
+## Latest map layout work — dense city labels (19 December 2026)
+- The permanent label layout now searches a wider 240px orbit in 16 directions and places the most locally crowded areas first.
+- Collision and pin-cover penalties are stronger; displaced labels retain connector lines to their actual pins. Course coordinates and course data are unchanged.
+- Root and website HTML copies are synchronized. Dense-city browser verification remains pending on the optimization preview. Calendar proposal deferred; production untouched.
