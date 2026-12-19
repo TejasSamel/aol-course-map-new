@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
 import requests
+from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent
 REGISTRY_PATH = ROOT / "ashrams.json"
@@ -123,6 +124,123 @@ def load_dataset():
         raise RuntimeError(f"Refusing to overwrite unreadable dataset: {exc}") from exc
 
 
+
+MONTHS = {name.lower(): index for index, name in enumerate(
+    ["January", "February", "March", "April", "May", "June",
+     "July", "August", "September", "October", "November", "December"], 1)}
+MONTHS.update({name[:3].lower(): index for index, name in enumerate(
+    ["January", "February", "March", "April", "May", "June",
+     "July", "August", "September", "October", "November", "December"], 1)})
+
+
+def parse_linktree_dates(label: str, today):
+    match = re.search(
+        r"\\b([A-Za-z]{3,9})\\s*(\\d{1,2})\\s*[-–]\\s*"
+        r"(?:(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|"
+        r"Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|"
+        r"Dec(?:ember)?)\\s*)?(\\d{1,2})\\b",
+        label, re.I
+    )
+    if not match:
+        raise ValueError(f"Could not read programme dates from Linktree label: {label!r}")
+    start_month = MONTHS[match.group(1).lower()]
+    start_day = int(match.group(2))
+    end_month = MONTHS[(match.group(3) or match.group(1)).lower()]
+    end_day = int(match.group(4))
+    start_year = today.year + (1 if start_month < today.month else 0)
+    start_date = datetime(start_year, start_month, start_day).date()
+    end_year = start_year + (1 if end_month < start_month else 0)
+    end_date = datetime(end_year, end_month, end_day).date()
+    return start_date, end_date
+
+
+def scrape_kailash_linktree(session, target, now):
+    response = session.get(target["programs_url"], timeout=TIMEOUT)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    refreshed, seen = [], set()
+    headings = soup.find_all(["h2", "h3", "h4"])
+    for heading in headings:
+        heading_text = " ".join(heading.get_text(" ", strip=True).split())
+        registration = None
+        for node in heading.find_all_next(["a", "h2", "h3", "h4"]):
+            if node.name != "a":
+                break
+            label = " ".join(node.get_text(" ", strip=True).split())
+            if "program registration" in label.casefold():
+                registration = (label, node.get("href", "").strip())
+                break
+        if not registration:
+            continue
+        label, url = registration
+        if not url or not re.match(r"https?://(?:www\\.)?aolt\\.in/", url, re.I):
+            continue
+        start_date, end_date = parse_linktree_dates(label, now.date())
+        if end_date < now.date():
+            continue
+        match = re.search(r"aolt\\.in/([^/?#]+)", url, re.I)
+        if not match:
+            raise ValueError(f"Could not derive stable registration ID from {url}")
+        event_id = match.group(1)
+        record_id = f"linktree:kailashashram:{event_id}"
+        if record_id in seen:
+            continue
+        seen.add(record_id)
+
+        lower_title = heading_text.casefold()
+        if "happiness" in lower_title:
+            course_type = "Happiness Program"
+            teacher = re.sub(r"^Happiness Program\\s*[-–:]?\\s*", "", heading_text, flags=re.I)
+        elif "sanyam" in lower_title:
+            course_type = "Sanyam 2" if "2" in lower_title else "Sanyam 1"
+            teacher = re.sub(r"^Sanyam\\s*[12]\\s*[-–:]?\\s*", "", heading_text, flags=re.I)
+        elif "amp" in lower_title:
+            course_type = "Advance Meditation Program"
+            teacher = re.sub(r"^(?:Malayalam\\s+)?(?:Intensive\\s+)?AMP\\s*", "", heading_text, flags=re.I)
+        else:
+            course_type = heading_text
+            teacher = ""
+
+        date_label = f"{start_date.strftime('%d %B %Y')} – {end_date.strftime('%d %B %Y')}"
+        course_name = f"{heading_text} ({date_label})"
+        start_stamp = f"{start_date.isoformat()} 00:00"
+        end_stamp = f"{end_date.isoformat()} 23:59"
+        refreshed.append({
+            "record_id": record_id,
+            "event_id": event_id,
+            "ashram_id": "linktree:kailashashram",
+            "ashram_name": "Kailash Ashram, Dharamshala, Himachal Pradesh",
+            "ashram_slug": "kailashashram",
+            "city": target.get("city", "Dharamshala"),
+            "state": "Himachal Pradesh",
+            "address": "Village Gujrehra, Gopalpur, Palampur, Himachal Pradesh 176059, India",
+            "course_name": course_name,
+            "title": course_name,
+            "course_type": course_type,
+            "program": course_type,
+            "teacher_name": teacher,
+            "course_dates": {"start": start_stamp, "end": end_stamp},
+            "event_start": start_stamp,
+            "event_end": end_stamp,
+            "workflow_status": "approved",
+            "visibility": "public",
+            "registration_status": "active",
+            "registration_link": url,
+            "registration_url": url,
+            "source_url": target["programs_url"],
+            "ashram_page_url": target["programs_url"],
+            "program_code": "AMP" if "amp" in lower_title else "",
+            "category": course_type,
+            "mode": "residential",
+            "languages": [],
+            "contact": "",
+            "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        })
+    if not refreshed:
+        raise ValueError("No upcoming programme registration links with readable dates were found on Linktree")
+    return refreshed
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ashram", action="append", dest="ashrams")
@@ -151,6 +269,34 @@ def main():
 
     for target in targets:
         name, page_url = target["name"], target["programs_url"]
+        if "linktr.ee/kailashashram" in page_url.casefold():
+            try:
+                refreshed = scrape_kailash_linktree(session, target, now)
+                existing = [
+                    record for record in existing
+                    if not str(record.get("record_id", "")).startswith("linktree:kailashashram:")
+                ]
+                existing.extend(refreshed)
+                statuses[name] = {
+                    "status": "success",
+                    "source_url": page_url,
+                    "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "upcoming_public_approved_records": len(refreshed),
+                    "adapter": "linktree",
+                }
+                successes += 1
+                print(f"OK {name}: {len(refreshed)} upcoming public programmes from Linktree")
+            except Exception as exc:
+                failures += 1
+                statuses[name] = {
+                    "status": "failed_preserved_previous",
+                    "source_url": page_url,
+                    "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "error": str(exc),
+                }
+                print(f"FAIL {name}; previous records retained: {exc}", file=sys.stderr)
+            continue
+
         if not page_url.startswith(BASE_URL + "/"):
             statuses[name] = {
                 "status": "skipped_unsupported_source",
