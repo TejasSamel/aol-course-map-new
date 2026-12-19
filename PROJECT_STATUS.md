@@ -401,3 +401,12 @@ Use the user's exact instruction:
 - [x] Markers still represented by a cluster retain the cluster count; their individual labels appear automatically once zooming separates them from the cluster.
 - [x] Root/website HTML and service-worker copies synchronized; PWA cache v24.
 - [ ] Browser-test Yoga (130 results), Blessing (29), Sanyam (21), and dense Bengaluru at multiple zoom levels.
+
+
+## Map loading performance — 2026-12-19
+- [x] Defer course popup HTML generation until a marker is opened; avoids eagerly constructing thousands of unused popup strings/DOM contents.
+- [x] Keep large course/Ashram/boundary JSON files out of the service-worker install precache so app-shell installation is not held up by multi-megabyte data downloads.
+- [x] Use stale-while-revalidate for large same-origin datasets: cached data is returned immediately on repeat visits while the network refreshes the cache for the next visit; first visits still fetch normally.
+- [x] Root/website HTML and service-worker copies synchronized; PWA cache v25.
+- [ ] Measure first-visit and repeat-visit load times on desktop/mobile; inspect network transfer size and CPU profile.
+- [ ] Next high-impact work: reduce the 5.74 MB course JSON payload, replace expensive runtime Turf boundary processing with a precomputed India-membership field/index without changing plotted records, and build markers in responsive batches.
