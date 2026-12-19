@@ -219,4 +219,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ## Compact map date labels — 2026-12-19
 - [x] Change permanent course marker dates from ISO `YYYY-MM-DD` to compact `D Mon` (for example, `26 Dec`).
 - [x] Keep full dates in course popups and share details unchanged.
+- [x] Bump both service-worker caches to v16 so installed PWAs fetch the updated map labels.
 - [ ] Browser-test dense Ashram marker labels at multiple zoom levels on the optimization preview.
