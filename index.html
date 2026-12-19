@@ -397,6 +397,15 @@
       display: block; width: 100%; height: 100%; border-radius: 50%;
       object-fit: cover;
     }
+    .ashram-column-heading-icon { background: transparent; border: 0; }
+    .ashram-column-heading {
+      box-sizing: border-box; width: 100%; padding: 7px 5px;
+      border-radius: 9px; border: 1px solid #d5e3ef;
+      background: rgba(255,255,255,.97); color: #174a78;
+      box-shadow: 0 2px 7px rgba(15,23,42,.16);
+      font-size: 10px; line-height: 1.15; font-weight: 850;
+      text-align: center; white-space: normal;
+    }
     .leaflet-tooltip.ashram-landmark-tooltip {
       border: 1px solid #c9ddf2; border-radius: 8px; padding: 5px 8px;
       color: #174a78; background: rgba(255,255,255,.97);
@@ -1683,11 +1692,21 @@
       // clickable labels into three readable columns. Pins stay at their
       // geographic positions; only their labels are repositioned.
       const activeSearch = clean(document.getElementById("searchInput")?.value).toLowerCase();
-      if (/dharamshala\s+ashram|kailash\s+ashram/.test(activeSearch)) {
+      const isDharamshalaAshramView =
+        /dharamshala/.test(activeSearch) &&
+        items.every(item => {
+          const course = item.entry.course;
+          const venue = [course.ashram_name, course.address, course.venue, course.location, course.center_name, course.city]
+            .map(clean).join(" ");
+          return !!course.is_ashram_programme ||
+            /vvki art of living yoga and meditation centre|village gujrehra|kailash ashram/i.test(venue);
+        });
+
+      if (isDharamshalaAshramView || /kailash\s+ashram/.test(activeSearch)) {
         const buckets = [
-          { title: "Happiness Programmes", test: item => getCoursePresentation(item.entry.course)?.category === "Happiness Program" },
-          { title: "AMP Programmes", test: item => getCoursePresentation(item.entry.course)?.category === "Advance Meditation Program" },
-          { title: "Other Programmes", test: item => !["Happiness Program", "Advance Meditation Program"].includes(getCoursePresentation(item.entry.course)?.category) }
+          { title: "HAPPINESS PROGRAMMES", test: item => getCoursePresentation(item.entry.course)?.category === "Happiness Program" },
+          { title: "ADVANCE MEDITATION PROGRAMMES", test: item => getCoursePresentation(item.entry.course)?.category === "Advance Meditation Program" },
+          { title: "OTHER PROGRAMMES", test: item => !["Happiness Program", "Advance Meditation Program"].includes(getCoursePresentation(item.entry.course)?.category) }
         ];
         const groups = buckets.map(bucket => ({
           title: bucket.title,
@@ -1695,34 +1714,47 @@
             clean(a.entry.course.start_date).localeCompare(clean(b.entry.course.start_date))
           )
         })).filter(group => group.items.length);
-        const gap = 14;
-        const sidePad = 12;
-        const colWidth = Math.max(150, (mapSize.x - sidePad * 2 - gap * (groups.length - 1)) / groups.length);
-        const maxRows = Math.max(...groups.map(group => group.items.length));
-        const rowGap = 7;
-        const availableHeight = Math.max(240, mapSize.y - 150);
-        const totalRowsHeight = Math.min(availableHeight, maxRows * 48 + (maxRows - 1) * rowGap);
-        const rowHeight = maxRows > 1 ? Math.min(48, (totalRowsHeight - (maxRows - 1) * rowGap) / maxRows) : 48;
+
+        const sidePad = 14;
+        const gap = 12;
+        const colWidth = (mapSize.x - sidePad * 2 - gap * (groups.length - 1)) / groups.length;
+        const headerY = 18;
+        const firstRowY = 62;
+        const rowGap = 5;
+        const rowStep = Math.max(39, Math.min(48, (mapSize.y - firstRowY - 26) / Math.max(...groups.map(g => g.items.length))));
         groups.forEach((group, columnIndex) => {
           const left = sidePad + columnIndex * (colWidth + gap);
+          const centerX = left + colWidth / 2;
+          const headerIcon = L.divIcon({
+            className: "ashram-column-heading-icon",
+            html: '<div class="ashram-column-heading">' + escapeHtml(group.title) + '</div>',
+            iconSize: [colWidth, 30],
+            iconAnchor: [colWidth / 2, 0]
+          });
+          L.marker(map.containerPointToLatLng([centerX, headerY]), {
+            icon: headerIcon, interactive: false, keyboard: false, zIndexOffset: 1200
+          }).addTo(courseLabelConnectors);
+
           group.items.forEach((item, rowIndex) => {
-            const x = left + colWidth / 2;
-            const y = 82 + rowIndex * (rowHeight + rowGap);
+            const x = centerX;
+            const y = firstRowY + rowIndex * (rowStep + rowGap);
             item.tooltip.setLatLng(map.containerPointToLatLng([x, y + item.height]));
             item.x = x - item.width / 2;
             item.y = y;
             const element = item.tooltip.getElement();
             if (element) {
-              element.style.maxWidth = Math.max(120, colWidth - 8) + "px";
+              element.style.maxWidth = Math.max(105, colWidth - 8) + "px";
               element.style.whiteSpace = "normal";
               element.style.textAlign = "center";
+              element.style.pointerEvents = "auto";
+              element.style.cursor = "pointer";
               element.title = clean(item.entry.course.title);
             }
             L.polyline([
               item.entry.marker.getLatLng(),
               map.containerPointToLatLng([x, y + item.height + 5])
             ], {
-              color: "#64748b", weight: 1, opacity: 0.42, interactive: false
+              color: "#64748b", weight: 1, opacity: 0.34, interactive: false
             }).addTo(courseLabelConnectors);
           });
         });
