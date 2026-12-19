@@ -60,7 +60,8 @@
 	  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 	  grid-template-areas:
 		"actions actions"
-		"search course-filter"
+		"search search"
+		"course-filter date-filter"
 		"count count"
 		"credit credit";
 	  gap: 8px;
@@ -231,6 +232,16 @@
     box-shadow:0 12px 30px rgba(15,23,42,.20);
   }
   .course-filter-menu.open { display:flex; flex-direction:column; }
+  .date-filter-trigger::before { content:"▦"; }
+  .date-filter-menu { min-width:220px; }
+  .date-filter-presets { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .date-filter-presets button, .date-filter-custom button { border:1px solid #dce6ef; border-radius:9px; background:#f8fafc; color:#344054; padding:9px 7px; font:inherit; font-size:12px; font-weight:650; cursor:pointer; }
+  .date-filter-presets button.active { background:#eaf4ff; border-color:#8fc2ec; color:#155b91; }
+  .date-filter-custom { display:grid; gap:7px; margin-top:12px; padding-top:10px; border-top:1px solid #edf0f4; }
+  .date-filter-custom > span { font-size:12px; font-weight:750; color:#344054; }
+  .date-filter-custom label { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:#667085; }
+  .date-filter-custom input { min-width:0; width:145px; padding:6px; border:1px solid #d9e1ea; border-radius:7px; font:inherit; color:#344054; }
+  .date-filter-custom button { background:#1d7ed0; border-color:#1d7ed0; color:#fff; }
   .course-filter-menu-header {
     display:flex; align-items:center; justify-content:space-between; gap:8px;
     padding:3px 4px 9px; color:#344054; font-size:12px; font-weight:700;
@@ -841,7 +852,22 @@
         </div>
       </div>
 
-	  <div class="map-actions">
+	  <div class="course-filter-card date-filter-card" id="dateFilterCard" style="grid-area:date-filter">
+        <button id="dateFilterTrigger" class="course-filter-trigger date-filter-trigger" type="button" aria-label="Date filter" aria-expanded="false" aria-controls="dateFilterMenu">Date</button>
+        <div id="dateFilterMenu" class="course-filter-menu date-filter-menu" role="group" aria-label="Filter courses by date">
+          <div class="course-filter-menu-header"><span>Show programmes</span><button id="clearDateFilter" class="course-filter-clear" type="button">Clear</button></div>
+          <div class="date-filter-presets">
+            <button type="button" data-date-preset="all">All dates</button><button type="button" data-date-preset="today">Today</button>
+            <button type="button" data-date-preset="week">This week</button><button type="button" data-date-preset="next-week">Next week</button>
+            <button type="button" data-date-preset="month">This month</button><button type="button" data-date-preset="next-3-months">Next 3 months</button>
+          </div>
+          <div class="date-filter-custom"><span>Custom date range</span>
+            <label>From <input id="dateFilterFrom" type="date"></label><label>To <input id="dateFilterTo" type="date"></label>
+            <button id="applyCustomDateFilter" type="button">Apply dates</button>
+          </div>
+        </div>
+      </div>
+      <div class="map-actions">
 		<div class="map-action">
 		  <button class="map-action-btn" onclick="goToMyLocation()" title="Near Me">
 			<span class="near-me-blue-dot"></span>
@@ -862,6 +888,7 @@
     let allCourses = [];
     // Presentation-only selection state. Source course records are never rewritten.
     let selectedCourseCategories = new Set();
+    let activeDateFilter = null;
     const coursePresentationCache = new WeakMap();
     const courseSearchTextCache = new WeakMap();
     let knownTeacherSearchNames = [];
@@ -1874,6 +1901,43 @@
       });
     }
 
+    function parseCourseDate(value) {
+      const text = clean(value);
+      if (!text) return null;
+      const iso = text.match(/^(\\d{4})-(\\d{1,2})-(\\d{1,2})/);
+      if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+      const named = text.match(/^(\\d{1,2})\\s+([a-z]{3,9})\\s+(\\d{4})$/i);
+      if (named) { const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"]; const m=months.indexOf(named[2].slice(0,3).toLowerCase()); if(m>=0)return new Date(Number(named[3]),m,Number(named[1])); }
+      const dmy = text.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+      if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+      return null;
+    }
+    function getPresetDateRange(preset) {
+      const from = new Date(); from.setHours(0,0,0,0);
+      const endWeek = new Date(from); endWeek.setDate(from.getDate() + (7 - (from.getDay() || 7)));
+      if (preset === "today") return { from, to: from };
+      if (preset === "week") return { from, to: endWeek };
+      if (preset === "next-week") { const start=new Date(endWeek); start.setDate(start.getDate()+1); const to=new Date(start); to.setDate(to.getDate()+6); return {from:start,to}; }
+      if (preset === "month") return { from, to:new Date(from.getFullYear(),from.getMonth()+1,0) };
+      if (preset === "next-3-months") return { from, to:new Date(from.getFullYear(),from.getMonth()+3,from.getDate()) };
+      return null;
+    }
+    function dateFilterMatches(course) {
+      if (!activeDateFilter) return true;
+      const start=parseCourseDate(course.start_date), end=parseCourseDate(course.end_date)||start;
+      return !!start && !!end && start <= activeDateFilter.to && end >= activeDateFilter.from;
+    }
+    function updateDateFilterLabel() {
+      const trigger=document.getElementById("dateFilterTrigger"); if(!trigger)return;
+      trigger.textContent=activeDateFilter ? activeDateFilter.label : "Date";
+      document.querySelectorAll("[data-date-preset]").forEach(button=>button.classList.toggle("active",!!activeDateFilter && button.dataset.datePreset===activeDateFilter.preset));
+    }
+    function applyDatePreset(preset) {
+      const range=getPresetDateRange(preset);
+      activeDateFilter=range ? {...range,preset,label:({today:"Today",week:"This week","next-week":"Next week",month:"This month","next-3-months":"Next 3 months"})[preset]} : null;
+      updateDateFilterLabel(); renderMarkers();
+    }
+
     function parseSearchDate(value) {
       const text = clean(value);
       const match = text.match(/^(\d{1,2})\s+([a-z]{3,9})\s+(\d{4})$/i);
@@ -2272,7 +2336,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
@@ -2305,6 +2369,7 @@
           if (!entry.course.is_ashram_programme && !isKnownDharamshalaAshramVenue) return false;
         }
         if (!courseMatches(entry.course, searchTerm, smartSearch, searchLocations.length > 0)) return false;
+        if (!dateFilterMatches(entry.course)) return false;
         const presentation = getCoursePresentation(entry.course);
         if (!presentation) return false;
         if (selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return false;
@@ -2464,6 +2529,8 @@
       document.getElementById("searchInput").value = "";
       closeCitySuggestions();
       selectedCourseCategories.clear();
+      activeDateFilter = null;
+      updateDateFilterLabel();
       const menu = document.getElementById("courseFilterMenu");
       const trigger = document.getElementById("courseFilterTrigger");
       if (menu) menu.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
@@ -2590,6 +2657,14 @@
           const searchCard = document.querySelector(".search-card");
           if (searchCard && !searchCard.contains(event.target)) closeCitySuggestions();
         });
+
+        const dateFilterTrigger=document.getElementById("dateFilterTrigger");
+        const dateFilterMenu=document.getElementById("dateFilterMenu");
+        dateFilterTrigger.addEventListener("click",()=>{const open=dateFilterMenu.classList.toggle("open");document.getElementById("dateFilterCard").classList.toggle("menu-open",open);dateFilterTrigger.setAttribute("aria-expanded",String(open));});
+        dateFilterMenu.querySelectorAll("[data-date-preset]").forEach(button=>button.addEventListener("click",()=>{applyDatePreset(button.dataset.datePreset);dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");}));
+        document.getElementById("clearDateFilter").addEventListener("click",()=>{applyDatePreset("all");document.getElementById("dateFilterFrom").value="";document.getElementById("dateFilterTo").value="";});
+        document.getElementById("applyCustomDateFilter").addEventListener("click",()=>{const from=parseCourseDate(document.getElementById("dateFilterFrom").value),to=parseCourseDate(document.getElementById("dateFilterTo").value);if(!from||!to||to<from){alert("Please choose a valid date range.");return;}activeDateFilter={from,to,preset:"custom",label:"Custom dates"};updateDateFilterLabel();renderMarkers();dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");});
+        document.addEventListener("click",event=>{const card=document.getElementById("dateFilterCard");if(card&&!card.contains(event.target)){dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");}});
 
         const courseFilterTrigger = document.getElementById("courseFilterTrigger");
         const courseFilterMenu = document.getElementById("courseFilterMenu");
