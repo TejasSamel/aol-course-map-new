@@ -421,7 +421,8 @@ def main():
         f"Finished: {successes} Ashrams refreshed, {skipped} skipped, "
         f"{failures} failures; {len(dataset['records'])} total records."
     )
-    return 1 if failures else 0
+    # Commit successful source updates even when unrelated Ashrams fail; their previous snapshots remain intact.
+    return 1 if failures and not successes else 0
 
 
 if __name__ == "__main__":
