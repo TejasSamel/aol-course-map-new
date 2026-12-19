@@ -214,3 +214,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Confirm root and website service workers are identical, cache version is v15, and `ashram_programs.json` is precached.
 - [ ] Validate generated registration URLs against live official event pages; the two sample URLs could not be opened with available web access.
 - [ ] Browser-test Bodh Gaya and other Ashram searches, map markers, popups and registration links on the optimization preview.
+
+
+## Compact map date labels — 2026-12-19
+- [x] Change permanent course marker dates from ISO `YYYY-MM-DD` to compact `D Mon` (for example, `26 Dec`).
+- [x] Keep full dates in course popups and share details unchanged.
+- [ ] Browser-test dense Ashram marker labels at multiple zoom levels on the optimization preview.
