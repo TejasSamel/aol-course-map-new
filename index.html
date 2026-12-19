@@ -875,9 +875,9 @@
             <button type="button" data-date-preset="week">This week</button><button type="button" data-date-preset="next-week">Next week</button>
             <button type="button" data-date-preset="month">This month</button><button type="button" data-date-preset="next-3-months">Next 3 months</button>
           </div>
-          <div class="date-filter-custom"><span>Custom date range</span>
-            <label>From <input id="dateFilterFrom" type="date"></label><label>To <input id="dateFilterTo" type="date"></label>
-            <button id="applyCustomDateFilter" type="button">Apply dates</button>
+          <div class="date-filter-custom"><span>Choose a starting date</span>
+            <label>Starts From: <input id="dateFilterFrom" type="date"></label>
+            <button id="applyCustomDateFilter" type="button">Apply</button>
           </div>
         </div>
       </div>
@@ -2676,8 +2676,8 @@
         const dateFilterMenu=document.getElementById("dateFilterMenu");
         dateFilterTrigger.addEventListener("click",()=>{const open=dateFilterMenu.classList.toggle("open");document.getElementById("dateFilterCard").classList.toggle("menu-open",open);dateFilterTrigger.setAttribute("aria-expanded",String(open));});
         dateFilterMenu.querySelectorAll("[data-date-preset]").forEach(button=>button.addEventListener("click",()=>{applyDatePreset(button.dataset.datePreset);dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");}));
-        document.getElementById("clearDateFilter").addEventListener("click",()=>{applyDatePreset("all");document.getElementById("dateFilterFrom").value="";document.getElementById("dateFilterTo").value="";});
-        document.getElementById("applyCustomDateFilter").addEventListener("click",()=>{const from=parseCourseDate(document.getElementById("dateFilterFrom").value),to=parseCourseDate(document.getElementById("dateFilterTo").value);if(!from||!to||to<from){alert("Please choose a valid date range.");return;}activeDateFilter={from,to,preset:"custom",label:"Custom dates"};updateDateFilterLabel();renderMarkers();dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");});
+        document.getElementById("clearDateFilter").addEventListener("click",()=>{applyDatePreset("all");document.getElementById("dateFilterFrom").value="";});
+        document.getElementById("applyCustomDateFilter").addEventListener("click",()=>{const from=parseCourseDate(document.getElementById("dateFilterFrom").value);if(!from){alert("Please choose a start date.");return;}activeDateFilter={from,to:new Date(2099,11,31),preset:"custom",label:"Starts from "+document.getElementById("dateFilterFrom").value};updateDateFilterLabel();renderMarkers();dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");});
         document.addEventListener("click",event=>{const card=document.getElementById("dateFilterCard");if(card&&!card.contains(event.target)){dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");}});
 
         const courseFilterTrigger = document.getElementById("courseFilterTrigger");
