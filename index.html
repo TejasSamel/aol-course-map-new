@@ -1274,9 +1274,15 @@
       const fee = escapeHtml(course.course_fee);
       const currency = escapeHtml(course.currency || "INR");
 
-      const isDharamshalaAshram = course.is_ashram_programme && (
-        /kailash|dharamshala/i.test(clean(course.ashram_name)) ||
-        /dharamshala/i.test(clean(course.city))
+      // All programmes at the VVKI / Kailash Ashram venue in the
+      // Gopalpur–Palampur area must go through the Ashram Linktree.
+      // Do not expose individual course registration links for this venue.
+      const dharamshalaVenueText = [
+        course.ashram_name, course.address, course.address_short,
+        course.center_name, course.city, course.location
+      ].map(clean).join(" ");
+      const isDharamshalaAshram = !!course.is_ashram_programme && (
+        /kailash|dharamshala|vvki|gujrehra|gopalpur/i.test(dharamshalaVenueText)
       );
       const moreDetailsUrl = "https://linktr.ee/KailashAshram";
       const registerUrl = isDharamshalaAshram ? "" : clean(course.register_url);
