@@ -230,3 +230,10 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Keep root and website HTML copies synchronized.
 - [x] Bump both PWA caches to v17 so installed PWAs fetch the improved layout.
 - [ ] Browser-test dense Bengaluru and Bodh Gaya areas at multiple zoom levels; adjust spacing based on the actual preview.
+
+
+## Dense-city readability correction — 2026-12-19
+- [x] Keep individual course labels hidden at city-wide zoom levels below 15 while retaining all course pins and marker-cluster counts.
+- [x] Reveal individual labels and connector layout at zoom 15 and closer.
+- [x] Keep root/website HTML and service-worker copies synchronized; PWA cache v18.
+- [ ] Browser-test city overview, cluster click/zoom, and close-up label spacing on Bengaluru and Bodh Gaya.
