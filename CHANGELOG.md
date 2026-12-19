@@ -327,3 +327,9 @@
 - Longest phrase wins across the existing aliases and dynamic catalogue labels, so a specific name such as `HP Youth` is not reduced to `HP`; remaining words continue through location/teacher/date parsing. Matched labels are filtered exactly.
 - Snapshot audit: 6,900 regular + 564 Ashram source records; 6,814 classified for display. 650 remain unclassified under the current intentional exclusions/unknown-title policy (594 Follow Up, 25 Satsang Weekly, and other excluded/unknown types). Source data unchanged.
 - Root and website HTML copies are identical; service-worker copies are identical at cache v21. Browser testing remains pending. Production untouched.
+
+
+## Course-label visibility adjustment — 2026-12-19
+- [x] Raised the exact-search individual-label threshold from 25 to 40 results, so searches such as Sanyam (21) and Blessings (29) both retain their individual labels at India-wide zoom.
+- [x] Root/website HTML and service-worker copies synchronized; PWA cache v22.
+- [ ] Verify Blessings labels in browser; watch for overlap with other 26–40 result searches.
