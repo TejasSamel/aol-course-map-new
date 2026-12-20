@@ -2597,7 +2597,7 @@
         if (!dateFilterMatches(entry.course)) return false;
         const presentation = getCoursePresentation(entry.course);
         if (!presentation) return false;
-        if (selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return false;
+        if (!smartSearch?.category && selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return false;
         return true;
       });
 
