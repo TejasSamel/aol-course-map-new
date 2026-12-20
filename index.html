@@ -810,24 +810,27 @@
           "actions"
           "search"
           "course-filter"
-          "date-filter"
           "count"
           "credit";
-        gap:8px;
+        gap:6px;
       }
       .top-panel .search-card,
-      .top-panel .course-filter-card,
-      .top-panel .date-filter-card {
+      .top-panel .course-filter-card {
         width:100%;
         min-width:0;
+      }
+      /* Date filtering remains available on larger screens; remove its
+         large trigger from the compact phone layout as requested. */
+      .top-panel .date-filter-card {
+        display:none;
       }
       .top-panel .course-filter-trigger,
       .top-panel .date-filter-trigger {
         width:100%;
         justify-content:space-between;
       }
-      .search-card, .course-filter-trigger { height:56px; min-height:48px; }
-      .search-row { gap:8px; padding:0 10px; }
+      .search-card, .course-filter-trigger { height:44px; min-height:44px; }
+      .search-row { gap:8px; padding:0 10px; min-height:44px; }
       .search-icon { width:28px; height:28px; flex-basis:28px; }
       #searchInput { font-size:16px; } /* prevents iOS focus zoom */
       .clear-search { width:32px; height:32px; }
@@ -1662,7 +1665,7 @@
           autoPanPaddingTopLeft: [18, 24],
           autoPanPaddingBottomRight: [
             18,
-            window.matchMedia("(max-width: 700px)").matches ? 390 : 24
+            window.matchMedia("(max-width: 700px)").matches ? 250 : 24
           ],
           maxHeight: 360
         });
