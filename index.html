@@ -1044,15 +1044,22 @@
       }
     }
 
+    function getDefaultMapZoom() {
+      // A portrait phone needs a wider initial view to fit India's west and
+      // east edges; retain the existing closer framing on desktop/tablet.
+      return window.matchMedia("(max-width: 700px)").matches ? 4 : 5;
+    }
+
     function initMap() {
       // Start focused on India, but allow users to pan out to neighbouring
-      // countries. The India mask keeps the national territory crisp.
+      // countries. Use one zoom level wider on portrait/mobile-sized screens
+      // so the full country is visible on first load.
       map = L.map("map", {
         zoomControl: false,
         tap: true,
         touchZoom: true,
         doubleClickZoom: true
-      }).setView([22.8, 82.0], 5);
+      }).setView([22.8, 82.0], getDefaultMapZoom());
       // Visible, thumb-friendly zoom controls for touch users.
       L.control.zoom({ position: "topright" }).addTo(map);
 
@@ -2628,7 +2635,7 @@
       if (trigger) trigger.setAttribute("aria-expanded", "false");
       updateCourseFilterLabel();
       renderMarkers();
-      map.setView([22.9734, 78.6569], 5);
+      map.setView([22.9734, 78.6569], getDefaultMapZoom());
     }
 
     async function loadAshramProgrammes() {
