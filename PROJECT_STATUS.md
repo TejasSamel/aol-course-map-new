@@ -417,3 +417,9 @@ Use the user's exact instruction:
 - Successful refresh replaces only records with the `linktree:kailashashram:` identity prefix. On fetch or parse failure, previous records are preserved.
 - Ashram index workflow now runs daily at 08:00 IST and installs BeautifulSoup for parsing. Manual `--all` also includes the Linktree adapter.
 - First GitHub Actions run extracted 20 upcoming Kailash Ashram programmes, but 18 unrelated VVMVP source failures caused the job to stop before committing the dataset. Scraper exit handling has been corrected so successful sources can still be committed on a partial run. Await rerun and verify markers/registration buttons on optimization preview. No production changes.
+
+## Latest mobile map framing — 20 December 2026
+- The initial map view now uses zoom 4 on screens at or below 700px wide, so the full west-to-east extent of India fits better on portrait phones. Desktop/tablet keeps zoom 5.
+- The Reset Filters action uses the same responsive zoom, preventing reset from returning mobile users to the overly tight opening crop.
+- Root and website HTML copies are synchronized. Both service workers are synchronized at cache v26 so installed PWAs reload the updated map framing.
+- Browser verification on a real mobile viewport is still pending. Production repository and deployment were not touched.
