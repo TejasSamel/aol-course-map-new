@@ -437,3 +437,7 @@ Use the user's exact instruction:
 ## Narrow centered mobile panel — 20 December 2026
 - The phone Search/Course panel is now centered and narrower: max width 420px, with 28px minimum side margins on ordinary phone widths; very narrow screens use 20px margins. It no longer stretches almost edge-to-edge.
 - Existing compact 44px controls and hidden mobile Dates row are preserved. Root/website HTML and service-worker copies synchronized; cache v29. Production untouched; phone preview verification pending.
+
+## Course filter simplification — 20 December 2026
+- Filter selector reduced to exactly 14 groups in requested order: Happiness, AMP, Sahaj, VTP, Sanyam 1, Sanyam 2, DSN, Blessings, Kids Courses, SSY, Sanskar Kendra, Wellness, Eternity, Shakti Kriya.
+- Display labels are shortened without changing underlying course search terms. Intuition Process variants (IP Junior/Kids/Teens/IP2) are grouped under Kids Courses. Root and website HTML copies synchronized; service-worker cache v31.
