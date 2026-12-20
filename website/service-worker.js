@@ -1,4 +1,4 @@
-const CACHE_NAME = "aol-course-map-v39";
+const CACHE_NAME = "aol-course-map-v40";
 const CACHE_PREFIX = "aol-course-map-";
 
 // Keep installation lightweight: large course datasets are cached after
