@@ -2205,6 +2205,22 @@
         remaining = remaining.replace(holiWeekMatch[0], " ");
       }
 
+      // Parse week ranges before individual weekdays. "Next week" is the
+      // next Monday through Sunday in the visitor's local calendar.
+      const nextWeekMatch = remaining.match(/\bnext\s+week\b/i);
+      const thisWeekMatch = remaining.match(/\bthis\s+week\b/i);
+      if (!dateRange && nextWeekMatch) {
+        const daysUntilMonday = (8 - today.getDay()) % 7 || 7;
+        const monday = addDays(today, daysUntilMonday);
+        dateRange = { from: monday, to: addDays(monday, 6) };
+        remaining = remaining.replace(nextWeekMatch[0], " ");
+      } else if (!dateRange && thisWeekMatch) {
+        const daysSinceMonday = (today.getDay() + 6) % 7;
+        const monday = addDays(today, -daysSinceMonday);
+        dateRange = { from: today, to: addDays(monday, 6) };
+        remaining = remaining.replace(thisWeekMatch[0], " ");
+      }
+
       const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
       const weekdayMatch = remaining.match(/\b(?:(starting|starts?|from)\s+)?(?:(next|coming|this)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
       if (weekdayMatch) {
@@ -2230,11 +2246,6 @@
         const saturday = addDays(today, daysToSaturday);
         dateRange = { from: saturday, to: addDays(saturday, 1) };
         remaining = remaining.replace(/\bthis weekend\b/, " ");
-      } else if (!dateRange && /\bnext week\b/.test(remaining)) {
-        const daysToMonday = (8 - today.getDay()) % 7 || 7;
-        const monday = addDays(today, daysToMonday);
-        dateRange = { from: monday, to: addDays(monday, 6) };
-        remaining = remaining.replace(/\bnext week\b/, " ");
       } else if (!dateRange && /\bnext month\b/.test(remaining)) {
         const first = new Date(today.getFullYear(), today.getMonth() + 1, 1);
         dateRange = { from: first, to: new Date(first.getFullYear(), first.getMonth() + 1, 0) };
