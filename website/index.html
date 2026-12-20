@@ -1654,8 +1654,16 @@
         // thousands of map markers are never opened, so eager popup creation
         // needlessly increases initial CPU time and memory use.
         marker.bindPopup(() => createPopup(course), {
-          autoPan: false,
-          keepInView: false,
+          // Keep the complete course card inside the visible map area. On
+          // phones, reserve space at the bottom for the floating Search,
+          // Course and Dates controls so the popup is not hidden behind them.
+          autoPan: true,
+          keepInView: true,
+          autoPanPaddingTopLeft: [18, 24],
+          autoPanPaddingBottomRight: [
+            18,
+            window.matchMedia("(max-width: 700px)").matches ? 390 : 24
+          ],
           maxHeight: 360
         });
 
