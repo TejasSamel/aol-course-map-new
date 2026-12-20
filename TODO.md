@@ -317,3 +317,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Adjust mobile popup auto-pan safe area to 250px.
 - [x] Synchronize root/website HTML and service-worker copies; cache v28.
 - [ ] Verify mobile spacing and popup visibility on the phone preview.
+
+## Narrow centered mobile panel — 2026-12-20
+- [x] Center mobile Search/Course panel and constrain width with comfortable side margins.
+- [x] Preserve compact controls and mobile Dates-row removal.
+- [x] Synchronize HTML/service-worker copies; cache v29.
+- [ ] Check the actual phone preview and tune panel width if needed.
