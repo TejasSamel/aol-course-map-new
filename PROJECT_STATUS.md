@@ -448,3 +448,4 @@ Use the user's exact instruction:
 - Medha and Utkarsh course titles are temporarily classified under Intuition, as requested; service-worker cache v33.
 - Mobile course filter control reduced to 38px height (36px on very narrow phones), with smaller icon, text and chevron; desktop sizing unchanged. Cache v34.
 - Opening the course filter no longer auto-focuses its search input, preventing the Android keyboard from covering the filter list. Users can tap the search field manually. Cache v37.
+- Course filter menu simplified to the category list only; removed “Select course types”, “Clear all”, and the filter-search field. Redesigned as a compact rounded floating list with clearer spacing, category colour dots and selected-state styling. Cache v37.
