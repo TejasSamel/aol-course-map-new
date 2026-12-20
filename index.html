@@ -835,8 +835,9 @@
       .search-icon { width:28px; height:28px; flex-basis:28px; }
       #searchInput { font-size:16px; } /* prevents iOS focus zoom */
       .clear-search { width:32px; height:32px; }
-      .course-filter-trigger { justify-content:space-between; padding:0 9px; font-size:13px; }
-      .course-filter-trigger::before { width:28px; height:28px; flex-basis:28px; }
+      .course-filter-trigger { justify-content:space-between; height:38px; min-height:38px; padding:0 9px; font-size:12px; border-radius:14px; }
+      .course-filter-trigger::before { width:24px; height:24px; flex-basis:24px; border-radius:8px; font-size:15px; }
+      .course-filter-trigger::after { font-size:16px; }
       .course-filter-menu {
         max-height:min( min(62dvh, 520px), calc(100dvh - 190px - env(safe-area-inset-top, 0px)) );
         bottom:calc(100% + 8px);
@@ -855,7 +856,7 @@
     }
     @media (max-width:380px) {
       .top-panel { left:50%; right:auto; width:calc(100vw - 40px); max-width:calc(100vw - 40px); gap:6px; }
-      .course-filter-trigger { gap:5px; padding:0 7px; font-size:12px; }
+      .course-filter-trigger { gap:5px; height:36px; min-height:36px; padding:0 7px; font-size:11.5px; }
       .search-row { padding:0 8px; }
       .search-icon { width:26px; height:26px; flex-basis:26px; }
       .credit-text { font-size:8px; }
