@@ -381,3 +381,7 @@
 ## 20 December 2026 — Narrower centered mobile controls
 - Centered the compact phone search panel and constrained it to `min(420px, calc(100vw - 56px))`; on screens 380px and narrower it uses 20px side margins. This avoids full-width edge-to-edge controls.
 - Preserved 44px control height and the mobile-hidden Dates row. Synchronized root/website HTML and service workers; cache v29. Production untouched.
+
+## 20 December 2026 — Simplified course filter groups
+- Reduced selector to the 14 requested groups and applied compact labels (Happiness, AMP, Sahaj, Kids Courses, SSY, Sanskar Kendra, etc.).
+- Grouped IP Junior, IP Kids, IP Teens and IP2 under Kids Courses. Existing source records and search matching are retained. HTML copies synchronized; service-worker cache v31.
