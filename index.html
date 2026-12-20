@@ -2920,11 +2920,9 @@
             if (searchPlaceholderPosition >= example.length) { searchPlaceholderPhase = "pause"; searchPlaceholderPause = 0; }
           } else if (searchPlaceholderPhase === "pause") {
             searchPlaceholderPause += 1;
-            if (searchPlaceholderPause >= 18) searchPlaceholderPhase = "erase";
-          } else {
-            searchPlaceholderPosition = Math.max(0, searchPlaceholderPosition - 1);
-            citySearchInput.placeholder = example.slice(0, searchPlaceholderPosition) + "▏";
-            if (searchPlaceholderPosition === 0) {
+            if (searchPlaceholderPause >= 18) {
+              citySearchInput.placeholder = "";
+              searchPlaceholderPosition = 0;
               searchPlaceholderIndex = (searchPlaceholderIndex + 1) % searchPlaceholderExamples.length;
               searchPlaceholderPhase = "write";
             }
