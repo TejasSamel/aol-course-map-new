@@ -428,3 +428,8 @@ Use the user's exact instruction:
 - Course marker popups now use Leaflet auto-pan and keep-in-view so a popup opened near the top/edge of the map is moved into view instead of remaining clipped.
 - On mobile-sized screens, popup auto-pan reserves 390px at the bottom for the floating Search, Course and Dates controls; desktop retains a small 24px bottom inset.
 - Root/website HTML copies are synchronized; both service workers are synchronized at cache v27. Real-device testing remains pending; production untouched.
+
+## Compact mobile controls — 20 December 2026
+- On phone-sized layouts, the large Dates row is hidden; date filtering remains available on larger screens. Search and Course Type controls are reduced from 56px to 44px high, and vertical gaps are tightened.
+- The mobile popup auto-pan bottom safe area is reduced from 390px to 250px to reflect the shorter two-control panel while leaving room for count/credit.
+- Root/website HTML copies and both service-worker copies are synchronized; cache v28. Mobile browser verification pending. Production untouched.
