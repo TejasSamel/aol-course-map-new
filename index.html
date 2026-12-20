@@ -2884,7 +2884,23 @@
         let searchDebounceTimer = null;
 
 		const citySearchInput = document.getElementById("searchInput");
-        citySearchInput.addEventListener("input", () => {
+		const searchPlaceholderExamples = [
+		  "AMP in Mumbai",
+		  "Rishi Vidhyadhar Courses",
+		  "VTP next week",
+		  "Happiness Program near me",
+		  "Intuition process in Delhi"
+		];
+		let searchPlaceholderIndex = 0;
+		citySearchInput.placeholder = searchPlaceholderExamples[searchPlaceholderIndex];
+		setInterval(() => {
+		  if (!citySearchInput.value && document.activeElement !== citySearchInput) {
+		    searchPlaceholderIndex = (searchPlaceholderIndex + 1) % searchPlaceholderExamples.length;
+		    citySearchInput.placeholder = searchPlaceholderExamples[searchPlaceholderIndex];
+		  }
+		}, 2800);
+
+		citySearchInput.addEventListener("input", () => {
           clearTimeout(searchDebounceTimer);
           renderCitySuggestions(citySearchInput.value);
           searchDebounceTimer = setTimeout(renderMarkers, 350);
