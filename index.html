@@ -1183,7 +1183,6 @@
       "DSN",
       "Blessings Program",
       "Kids Programs",
-      "Intuition Process",
       "Sri Sri Yoga Courses",
       "SSSK",
       "Wellness Program",
@@ -1196,7 +1195,6 @@
       "Advance Meditation Program": "AMP",
       "Sahaj Samadhi": "Sahaj",
       "Kids Programs": "Kids Courses",
-      "Intuition Process": "Kids Courses",
       "Sri Sri Yoga Courses": "SSY",
       "SSSK": "Sanskar Kendra",
       "Blessings Program": "Blessings",
@@ -1222,10 +1220,10 @@
       if (/sahaj samadhi|dhyana yoga/.test(t)) return { category: "Sahaj Samadhi", label: "Sahaj" };
       // Intuition Process is its own program family, not a generic Kids Programs alias.
       // Match all published IP age groups and vacation variants under one category.
-      if (/^ip\s*junior\b/.test(t)) return { category: "Intuition Process", label: "IP Junior" };
-      if (/^ip\s*kids\b/.test(t)) return { category: "Intuition Process", label: "IP Kids" };
-      if (/^ip\s*teens\b/.test(t)) return { category: "Intuition Process", label: "IP Teens" };
-      if (/^ip\s*2\b|^ip2\b/.test(t)) return { category: "Intuition Process", label: "IP2" };
+      if (/^ip\s*junior\b/.test(t)) return { category: "Kids Programs", label: "IP Junior" };
+      if (/^ip\s*kids\b/.test(t)) return { category: "Kids Programs", label: "IP Kids" };
+      if (/^ip\s*teens\b/.test(t)) return { category: "Kids Programs", label: "IP Teens" };
+      if (/^ip\s*2\b|^ip2\b/.test(t)) return { category: "Kids Programs", label: "IP2" };
       if (/medha yoga/.test(t)) return { category: "Kids Programs", label: "Medha Yoga" };
       if (/utkarsha yoga/.test(t)) return { category: "Kids Programs", label: "Utkarsha Yoga" };
       if (/^kyc$/.test(t)) return { category: "Kids Programs", label: "KYC" };
