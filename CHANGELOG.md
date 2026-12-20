@@ -394,3 +394,5 @@
 - Fixed mobile course-filter opening: removed automatic focus from its search input so the keyboard does not pop up and push/obscure the options. Manual search-field tap still works. Cache v37.
 - Simplified and restyled course filter: list only, no heading/clear-all/search controls; compact floating panel with category swatches and selected-state styling. Cache v37.
 - Added rotating typewriter-style search examples to guide city + course queries; pauses while the user interacts and respects reduced-motion settings. Cache v38.
+
+- Fixed smart course searches for Wakad, including the `Waked` spelling variant. Wakad searches now include nearby geocoded Pune/PCMC venues within a 15 km radius.
