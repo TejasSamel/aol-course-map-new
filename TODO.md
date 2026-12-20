@@ -336,3 +336,4 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Preserve omitted course records and search behaviour; sync HTML copies and cache v32.
 - [ ] Verify the 11 visible options and their filters in mobile preview.
 - [x] Temporarily group Medha and Utkarsh under Intuition.
+- [x] Reduce mobile course-filter control height and icon sizing while preserving desktop dimensions.
