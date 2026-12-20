@@ -2070,9 +2070,10 @@
       const pincodeMatch = remaining.match(/\b([1-9]\d{5})\b/);
       const pincode = pincodeMatch ? pincodeMatch[1] : "";
       if (pincodeMatch) remaining = remaining.replace(pincodeMatch[0], " ");
-      const sanyamMatch = remaining.match(/\bsanyam(?:\s+level)?(?:\s+([12]))?\b/);
+      const sanyamMatch = remaining.match(/\bsanyam(?:\s+level)?(?:\s+(1|2|one|two))?\b/i);
       if (sanyamMatch) {
-        sanyamLevel = sanyamMatch[1] || "";
+        const levelToken = (sanyamMatch[1] || "").toLowerCase();
+        sanyamLevel = levelToken === "one" ? "1" : levelToken === "two" ? "2" : levelToken;
         remaining = remaining.replace(sanyamMatch[0], " ");
       }
       const durationMatch = remaining.match(/\b([1-9])\s*[- ]?\s*days?\b/);
