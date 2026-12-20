@@ -445,3 +445,4 @@ Use the user's exact instruction:
 ## Revised course filter groups — 20 December 2026
 - Filter now shows exactly 11 groups in requested order: Happiness, AMP, Sanyam 1, Sanyam 2, VTP, DSN, Blessings, Yoga, Intuition, Shakti Kriya, Wellness.
 - Intuition Process variants (IP Junior/Kids/Teens/IP2) remain classified as Intuition. Other course families omitted from the selector remain available through search and map data; no source records were deleted. Root/website HTML copies synchronized; service-worker cache v32.
+- Medha and Utkarsh course titles are temporarily classified under Intuition, as requested; service-worker cache v33.
