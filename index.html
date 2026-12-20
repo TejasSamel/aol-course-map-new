@@ -799,11 +799,12 @@
     button, input, .course-filter-option, .city-suggestion { touch-action:manipulation; }
     @media (max-width:800px) {
       .top-panel {
-        left:10px;
-        right:10px;
+        left:50%;
+        right:auto;
+        transform:translateX(-50%);
         bottom:calc(10px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px));
-        width:auto;
-        max-width:none;
+        width:min(420px, calc(100vw - 56px));
+        max-width:calc(100vw - 56px);
         display:grid;
         grid-template-columns:minmax(0, 1fr);
         grid-template-areas:
@@ -853,7 +854,7 @@
       .leaflet-popup-close-button { width:36px !important; height:36px !important; font-size:24px !important; }
     }
     @media (max-width:380px) {
-      .top-panel { left:8px; right:8px; gap:6px; }
+      .top-panel { left:50%; right:auto; width:calc(100vw - 40px); max-width:calc(100vw - 40px); gap:6px; }
       .course-filter-trigger { gap:5px; padding:0 7px; font-size:12px; }
       .search-row { padding:0 8px; }
       .search-icon { width:26px; height:26px; flex-basis:26px; }
