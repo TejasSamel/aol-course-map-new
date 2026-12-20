@@ -393,3 +393,4 @@
 - Compact mobile course filter: 38px control height (36px on very narrow screens), smaller icon/text/chevron; desktop unchanged. Cache v34.
 - Fixed mobile course-filter opening: removed automatic focus from its search input so the keyboard does not pop up and push/obscure the options. Manual search-field tap still works. Cache v37.
 - Simplified and restyled course filter: list only, no heading/clear-all/search controls; compact floating panel with category swatches and selected-state styling. Cache v37.
+- Added rotating typewriter-style search examples to guide city + course queries; pauses while the user interacts and respects reduced-motion settings. Cache v38.
