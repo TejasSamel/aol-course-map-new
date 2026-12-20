@@ -454,3 +454,8 @@ Use the user's exact instruction:
 ### Wakad locality search fix (20 Dec 2026)
 - `AMP in Wakad` now treats Wakad as a locality around Pune and includes geocoded course venues within 15 km of Wakad, rather than requiring the literal word Wakad in the source address. The common misspelling `Waked` is normalised to Wakad.
 - Pune city search retains its existing 25 km coordinate-based matching. Production remains untouched.
+
+### Search-first discovery update (20 Dec 2026)
+- Hid the legacy Course Type selector; the main search box is now the primary course discovery control. Existing internal category classification and matching remain available to smart search.
+- Smart search now resolves minor spelling mistakes in known city names against the supported city index, and recognises `Waked` as Wakad. Added Wakad's locality centre for nearby-result fallback. Search still supports course family, teacher aliases, duration, language, dates, and city combinations.
+- This is an incremental improvement, not a guarantee that every natural-language phrasing is supported. Live-preview testing remains pending.
