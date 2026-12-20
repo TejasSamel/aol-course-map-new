@@ -2112,7 +2112,11 @@
         const matchedCourseTerm = knownCourseSearchTerms.find(item =>
           (" " + normalizedSource + " ").includes(" " + item.term + " ")
         );
-        if (matchedCourseTerm && matchedCourseTerm.term.length >= matchedAliasLength) {
+        // A specific catalogue label may refine a broad alias only when it
+        // contains more information than the alias itself. Otherwise a generic
+        // query such as "AMP" would be narrowed to the plain "AMP" label and
+        // wrongly exclude variants such as "AMP BusyBee".
+        if (matchedCourseTerm && matchedCourseTerm.term.length > matchedAliasLength) {
           category = matchedCourseTerm.category;
           courseLabel = matchedCourseTerm.label;
           const safeTerm = matchedCourseTerm.term.split(" ").join("\\s+");
