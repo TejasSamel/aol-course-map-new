@@ -433,3 +433,7 @@ Use the user's exact instruction:
 - On phone-sized layouts, the large Dates row is hidden; date filtering remains available on larger screens. Search and Course Type controls are reduced from 56px to 44px high, and vertical gaps are tightened.
 - The mobile popup auto-pan bottom safe area is reduced from 390px to 250px to reflect the shorter two-control panel while leaving room for count/credit.
 - Root/website HTML copies and both service-worker copies are synchronized; cache v28. Mobile browser verification pending. Production untouched.
+
+## Narrow centered mobile panel — 20 December 2026
+- The phone Search/Course panel is now centered and narrower: max width 420px, with 28px minimum side margins on ordinary phone widths; very narrow screens use 20px margins. It no longer stretches almost edge-to-edge.
+- Existing compact 44px controls and hidden mobile Dates row are preserved. Root/website HTML and service-worker copies synchronized; cache v29. Production untouched; phone preview verification pending.
