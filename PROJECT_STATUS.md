@@ -450,3 +450,7 @@ Use the user's exact instruction:
 - Opening the course filter no longer auto-focuses its search input, preventing the Android keyboard from covering the filter list. Users can tap the search field manually. Cache v37.
 - Course filter menu simplified to the category list only; removed “Select course types”, “Clear all”, and the filter-search field. Redesigned as a compact rounded floating list with clearer spacing, category colour dots and selected-state styling. Cache v37.
 - Added animated search-box placeholder examples (AMP in Pune, DSN in Bengaluru, Sahaj in Hyderabad, Happiness in Mumbai, VTP in Delhi, Intuition in Chennai). Animation pauses on focus/typing and resumes on blur; respects reduced-motion preference. Cache v38.
+
+### Wakad locality search fix (20 Dec 2026)
+- `AMP in Wakad` now treats Wakad as a locality around Pune and includes geocoded course venues within 15 km of Wakad, rather than requiring the literal word Wakad in the source address. The common misspelling `Waked` is normalised to Wakad.
+- Pune city search retains its existing 25 km coordinate-based matching. Production remains untouched.
