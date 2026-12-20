@@ -367,3 +367,8 @@
 - The portrait mobile screenshot showed the initial zoom-5 map framing cropped the west/east edges of India. Added a responsive default zoom: zoom 4 at viewport widths up to 700px, zoom 5 otherwise; the map centre remains focused on India.
 - Reset Filters now uses the same responsive zoom so it does not restore the cropped mobile framing.
 - Synchronized root and website HTML copies and bumped both service-worker copies from v25 to v26. Browser verification on a real phone remains pending. Production repository and deployment untouched.
+
+## 20 December 2026 — Keep course popups visible on mobile
+- Enabled Leaflet popup auto-pan and keep-in-view to prevent course cards opening partly outside the map viewport.
+- Added a mobile bottom safe area for the floating Search/Course/Dates controls (390px); desktop retains normal padding. Popup max height remains 360px.
+- Synchronized root/website HTML and service-worker copies; cache v27. Real-device validation pending. Production untouched.
