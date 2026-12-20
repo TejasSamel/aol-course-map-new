@@ -362,3 +362,8 @@
 - Refresh is fail-safe: if Linktree fetch/parsing fails or no dated registration links are found, the prior Kailash Ashram records are retained and the Ashram status records the failure.
 - Added a daily GitHub Actions schedule, which exceeds the requested three-day refresh interval. The workflow still writes only the separate Ashram dataset on `optimization`; production is untouched.
 - The first GitHub Actions run successfully extracted 20 upcoming Kailash Ashram programmes. The overall run failed because 18 other VVMVP Ashram sources returned empty/ambiguous payloads; this prevented the workflow commit step from running. A follow-up fix now permits successful source updates to commit when other sources fail. Browser/map verification remains pending.
+
+## 20 December 2026 — Fit India in the initial mobile map view
+- The portrait mobile screenshot showed the initial zoom-5 map framing cropped the west/east edges of India. Added a responsive default zoom: zoom 4 at viewport widths up to 700px, zoom 5 otherwise; the map centre remains focused on India.
+- Reset Filters now uses the same responsive zoom so it does not restore the cropped mobile framing.
+- Synchronized root and website HTML copies and bumped both service-worker copies from v25 to v26. Browser verification on a real phone remains pending. Production repository and deployment untouched.
