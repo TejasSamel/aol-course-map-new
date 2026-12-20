@@ -343,3 +343,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify placeholder animation on mobile preview.
 
 - [ ] Verify `AMP in Wakad` against the live optimisation preview and review whether the 15 km locality radius gives the desired nearby results.
+
+- [ ] Build a representative search test matrix covering course aliases, teacher aliases, city spelling variants, course + city + teacher combinations, duration, language, dates, and no-result/nearby fallback cases; verify on the live optimisation preview.
