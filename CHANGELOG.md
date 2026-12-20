@@ -406,3 +406,5 @@
 - Fixed week/date searches for Ashram programmes by supporting their ISO `YYYY-MM-DD` date format alongside regular course date strings.
 
 - Added geographic PIN-code search: entering a six-digit Indian PIN includes mapped programmes within 8 km of the median coordinate of that PIN's current course records, including nearby PIN codes without relying on numeric sequence.
+
+- Combined the search field and Choose Course control into one unified pill-shaped search bar with a separated right-side course chooser.
