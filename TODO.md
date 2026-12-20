@@ -345,3 +345,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify `AMP in Wakad` against the live optimisation preview and review whether the 15 km locality radius gives the desired nearby results.
 
 - [ ] Build a representative search test matrix covering course aliases, teacher aliases, city spelling variants, course + city + teacher combinations, duration, language, dates, and no-result/nearby fallback cases; verify on the live optimisation preview.
+
+- [ ] Verify `AMP in Pune next week` on the deployed preview after the latest commit; expected at least the AMP BusyBee programme on 25–27 Dec 2026, subject to the live dataset being current.
