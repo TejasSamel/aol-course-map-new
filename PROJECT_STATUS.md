@@ -463,3 +463,7 @@ Use the user's exact instruction:
 ### AMP family-search correction (20 Dec 2026)
 - Fixed smart-search precedence so a generic family alias such as `AMP` is not narrowed to a same-length individual catalogue label. This preserves variants such as `AMP BusyBee` when searching `AMP in Pune next week`.
 - Verified against the current 6,900-row course JSON: the next-week window (21–27 Dec 2026) contains one AMP within 25 km of Pune, `AMP BusyBee` on 25–27 Dec, approximately 16.3 km from Pune centre. The previous exact-label refinement incorrectly excluded this record.
+
+### Week-range parsing hardening (20 Dec 2026)
+- Moved `next week` and `this week` parsing ahead of weekday/date token parsing and remove the full phrase immediately after creating the local-calendar date range. `next week` means the next Monday–Sunday window.
+- This addresses the reported case where `AMP in Pune next week` retained broad AMP/Pune matches instead of applying the week window. Preview verification is still required.
