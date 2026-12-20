@@ -392,3 +392,4 @@
 - Temporarily grouped Medha and Utkarsh under the Intuition filter category; cache v33.
 - Compact mobile course filter: 38px control height (36px on very narrow screens), smaller icon/text/chevron; desktop unchanged. Cache v34.
 - Fixed mobile course-filter opening: removed automatic focus from its search input so the keyboard does not pop up and push/obscure the options. Manual search-field tap still works. Cache v37.
+- Simplified and restyled course filter: list only, no heading/clear-all/search controls; compact floating panel with category swatches and selected-state styling. Cache v37.
