@@ -79,12 +79,8 @@
 	  z-index: 1000;
 	  width: min(520px, calc(100vw - 28px));
 	  display: grid;
-	  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
-	  grid-template-areas:
-		"actions actions actions"
-		"search search date-filter"
-		"count count count"
-		"credit credit credit";
+	  grid-template-columns: minmax(0, 1fr);
+	  "actions" "search" "count" "credit";
 	  gap: 8px;
 	  align-items: center;
 	  pointer-events: none;
@@ -675,11 +671,7 @@
 		  max-width: 520px;
 		  min-width: 0;
 		  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1fr);
-		  grid-template-areas:
-			"actions actions actions"
-			"search search date-filter"
-			"count count count"
-			"credit credit credit";
+		  "actions" "search" "count" "credit";
 		  gap: 7px;
 		  background: transparent;
 		  padding: 0;
@@ -918,7 +910,7 @@
         <div class="search-card">
           <div class="search-row">
             <span class="search-icon">🔍</span>
-            <input id="searchInput" type="text" placeholder="City" autocomplete="off" aria-autocomplete="list" aria-controls="citySuggestions" />
+            <input id="searchInput" type="text" placeholder="" autocomplete="off" aria-autocomplete="list" aria-controls="citySuggestions" />
             <button id="clearSearchBtn" class="clear-search" onclick="resetFilters()" title="Clear search">×</button>
             <div id="citySuggestions" class="city-suggestions" role="listbox" aria-label="City suggestions"></div>
           </div>
@@ -929,17 +921,7 @@
         </div>
       </div>
 
-	  <div class="course-filter-card date-filter-card" id="dateFilterCard" style="grid-area:date-filter">
-        <button id="dateFilterTrigger" class="course-filter-trigger date-filter-trigger" type="button" aria-label="Dates" aria-expanded="false" aria-controls="dateFilterMenu">Dates</button>
-        <div id="dateFilterMenu" class="course-filter-menu date-filter-menu" role="group" aria-label="Filter courses by date">
-          <div class="course-filter-menu-header"><span>Show programmes</span><button id="clearDateFilter" class="course-filter-clear" type="button">Clear</button></div>
-          <div class="date-filter-presets">
-            <button type="button" data-date-preset="week">This Week</button>
-            <button type="button" data-date-preset="next-week">Next Week</button>
-            <button type="button" data-date-preset="all">All Dates</button>
-          </div>
-        </div>
-      </div>
+	  </div>
       <div class="map-actions">
 		<div class="map-action">
 		  <button class="map-action-btn" onclick="goToMyLocation()" title="Near Me">
@@ -2687,42 +2669,49 @@
     function updateCourseFilterLabel() {
       const trigger = document.getElementById("courseFilterTrigger");
       if (!trigger) return;
+      const total = document.querySelectorAll("#courseFilterOptions input[type='checkbox'][data-course-category]").length;
       const count = selectedCourseCategories.size;
-      trigger.textContent = count === 0 ? "Course Type"
-        : count === 1 ? "1 course group selected" : count + " course groups selected";
+      trigger.textContent = count === total ? "All" : count === 0 ? "Choose Course"
+        : count === 1 ? "1 course selected" : count + " courses selected";
+      const allBox = document.querySelector("#courseFilterOptions input[value='__ALL__']");
+      if (allBox) allBox.checked = count === total;
     }
 
     function populateCourseFilter() {
       const optionsContainer = document.getElementById("courseFilterOptions");
       if (!optionsContainer) return;
-
       const availableCategories = new Set();
       allCourses.forEach(course => {
         const presentation = getCoursePresentation(course);
         if (presentation) availableCategories.add(presentation.category);
       });
       const categories = COURSE_CATEGORY_ORDER.filter(category => availableCategories.has(category));
+      if (!selectedCourseCategories.size) selectedCourseCategories = new Set(categories);
       optionsContainer.innerHTML = "";
 
-      categories.forEach((category, index) => {
+      const addOption = (category, index, isAll = false) => {
         const label = document.createElement("label");
         label.className = "course-filter-option";
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
-        checkbox.value = category;
-        checkbox.checked = selectedCourseCategories.has(category);
+        checkbox.value = isAll ? "__ALL__" : category;
+        checkbox.checked = isAll ? selectedCourseCategories.size === categories.length : selectedCourseCategories.has(category);
         checkbox.id = "courseFilterOption" + index;
-        // Use a real marker colour from this category so the selector visually
-        // connects to the colours users see on the map.
-        const representativeCourse = allCourses.find(course => {
+        if (!isAll) checkbox.dataset.courseCategory = "true";
+        const representativeCourse = isAll ? null : allCourses.find(course => {
           const presentation = getCoursePresentation(course);
           return presentation && presentation.category === category;
         });
-        const categoryColor = getCourseMarkerColor(representativeCourse);
+        const categoryColor = isAll ? "#1671b8" : getCourseMarkerColor(representativeCourse);
         checkbox.style.accentColor = categoryColor;
         checkbox.addEventListener("change", () => {
-          if (checkbox.checked) selectedCourseCategories.add(category);
+          if (isAll) {
+            selectedCourseCategories = checkbox.checked ? new Set(categories) : new Set();
+          } else if (checkbox.checked) selectedCourseCategories.add(category);
           else selectedCourseCategories.delete(category);
+          optionsContainer.querySelectorAll("input[data-course-category]").forEach(input => {
+            input.checked = selectedCourseCategories.has(input.value);
+          });
           updateCourseFilterLabel();
           renderMarkers();
         });
@@ -2730,22 +2719,22 @@
         swatch.className = "course-filter-swatch";
         swatch.style.backgroundColor = categoryColor;
         const text = document.createElement("span");
-        text.textContent = COURSE_CATEGORY_LABELS[category] || category;
+        text.textContent = isAll ? "All" : (COURSE_CATEGORY_LABELS[category] || category);
         label.appendChild(checkbox);
         label.appendChild(swatch);
         label.appendChild(text);
         optionsContainer.appendChild(label);
-      });
-
+      };
+      addOption("__ALL__", 0, true);
+      categories.forEach((category, index) => addOption(category, index + 1));
       updateCourseFilterLabel();
     }
 
     function resetFilters() {
       document.getElementById("searchInput").value = "";
       closeCitySuggestions();
-      selectedCourseCategories.clear();
+      selectedCourseCategories = new Set(COURSE_CATEGORY_ORDER.filter(category => allCourses.some(course => getCoursePresentation(course)?.category === category)));
       activeDateFilter = null;
-      updateDateFilterLabel();
       const menu = document.getElementById("courseFilterMenu");
       const trigger = document.getElementById("courseFilterTrigger");
       if (menu) menu.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = false; });
@@ -2756,6 +2745,7 @@
       if (filterSearch) filterSearch.value = "";
       if (menu) menu.querySelectorAll(".course-filter-option").forEach(option => { option.style.display = "flex"; });
       if (trigger) trigger.setAttribute("aria-expanded", "false");
+      if (menu) menu.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = input.value === "__ALL__" || selectedCourseCategories.has(input.value); });
       updateCourseFilterLabel();
       renderMarkers();
       map.setView([22.9734, 78.6569], getDefaultMapZoom());
@@ -2874,13 +2864,6 @@
           if (searchCard && !searchCard.contains(event.target)) closeCitySuggestions();
         });
 
-        const dateFilterTrigger=document.getElementById("dateFilterTrigger");
-        const dateFilterMenu=document.getElementById("dateFilterMenu");
-        dateFilterTrigger.addEventListener("click",()=>{const open=dateFilterMenu.classList.toggle("open");document.getElementById("dateFilterCard").classList.toggle("menu-open",open);dateFilterTrigger.setAttribute("aria-expanded",String(open));});
-        dateFilterMenu.querySelectorAll("[data-date-preset]").forEach(button=>button.addEventListener("click",()=>{applyDatePreset(button.dataset.datePreset);dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");}));
-        document.getElementById("clearDateFilter").addEventListener("click",()=>{applyDatePreset("all");dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");});
-        document.addEventListener("click",event=>{const card=document.getElementById("dateFilterCard");if(card&&!card.contains(event.target)){dateFilterMenu.classList.remove("open");document.getElementById("dateFilterCard").classList.remove("menu-open");dateFilterTrigger.setAttribute("aria-expanded","false");}});
-
         const courseFilterTrigger = document.getElementById("courseFilterTrigger");
         const courseFilterMenu = document.getElementById("courseFilterMenu");
         courseFilterTrigger.addEventListener("click", () => {
@@ -2912,72 +2895,6 @@
         console.error("Course Finder data loading failed:", error);
       }
     }
-
-    // Rotate practical search examples in the empty search box.
-    // Pause the animation while the user is typing or the field has focus.
-    (function setupSearchPlaceholderAnimation() {
-      const input = document.getElementById("searchInput");
-      if (!input) return;
-      const examples = [
-        "AMP in Pune",
-        "DSN in Bengaluru",
-        "Sahaj in Hyderabad",
-        "Happiness in Mumbai",
-        "VTP in Delhi",
-        "Intuition in Chennai"
-      ];
-      const reduceMotion = window.matchMedia &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let exampleIndex = 0;
-      let characterIndex = 0;
-      let deleting = false;
-      let timer = null;
-
-      const stop = () => {
-        if (timer !== null) window.clearTimeout(timer);
-        timer = null;
-      };
-      const tick = () => {
-        if (document.activeElement === input || input.value) {
-          stop();
-          return;
-        }
-        const phrase = examples[exampleIndex];
-        characterIndex += deleting ? -1 : 1;
-        input.placeholder = phrase.slice(0, Math.max(0, characterIndex));
-        let delay = deleting ? 42 : 78;
-        if (!deleting && characterIndex >= phrase.length) {
-          deleting = true;
-          delay = 1250;
-        } else if (deleting && characterIndex <= 0) {
-          deleting = false;
-          exampleIndex = (exampleIndex + 1) % examples.length;
-          delay = 300;
-        }
-        timer = window.setTimeout(tick, delay);
-      };
-      const start = () => {
-        stop();
-        if (input.value || document.activeElement === input) return;
-        if (reduceMotion) {
-          input.placeholder = examples[exampleIndex];
-          return;
-        }
-        characterIndex = 0;
-        deleting = false;
-        timer = window.setTimeout(tick, 350);
-      };
-      input.addEventListener("focus", () => {
-        stop();
-        if (!input.value) input.placeholder = "Try: AMP in Pune";
-      });
-      input.addEventListener("input", () => {
-        stop();
-        if (!input.value && document.activeElement !== input) start();
-      });
-      input.addEventListener("blur", start);
-      start();
-    })();
 
     // Keep the map and floating controls aligned with mobile browser chrome
     // and move the bottom controls above the on-screen keyboard when it opens.
