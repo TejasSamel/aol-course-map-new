@@ -390,3 +390,4 @@
 - Replaced the previous 14-group selector with Happiness, AMP, Sanyam 1, Sanyam 2, VTP, DSN, Blessings, Yoga, Intuition, Shakti Kriya and Wellness.
 - Restored Intuition Process as its own filter category (including IP Junior/Kids/Teens/IP2). Omitted categories remain in source data/search; no records deleted. HTML copies synchronized; cache v32.
 - Temporarily grouped Medha and Utkarsh under the Intuition filter category; cache v33.
+- Compact mobile course filter: 38px control height (36px on very narrow screens), smaller icon/text/chevron; desktop unchanged. Cache v34.
