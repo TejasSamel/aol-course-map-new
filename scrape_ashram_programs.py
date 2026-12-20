@@ -267,6 +267,37 @@ def main():
     now = datetime.now(IST)
     successes = failures = skipped = 0
 
+    # VVMVP embeds the complete cross-Ashram event catalogue on this shared
+    # endpoint. Individual Ashram pages can expose only a partial/empty list.
+    # Fetch it once, then partition by the official ashram_id below.
+    shared_response = session.get(SHARED_SOURCE_URL, timeout=TIMEOUT)
+    shared_response.raise_for_status()
+    shared_payload = extract_event_list(shared_response.text)
+    if len(shared_payload["events"]) < MIN_SHARED_EVENTS:
+        raise RuntimeError(
+            f"Shared VVMVP feed unexpectedly small: {len(shared_payload['events'])} events "
+            f"(minimum {MIN_SHARED_EVENTS}); refusing to replace the snapshot."
+        )
+    if len(shared_payload["ashrams"]) < MIN_SHARED_ASHRAMS:
+        raise RuntimeError(
+            f"Shared VVMVP feed contains only {len(shared_payload['ashrams'])} Ashrams "
+            f"(minimum {MIN_SHARED_ASHRAMS}); refusing to replace the snapshot."
+        )
+    shared_programs = {
+        str(item.get("id")): item
+        for item in (shared_payload.get("programs") or [])
+        if isinstance(item, dict)
+    }
+    shared_languages = {
+        str(item.get("id")): str(item.get("language"))
+        for item in (shared_payload.get("languages") or [])
+        if isinstance(item, dict)
+    }
+    print(
+        f"Loaded shared VVMVP feed: {len(shared_payload['events'])} events, "
+        f"{len(shared_payload['ashrams'])} Ashrams"
+    )
+
     for target in targets:
         name, page_url = target["name"], target["programs_url"]
         if "linktr.ee/kailashashram" in page_url.casefold():
@@ -309,9 +340,7 @@ def main():
             continue
 
         try:
-            response = session.get(page_url, timeout=TIMEOUT)
-            response.raise_for_status()
-            payload = extract_event_list(response.text)
+            payload = shared_payload
 
             slug = slug_from_url(page_url).casefold()
             metadata = [
@@ -344,16 +373,8 @@ def main():
                     f"{len(previous_for_ashram)} records; preserving the previous snapshot."
                 )
 
-            programs = {
-                str(item.get("id")): item
-                for item in (payload.get("programs") or [])
-                if isinstance(item, dict)
-            }
-            languages = {
-                str(item.get("id")): str(item.get("language"))
-                for item in (payload.get("languages") or [])
-                if isinstance(item, dict)
-            }
+            programs = shared_programs
+            languages = shared_languages
 
             refreshed, seen = [], set()
             for event in source_events:
