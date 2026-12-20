@@ -1193,8 +1193,8 @@
     // categories remain unchanged for search and marker classification.
     const COURSE_CATEGORY_ORDER = [
       "Happiness Program",
-      "Sahaj Samadhi",
       "Advance Meditation Program",
+      "Sahaj Samadhi",
       "Sanyam 1",
       "Sanyam 2",
       "VTP",
@@ -2733,9 +2733,17 @@
             // All is a master switch: checked means every category is included.
             selectedCourseCategories = checkbox.checked ? new Set(categories) : new Set();
           } else {
-            // Clicking any course category always selects only that category,
-            // even when it was already checked as part of the initial All state.
-            selectedCourseCategories = new Set([category]);
+            const allWereSelected = categories.length > 0 &&
+              categories.every(item => selectedCourseCategories.has(item));
+            if (allWereSelected) {
+              // First category click from the All state starts a focused selection.
+              selectedCourseCategories = new Set([category]);
+            } else if (checkbox.checked) {
+              // From a focused selection, additional categories can be added.
+              selectedCourseCategories.add(category);
+            } else {
+              selectedCourseCategories.delete(category);
+            }
           }
           syncCourseFilterCheckboxes(categories);
           renderMarkers();
