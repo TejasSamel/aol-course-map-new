@@ -449,3 +449,4 @@ Use the user's exact instruction:
 - Mobile course filter control reduced to 38px height (36px on very narrow phones), with smaller icon, text and chevron; desktop sizing unchanged. Cache v34.
 - Opening the course filter no longer auto-focuses its search input, preventing the Android keyboard from covering the filter list. Users can tap the search field manually. Cache v37.
 - Course filter menu simplified to the category list only; removed “Select course types”, “Clear all”, and the filter-search field. Redesigned as a compact rounded floating list with clearer spacing, category colour dots and selected-state styling. Cache v37.
+- Added animated search-box placeholder examples (AMP in Pune, DSN in Bengaluru, Sahaj in Hyderabad, Happiness in Mumbai, VTP in Delhi, Intuition in Chennai). Animation pauses on focus/typing and resumes on blur; respects reduced-motion preference. Cache v38.
