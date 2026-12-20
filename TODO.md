@@ -329,3 +329,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Use compact display names and group IP variants under Kids Courses.
 - [x] Synchronize HTML copies and service-worker cache v31.
 - [ ] Verify visible filter list and filtering behaviour in mobile preview.
+
+## Revised course filter groups — 2026-12-20
+- [x] Show exactly the 11 requested filter groups in the requested order.
+- [x] Keep IP variants grouped under Intuition.
+- [x] Preserve omitted course records and search behaviour; sync HTML copies and cache v32.
+- [ ] Verify the 11 visible options and their filters in mobile preview.
