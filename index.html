@@ -176,6 +176,8 @@
     #searchInput::placeholder {
       color: #98a2b3;
       font-weight: 400;
+      font-family: "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive;
+      letter-spacing: 0.1px;
     }
 
     .clear-search {
@@ -2898,14 +2900,36 @@
 		  "Happiness Program near me",
 		  "Intuition process in Delhi"
 		];
-		let searchPlaceholderIndex = 0;
-		citySearchInput.placeholder = searchPlaceholderExamples[searchPlaceholderIndex];
-		setInterval(() => {
-		  if (!citySearchInput.value && document.activeElement !== citySearchInput) {
-		    searchPlaceholderIndex = (searchPlaceholderIndex + 1) % searchPlaceholderExamples.length;
-		    citySearchInput.placeholder = searchPlaceholderExamples[searchPlaceholderIndex];
-		  }
-		}, 2800);
+        let searchPlaceholderIndex = 0;
+        let searchPlaceholderPosition = 0;
+        let searchPlaceholderPhase = "write";
+        let searchPlaceholderPause = 0;
+        citySearchInput.placeholder = "";
+        setInterval(() => {
+          if (citySearchInput.value || document.activeElement === citySearchInput) {
+            citySearchInput.placeholder = "";
+            searchPlaceholderPosition = 0;
+            searchPlaceholderPhase = "write";
+            searchPlaceholderPause = 0;
+            return;
+          }
+          const example = searchPlaceholderExamples[searchPlaceholderIndex];
+          if (searchPlaceholderPhase === "write") {
+            searchPlaceholderPosition = Math.min(example.length, searchPlaceholderPosition + 1);
+            citySearchInput.placeholder = example.slice(0, searchPlaceholderPosition);
+            if (searchPlaceholderPosition >= example.length) { searchPlaceholderPhase = "pause"; searchPlaceholderPause = 0; }
+          } else if (searchPlaceholderPhase === "pause") {
+            searchPlaceholderPause += 1;
+            if (searchPlaceholderPause >= 18) searchPlaceholderPhase = "erase";
+          } else {
+            searchPlaceholderPosition = Math.max(0, searchPlaceholderPosition - 1);
+            citySearchInput.placeholder = example.slice(0, searchPlaceholderPosition);
+            if (searchPlaceholderPosition === 0) {
+              searchPlaceholderIndex = (searchPlaceholderIndex + 1) % searchPlaceholderExamples.length;
+              searchPlaceholderPhase = "write";
+            }
+          }
+        }, 85);
 
 		citySearchInput.addEventListener("input", () => {
           clearTimeout(searchDebounceTimer);
