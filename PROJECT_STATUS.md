@@ -459,3 +459,7 @@ Use the user's exact instruction:
 - Hid the legacy Course Type selector; the main search box is now the primary course discovery control. Existing internal category classification and matching remain available to smart search.
 - Smart search now resolves minor spelling mistakes in known city names against the supported city index, and recognises `Waked` as Wakad. Added Wakad's locality centre for nearby-result fallback. Search still supports course family, teacher aliases, duration, language, dates, and city combinations.
 - This is an incremental improvement, not a guarantee that every natural-language phrasing is supported. Live-preview testing remains pending.
+
+### AMP family-search correction (20 Dec 2026)
+- Fixed smart-search precedence so a generic family alias such as `AMP` is not narrowed to a same-length individual catalogue label. This preserves variants such as `AMP BusyBee` when searching `AMP in Pune next week`.
+- Verified against the current 6,900-row course JSON: the next-week window (21–27 Dec 2026) contains one AMP within 25 km of Pune, `AMP BusyBee` on 25–27 Dec, approximately 16.3 km from Pune centre. The previous exact-label refinement incorrectly excluded this record.
