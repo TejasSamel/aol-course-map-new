@@ -351,3 +351,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify `AMP in Pune next week` on the preview; confirm it returns only AMP programmes overlapping the next Monday–Sunday window.
 
 - [ ] Verify `AMP next week` and `AMP in Pune next week` against Ashram and regular programme records in the live preview; confirm Ashram programmes dated 26–29 Dec 2026 are included when location criteria match.
+
+- [ ] Review the 8 km nearby-PIN radius on the preview for dense urban, suburban and rural PIN-code clusters; adjust only if real examples show it is too broad or too narrow.
