@@ -2827,6 +2827,72 @@
       }
     }
 
+    // Rotate practical search examples in the empty search box.
+    // Pause the animation while the user is typing or the field has focus.
+    (function setupSearchPlaceholderAnimation() {
+      const input = document.getElementById("searchInput");
+      if (!input) return;
+      const examples = [
+        "AMP in Pune",
+        "DSN in Bengaluru",
+        "Sahaj in Hyderabad",
+        "Happiness in Mumbai",
+        "VTP in Delhi",
+        "Intuition in Chennai"
+      ];
+      const reduceMotion = window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let exampleIndex = 0;
+      let characterIndex = 0;
+      let deleting = false;
+      let timer = null;
+
+      const stop = () => {
+        if (timer !== null) window.clearTimeout(timer);
+        timer = null;
+      };
+      const tick = () => {
+        if (document.activeElement === input || input.value) {
+          stop();
+          return;
+        }
+        const phrase = examples[exampleIndex];
+        characterIndex += deleting ? -1 : 1;
+        input.placeholder = phrase.slice(0, Math.max(0, characterIndex));
+        let delay = deleting ? 42 : 78;
+        if (!deleting && characterIndex >= phrase.length) {
+          deleting = true;
+          delay = 1250;
+        } else if (deleting && characterIndex <= 0) {
+          deleting = false;
+          exampleIndex = (exampleIndex + 1) % examples.length;
+          delay = 300;
+        }
+        timer = window.setTimeout(tick, delay);
+      };
+      const start = () => {
+        stop();
+        if (input.value || document.activeElement === input) return;
+        if (reduceMotion) {
+          input.placeholder = examples[exampleIndex];
+          return;
+        }
+        characterIndex = 0;
+        deleting = false;
+        timer = window.setTimeout(tick, 350);
+      };
+      input.addEventListener("focus", () => {
+        stop();
+        if (!input.value) input.placeholder = "Try: AMP in Pune";
+      });
+      input.addEventListener("input", () => {
+        stop();
+        if (!input.value && document.activeElement !== input) start();
+      });
+      input.addEventListener("blur", start);
+      start();
+    })();
+
     // Keep the map and floating controls aligned with mobile browser chrome
     // and move the bottom controls above the on-screen keyboard when it opens.
     (function setupMobileViewport() {
