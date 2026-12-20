@@ -2731,11 +2731,10 @@
           if (isAll) {
             // All is a master switch: checked means every category is included.
             selectedCourseCategories = checkbox.checked ? new Set(categories) : new Set();
-          } else if (checkbox.checked) {
-            // A single category selection means only that category is active.
-            selectedCourseCategories = new Set([category]);
           } else {
-            selectedCourseCategories.delete(category);
+            // Clicking any course category always selects only that category,
+            // even when it was already checked as part of the initial All state.
+            selectedCourseCategories = new Set([category]);
           }
           syncCourseFilterCheckboxes(categories);
           renderMarkers();
