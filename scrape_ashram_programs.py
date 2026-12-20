@@ -14,8 +14,6 @@ REGISTRY_PATH = ROOT / "ashrams.json"
 OUTPUT_PATH = ROOT / "ashram_programs.json"
 BASE_URL = "https://programs.vvmvp.org"
 SHARED_SOURCE_URL = f"{BASE_URL}/ashrams/bangalore/"
-MIN_SHARED_EVENTS = 100  # Fail closed if the server returns a page-local/truncated event list.
-MIN_SHARED_ASHRAMS = 5  # Require a genuinely shared, multi-Ashram event payload.
 PILOT_NAMES = ["Bangalore Ashram", "Pune Ashram", "Rishikesh Ashram", "Rishikesh Swarg Dham (Ved Nikethan)"]
 IST = ZoneInfo("Asia/Kolkata")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; AOLCourseFinder/1.0)", "Accept": "text/html,application/xhtml+xml"}
@@ -273,16 +271,6 @@ def main():
     shared_response = session.get(SHARED_SOURCE_URL, timeout=TIMEOUT)
     shared_response.raise_for_status()
     shared_payload = extract_event_list(shared_response.text)
-    if len(shared_payload["events"]) < MIN_SHARED_EVENTS:
-        raise RuntimeError(
-            f"Shared VVMVP feed unexpectedly small: {len(shared_payload['events'])} events "
-            f"(minimum {MIN_SHARED_EVENTS}); refusing to replace the snapshot."
-        )
-    if len(shared_payload["ashrams"]) < MIN_SHARED_ASHRAMS:
-        raise RuntimeError(
-            f"Shared VVMVP feed contains only {len(shared_payload['ashrams'])} Ashrams "
-            f"(minimum {MIN_SHARED_ASHRAMS}); refusing to replace the snapshot."
-        )
     shared_programs = {
         str(item.get("id")): item
         for item in (shared_payload.get("programs") or [])
@@ -367,11 +355,20 @@ def main():
                 record for record in existing
                 if str(record.get("ashram_id") or "").strip() == aid
             ]
-            if not source_events and previous_for_ashram:
-                raise ValueError(
-                    "The page returned zero events for an Ashram that previously had "
-                    f"{len(previous_for_ashram)} records; preserving the previous snapshot."
-                )
+            if not source_events:
+                if previous_for_ashram:
+                    statuses[name] = {
+                        "status": "no_events_in_source_preserved_previous",
+                        "ashram_id": aid,
+                        "slug": slug,
+                        "source_url": page_url,
+                        "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        "previous_records_preserved": len(previous_for_ashram),
+                        "note": "The current embedded event list did not include this Ashram; existing records were retained.",
+                    }
+                    skipped += 1
+                    print(f"SKIP {name}: no events in this feed; preserved {len(previous_for_ashram)} existing records")
+                    continue
 
             programs = shared_programs
             languages = shared_languages
@@ -393,11 +390,30 @@ def main():
                     seen.add(record["record_id"])
                     refreshed.append(record)
 
+            # The embedded VVMVP event list can be partial. Treat it as an update
+            # feed, not an authoritative replacement: upsert incoming events by ID
+            # and retain previous future/undated events that were absent from it.
+            retained_for_ashram = []
+            for old_record in previous_for_ashram:
+                if args.include_past:
+                    retained_for_ashram.append(old_record)
+                    continue
+                old_end = parse_dt(old_record.get("event_end"))
+                if old_end is None or old_end >= now:
+                    retained_for_ashram.append(old_record)
+
+            merged_by_id = {
+                str(record.get("record_id") or f"{aid}:{record.get('event_id')}"): record
+                for record in retained_for_ashram
+            }
+            for record in refreshed:
+                merged_by_id[record["record_id"]] = record
+
             existing = [
                 record for record in existing
                 if str(record.get("ashram_id") or "").strip() != aid
             ]
-            existing.extend(refreshed)
+            existing.extend(merged_by_id.values())
             statuses[name] = {
                 "status": "success",
                 "ashram_id": aid,
@@ -405,14 +421,17 @@ def main():
                 "source_url": page_url,
                 "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "events_seen_for_ashram": len(source_events),
-                "upcoming_public_approved_records": len(refreshed),
+                "incoming_upcoming_public_approved_records": len(refreshed),
+                "retained_previous_records": len(retained_for_ashram),
+                "merged_upcoming_public_approved_records": len(merged_by_id),
                 "page_event_count": len(payload["events"]),
                 "page_ashram_count": len(payload["ashrams"]),
             }
             successes += 1
             print(
                 f"OK {name} (ID {aid}, slug {slug}): "
-                f"{len(source_events)} source events; {len(refreshed)} upcoming public approved"
+                f"{len(source_events)} source events; {len(refreshed)} incoming public approved; "
+                f"{len(merged_by_id)} retained/merged records"
             )
         except Exception as exc:
             failures += 1
