@@ -377,3 +377,7 @@
 - Removed the Dates trigger row from the phone layout while retaining it on larger screens.
 - Reduced mobile Search and Course Type rows from 56px to 44px and tightened the panel gap to 6px.
 - Reduced the mobile popup bottom auto-pan safe area to 250px to match the shorter controls. Root/website copies synchronized; service-worker cache v28. Real-device check pending; production untouched.
+
+## 20 December 2026 — Narrower centered mobile controls
+- Centered the compact phone search panel and constrained it to `min(420px, calc(100vw - 56px))`; on screens 380px and narrower it uses 20px side margins. This avoids full-width edge-to-edge controls.
+- Preserved 44px control height and the mobile-hidden Dates row. Synchronized root/website HTML and service workers; cache v29. Production untouched.
