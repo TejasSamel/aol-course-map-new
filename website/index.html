@@ -981,6 +981,7 @@
 	let lastTrackedSearch = "";
 
     let userLocationMarker = null;
+    let nearMeLocationRequested = false;
     let userAccuracyCircle = null;
     let hasCenteredOnUser = false;
 
@@ -1147,9 +1148,12 @@
             map.setView([lat, lng], 13);
             hasCenteredOnUser = true;
           }
+          if (parseSmartCourseSearch(document.getElementById("searchInput")?.value)?.isNearMe) { lastRenderedSearchTerm = ""; renderMarkers(); }
         },
         error => {
+          nearMeLocationRequested = false;
           console.log("Location permission not granted or unavailable.", error);
+          if (parseSmartCourseSearch(document.getElementById("searchInput")?.value)?.isNearMe) document.getElementById("stats").textContent = "Allow location access to find nearby courses.";
         },
         {
           enableHighAccuracy: true,
@@ -2553,6 +2557,7 @@
       const rawSearch = clean(searchInput.value);
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
+      if (smartSearch?.isNearMe && !userLocationMarker && !nearMeLocationRequested) { nearMeLocationRequested = true; startLiveLocation(); }
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
       const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.pincode, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
