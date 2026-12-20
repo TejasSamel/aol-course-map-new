@@ -338,3 +338,4 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Temporarily group Medha and Utkarsh under Intuition.
 - [x] Reduce mobile course-filter control height and icon sizing while preserving desktop dimensions.
 - [x] Prevent mobile keyboard from opening automatically when the course filter is opened; retain manual access to filter search.
+- [x] Remove course-filter heading, Clear all and search controls; show only the category list in a redesigned compact panel.
