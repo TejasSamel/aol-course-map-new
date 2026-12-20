@@ -475,3 +475,7 @@ Use the user's exact instruction:
 ### Geographic nearby PIN-code search (20 Dec 2026)
 - Smart search now recognises six-digit Indian PIN codes. It builds a robust median coordinate for each PIN from mapped course records and includes all course/Ashram records within 8 km of that centre, regardless of their own PIN. This avoids assuming sequential PIN numbers are geographically adjacent and naturally excludes distant mis-geocoded records.
 - `421201` was checked against the current regular-course JSON: its 16 seed records produce an 8 km geographic cluster of 51 records across PINs including 421201 and 421204 (plus nearby Kalyan/Ulhasnagar-area PINs). This is based on current mapped data; verify the user-facing result on the preview.
+
+### Unified search and course chooser control (20 Dec 2026)
+- Combined the search input and `Choose Course` trigger into one continuous rounded capsule, with the course chooser as a distinct right-hand segment. The existing course-selection menu and search behaviour are retained.
+- Updated desktop/mobile grid placement and service-worker cache. Visual confirmation on the deployed preview is pending.
