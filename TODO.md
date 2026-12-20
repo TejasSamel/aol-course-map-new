@@ -341,3 +341,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Remove course-filter heading, Clear all and search controls; show only the category list in a redesigned compact panel.
 - [x] Add dynamic course-and-city examples to the search placeholder, pausing during user input.
 - [ ] Verify placeholder animation on mobile preview.
+
+- [ ] Verify `AMP in Wakad` against the live optimisation preview and review whether the 15 km locality radius gives the desired nearby results.
