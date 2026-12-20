@@ -467,3 +467,7 @@ Use the user's exact instruction:
 ### Week-range parsing hardening (20 Dec 2026)
 - Moved `next week` and `this week` parsing ahead of weekday/date token parsing and remove the full phrase immediately after creating the local-calendar date range. `next week` means the next Monday–Sunday window.
 - This addresses the reported case where `AMP in Pune next week` retained broad AMP/Pune matches instead of applying the week window. Preview verification is still required.
+
+### Ashram ISO-date search fix (20 Dec 2026)
+- `parseSearchDate()` now accepts both regular-course dates (`25 Dec 2026`) and Ashram ISO dates (`2026-12-26`), with calendar-date validation. This fixes week/date searches silently excluding Ashram programme records.
+- Verified the Ashram dataset includes an approved public `4 Days AMP with Pragya-ji` programme dated 26–29 Dec 2026, which overlaps the next-week window of 21–27 Dec 2026. Live preview verification remains pending.
