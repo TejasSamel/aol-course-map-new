@@ -423,3 +423,8 @@ Use the user's exact instruction:
 - The Reset Filters action uses the same responsive zoom, preventing reset from returning mobile users to the overly tight opening crop.
 - Root and website HTML copies are synchronized. Both service workers are synchronized at cache v26 so installed PWAs reload the updated map framing.
 - Browser verification on a real mobile viewport is still pending. Production repository and deployment were not touched.
+
+## Mobile course-popup visibility — 20 December 2026
+- Course marker popups now use Leaflet auto-pan and keep-in-view so a popup opened near the top/edge of the map is moved into view instead of remaining clipped.
+- On mobile-sized screens, popup auto-pan reserves 390px at the bottom for the floating Search, Course and Dates controls; desktop retains a small 24px bottom inset.
+- Root/website HTML copies are synchronized; both service workers are synchronized at cache v27. Real-device testing remains pending; production untouched.
