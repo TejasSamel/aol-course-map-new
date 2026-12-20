@@ -336,10 +336,28 @@ def main():
                 item for item in payload["ashrams"]
                 if str(item.get("slug") or "").strip().casefold() == slug
             ]
-            if len(metadata) != 1:
-                raise ValueError(
-                    f"Expected one Ashram metadata record for slug {slug!r}; found {len(metadata)}"
-                )
+            if len(metadata) > 1:
+                # Some VVMVP payloads contain duplicate slug metadata. Resolve
+                # only when the existing dataset identifies one clear Ashram ID.
+                scored = []
+                for candidate in metadata:
+                    candidate_id = str(candidate.get("id") or "").strip()
+                    known_count = sum(
+                        1 for record in existing
+                        if str(record.get("ashram_id") or "").strip() == candidate_id
+                    )
+                    scored.append((known_count, candidate))
+                scored.sort(key=lambda item: item[0], reverse=True)
+                if not scored or scored[0][0] == 0 or (
+                    len(scored) > 1 and scored[0][0] == scored[1][0]
+                ):
+                    raise ValueError(
+                        f"Ambiguous Ashram metadata for slug {slug!r}; "
+                        f"existing records do not identify one clear ID."
+                    )
+                metadata = [scored[0][1]]
+            if not metadata:
+                raise ValueError(f"No Ashram metadata record found for slug {slug!r}")
             ashram = metadata[0]
             aid = str(ashram.get("id") or "").strip()
             if not aid:
@@ -453,6 +471,7 @@ def main():
         ),
     )
     dataset["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    dataset["record_count"] = len(dataset["records"])
     dataset["ashram_status"] = statuses
     OUTPUT_PATH.write_text(
         json.dumps(dataset, ensure_ascii=False, indent=2) + "\n",
