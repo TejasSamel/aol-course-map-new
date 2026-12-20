@@ -2682,14 +2682,23 @@
       }
     }
 
+    function syncCourseFilterCheckboxes(categories) {
+      const optionsContainer = document.getElementById("courseFilterOptions");
+      if (!optionsContainer) return;
+      optionsContainer.querySelectorAll("input[data-course-category]").forEach(input => {
+        input.checked = selectedCourseCategories.has(input.value);
+      });
+      const allBox = optionsContainer.querySelector("input[value='__ALL__']");
+      if (allBox) allBox.checked = categories.length > 0 && categories.every(category => selectedCourseCategories.has(category));
+    }
+
     function updateCourseFilterLabel() {
       const trigger = document.getElementById("courseFilterTrigger");
-      if (!trigger) return;
-      const total = document.querySelectorAll("#courseFilterOptions input[type='checkbox'][data-course-category]").length;
-      const count = selectedCourseCategories.size;
-      trigger.textContent = "Course Type";
-      const allBox = document.querySelector("#courseFilterOptions input[value='__ALL__']");
-      if (allBox) allBox.checked = count === total;
+      if (trigger) trigger.textContent = "Course Type";
+      const categories = COURSE_CATEGORY_ORDER.filter(category =>
+        allCourses.some(course => getCoursePresentation(course)?.category === category)
+      );
+      syncCourseFilterCheckboxes(categories);
     }
 
     function populateCourseFilter() {
@@ -2710,7 +2719,6 @@
         const checkbox = document.createElement("input");
         checkbox.type = "checkbox";
         checkbox.value = isAll ? "__ALL__" : category;
-        checkbox.checked = isAll ? selectedCourseCategories.size === categories.length : selectedCourseCategories.has(category);
         checkbox.id = "courseFilterOption" + index;
         if (!isAll) checkbox.dataset.courseCategory = "true";
         const representativeCourse = isAll ? null : allCourses.find(course => {
@@ -2721,18 +2729,15 @@
         checkbox.style.accentColor = categoryColor;
         checkbox.addEventListener("change", () => {
           if (isAll) {
+            // All is a master switch: checked means every category is included.
             selectedCourseCategories = checkbox.checked ? new Set(categories) : new Set();
           } else if (checkbox.checked) {
-            // Choosing one category isolates it; it stays checked while all
-            // other categories are automatically unchecked.
+            // A single category selection means only that category is active.
             selectedCourseCategories = new Set([category]);
           } else {
             selectedCourseCategories.delete(category);
           }
-          optionsContainer.querySelectorAll("input[data-course-category]").forEach(input => {
-            input.checked = selectedCourseCategories.has(input.value);
-          });
-          updateCourseFilterLabel();
+          syncCourseFilterCheckboxes(categories);
           renderMarkers();
         });
         const swatch = document.createElement("span");
@@ -2747,6 +2752,7 @@
       };
       addOption("__ALL__", 0, true);
       categories.forEach((category, index) => addOption(category, index + 1));
+      syncCourseFilterCheckboxes(categories);
       updateCourseFilterLabel();
     }
 
