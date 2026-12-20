@@ -304,3 +304,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Make Reset Filters use the responsive default zoom as well.
 - [x] Synchronize root/website HTML and service-worker copies; cache v26.
 - [ ] Verify on a real mobile device and adjust only if the full India extent still does not fit comfortably.
+
+## Mobile popup visibility — 2026-12-20
+- [x] Enable automatic popup panning when a course card would open partly outside the map viewport.
+- [x] Reserve mobile bottom space for floating Search/Course/Dates controls; keep desktop padding unchanged.
+- [x] Synchronize HTML and service-worker copies; cache v27.
+- [ ] Verify popup visibility at top, bottom and side edges on a real mobile device; tune the 390px bottom inset if needed.
