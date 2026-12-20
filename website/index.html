@@ -2036,12 +2036,24 @@
 
     function parseSearchDate(value) {
       const text = clean(value);
+      // Regular course records use "25 Dec 2026"; Ashram programme
+      // records use ISO dates such as "2026-12-26". Support both formats.
+      const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (iso) {
+        const year = Number(iso[1]), month = Number(iso[2]), day = Number(iso[3]);
+        const parsed = new Date(year, month - 1, day);
+        return parsed.getFullYear() === year && parsed.getMonth() === month - 1 && parsed.getDate() === day
+          ? parsed : null;
+      }
       const match = text.match(/^(\d{1,2})\s+([a-z]{3,9})\s+(\d{4})$/i);
       if (!match) return null;
       const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
       const month = months.findIndex(item => item === match[2].slice(0,3).toLowerCase());
       if (month < 0) return null;
-      return new Date(Number(match[3]), month, Number(match[1]));
+      const year = Number(match[3]), day = Number(match[1]);
+      const parsed = new Date(year, month, day);
+      return parsed.getFullYear() === year && parsed.getMonth() === month && parsed.getDate() === day
+        ? parsed : null;
     }
 
     function parseSmartCourseSearch(rawQuery) {
