@@ -310,3 +310,10 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Reserve mobile bottom space for floating Search/Course/Dates controls; keep desktop padding unchanged.
 - [x] Synchronize HTML and service-worker copies; cache v27.
 - [ ] Verify popup visibility at top, bottom and side edges on a real mobile device; tune the 390px bottom inset if needed.
+
+## Compact mobile controls — 2026-12-20
+- [x] Hide the Dates row on phone-sized layouts; retain date filter on larger screens.
+- [x] Reduce Search and Course Type mobile controls to 44px and tighten spacing.
+- [x] Adjust mobile popup auto-pan safe area to 250px.
+- [x] Synchronize root/website HTML and service-worker copies; cache v28.
+- [ ] Verify mobile spacing and popup visibility on the phone preview.
