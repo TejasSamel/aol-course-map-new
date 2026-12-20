@@ -1085,8 +1085,7 @@
         touchZoom: true,
         doubleClickZoom: true
       }).setView([22.8, 82.0], getDefaultMapZoom());
-      // Visible, thumb-friendly zoom controls for touch users.
-      L.control.zoom({ position: "topright" }).addTo(map);
+      // Zoom is handled by pinch/touch gestures; omit +/- buttons to keep the map clear.
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         minZoom: 3,
