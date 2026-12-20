@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Index official Ashram events from one shared VVMVP payload, separately from Course Finder."""
+"""Index VVMVP Ashram events and safely merge partial embedded-feed updates."""
 from __future__ import annotations
 import argparse, json, re, sys
 from datetime import datetime, timezone
@@ -265,9 +265,10 @@ def main():
     now = datetime.now(IST)
     successes = failures = skipped = 0
 
-    # VVMVP embeds the complete cross-Ashram event catalogue on this shared
-    # endpoint. Individual Ashram pages can expose only a partial/empty list.
-    # Fetch it once, then partition by the official ashram_id below.
+    # VVMVP embeds the event list in the page HTML. Its size can vary; there is
+    # no minimum event-count requirement. Fetch it once, then partition by the
+    # official ashram_id. Updates are merged non-destructively because the list
+    # may be partial and must not erase existing active/future records.
     shared_response = session.get(SHARED_SOURCE_URL, timeout=TIMEOUT)
     shared_response.raise_for_status()
     shared_payload = extract_event_list(shared_response.text)
