@@ -349,3 +349,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify `AMP in Pune next week` on the deployed preview after the latest commit; expected at least the AMP BusyBee programme on 25–27 Dec 2026, subject to the live dataset being current.
 
 - [ ] Verify `AMP in Pune next week` on the preview; confirm it returns only AMP programmes overlapping the next Monday–Sunday window.
+
+- [ ] Verify `AMP next week` and `AMP in Pune next week` against Ashram and regular programme records in the live preview; confirm Ashram programmes dated 26–29 Dec 2026 are included when location criteria match.
