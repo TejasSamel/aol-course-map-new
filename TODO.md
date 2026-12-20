@@ -323,3 +323,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Preserve compact controls and mobile Dates-row removal.
 - [x] Synchronize HTML/service-worker copies; cache v29.
 - [ ] Check the actual phone preview and tune panel width if needed.
+
+## Course filter simplification — 2026-12-20
+- [x] Limit selector to the 14 requested course groups.
+- [x] Use compact display names and group IP variants under Kids Courses.
+- [x] Synchronize HTML copies and service-worker cache v31.
+- [ ] Verify visible filter list and filtering behaviour in mobile preview.
