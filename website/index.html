@@ -1171,23 +1171,37 @@
         .replaceAll("'", "&#039;");
     }
 
+    // Only these user-facing groups appear in the filter. Internal
+    // categories remain unchanged for search and marker classification.
     const COURSE_CATEGORY_ORDER = [
       "Happiness Program",
-      "Sahaj Samadhi",
-      "Intuition Process",
-      "Kids Programs",
       "Advance Meditation Program",
-      "DSN",
+      "Sahaj Samadhi",
       "VTP",
       "Sanyam 1",
       "Sanyam 2",
-      "Sri Sri Yoga Courses",
+      "DSN",
       "Blessings Program",
+      "Kids Programs",
+      "Intuition Process",
+      "Sri Sri Yoga Courses",
+      "SSSK",
       "Wellness Program",
       "Eternity",
-      "Shakti Kriya",
-      "SSSK"
+      "Shakti Kriya"
     ];
+
+    const COURSE_CATEGORY_LABELS = {
+      "Happiness Program": "Happiness",
+      "Advance Meditation Program": "AMP",
+      "Sahaj Samadhi": "Sahaj",
+      "Kids Programs": "Kids Courses",
+      "Intuition Process": "Kids Courses",
+      "Sri Sri Yoga Courses": "SSY",
+      "SSSK": "Sanskar Kendra",
+      "Blessings Program": "Blessings",
+      "Wellness Program": "Wellness"
+    };
 
     // Returns display metadata only; never adds or changes properties on source records.
     function classifyCourseTitle(rawTitle) {
@@ -2617,7 +2631,7 @@
         swatch.className = "course-filter-swatch";
         swatch.style.backgroundColor = categoryColor;
         const text = document.createElement("span");
-        text.textContent = category === "SSSK" ? "Sri Sri Sanskar" : category;
+        text.textContent = COURSE_CATEGORY_LABELS[category] || category;
         label.appendChild(checkbox);
         label.appendChild(swatch);
         label.appendChild(text);
