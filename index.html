@@ -2064,6 +2064,9 @@
       let remaining = " " + raw + " ";
       let durationDays = null;
       let sanyamLevel = null;
+      const pincodeMatch = remaining.match(/\b([1-9]\d{5})\b/);
+      const pincode = pincodeMatch ? pincodeMatch[1] : "";
+      if (pincodeMatch) remaining = remaining.replace(pincodeMatch[0], " ");
       const sanyamMatch = remaining.match(/\bsanyam(?:\s+level)?(?:\s+([12]))?\b/);
       if (sanyamMatch) {
         sanyamLevel = sanyamMatch[1] || "";
@@ -2320,8 +2323,8 @@
         });
       const location = locations.length ? locations.join(" or ") : "";
 
-      if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length) return null;
-      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, location, locations, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, language, dateRange, dateStartOnly };
+      if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !pincode) return null;
+      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, location, locations, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, language, dateRange, dateStartOnly };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -2449,8 +2452,54 @@
       return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
+    // Build PIN-code geographic clusters from trusted course coordinates.
+    // PIN numbers are not sequential geography, so nearby PINs are included
+    // by distance from the searched PIN's robust median coordinate, never by
+    // arithmetic on the six-digit PIN itself.
+    let pincodeSearchCentres = new Map();
+
+    function getCoursePincode(course) {
+      const direct = clean(course.pincode).match(/\b[1-9]\d{5}\b/);
+      if (direct) return direct[0];
+      const address = [course.address, course.address_short, course.street_address_1, course.street_address_2]
+        .map(clean).join(" ");
+      const matches = address.match(/\b[1-9]\d{5}\b/g);
+      return matches ? matches[matches.length - 1] : "";
+    }
+
+    function buildPincodeSearchIndex() {
+      const pointsByPincode = new Map();
+      allCourses.forEach(course => {
+        const pin = getCoursePincode(course);
+        const lat = Number(course.final_map_latitude), lng = Number(course.final_map_longitude);
+        if (!pin || !Number.isFinite(lat) || !Number.isFinite(lng) || !isInsideIndia(course)) return;
+        if (!pointsByPincode.has(pin)) pointsByPincode.set(pin, []);
+        pointsByPincode.get(pin).push([lat, lng]);
+      });
+      pincodeSearchCentres = new Map();
+      pointsByPincode.forEach((points, pin) => {
+        const median = index => {
+          const values = points.map(point => point[index]).sort((a,b)=>a-b);
+          const mid = Math.floor(values.length / 2);
+          return values.length % 2 ? values[mid] : (values[mid - 1] + values[mid]) / 2;
+        };
+        pincodeSearchCentres.set(pin, [median(0), median(1)]);
+      });
+    }
+
+    function courseMatchesPincode(course, pincode) {
+      const centre = pincodeSearchCentres.get(pincode);
+      if (!centre) return getCoursePincode(course) === pincode;
+      const lat = Number(course.final_map_latitude), lng = Number(course.final_map_longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return getCoursePincode(course) === pincode;
+      // Eight kilometres captures adjoining neighbourhood PINs while
+      // preventing distant PINs with numerically adjacent codes from leaking in.
+      return distanceBetweenCoordinatesKm(lat, lng, centre[0], centre[1]) <= 8;
+    }
+
     function courseMatches(course, searchTerm, smartSearch, ignoreLocation = false) {
       if (smartSearch) {
+        if (smartSearch.pincode && !courseMatchesPincode(course, smartSearch.pincode)) return false;
         if (smartSearch.sanyamOnly) {
           const title = clean(course.title);
           if (!/\bsanyam\b/i.test(title)) return false;
@@ -2493,7 +2542,7 @@
           ? smartSearch.locations
           : (smartSearch.location ? [smartSearch.location] : []);
         if (!ignoreLocation && searchLocations.length && !searchLocations.some(location => courseMatchesSearchLocation(course, location))) return false;
-        if (smartSearch.category || smartSearch.teacher || smartSearch.language || smartSearch.dateRange || smartSearch.durationDays || smartSearch.sanyamOnly || searchLocations.length) return true;
+        if (smartSearch.category || smartSearch.teacher || smartSearch.language || smartSearch.dateRange || smartSearch.durationDays || smartSearch.sanyamOnly || smartSearch.pincode || searchLocations.length) return true;
       }
       if (!searchTerm) return true;
       return (courseSearchTextCache.get(course) || "").includes(searchTerm) || matchesFuzzySearch(course, searchTerm);
@@ -2506,7 +2555,7 @@
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.pincode, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
@@ -2805,6 +2854,7 @@
         populateCourseFilter();
 
         buildCitySuggestionIndex();
+        buildPincodeSearchIndex();
         prepareSearchIndexes();
         buildMarkerCache();
         renderMarkers();
