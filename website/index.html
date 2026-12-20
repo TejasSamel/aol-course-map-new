@@ -2118,7 +2118,8 @@
             subtype = /(?:ip\s*junior|intuition process junior)$/.test(term) ? "IP Junior"
               : /(?:ip\s*kids|intuition process kids)$/.test(term) ? "IP Kids"
               : /(?:ip\s*teens|intuition process teens)$/.test(term) ? "IP Teens"
-              : /^(ip2|ip\s*2)$/.test(term) ? "IP2" : null;
+              : /^(ip2|ip\s*2)$/.test(term) ? "IP2"
+              : /^(utkarsh yoga|utkarsh)$/.test(term) ? "Utkarsh" : null;
           }
           remaining = remaining.replace(" " + term + " ", " ");
           break;
