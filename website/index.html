@@ -2788,7 +2788,15 @@
           const isOpen = courseFilterMenu.classList.toggle("open");
           document.getElementById("courseFilterCard").classList.toggle("menu-open", isOpen);
           courseFilterTrigger.setAttribute("aria-expanded", String(isOpen));
-          if (isOpen) document.getElementById("courseFilterSearch").focus({ preventScroll: true });
+          if (isOpen) {
+            // Do not summon the mobile keyboard just by opening the filter.
+            // Users can tap the optional filter-search field when they want to type.
+            const activeElement = document.activeElement;
+            if (activeElement && activeElement !== courseFilterTrigger &&
+                (activeElement.id === "searchInput" || activeElement.id === "courseFilterSearch")) {
+              activeElement.blur();
+            }
+          }
         });
         document.getElementById("courseFilterSearch").addEventListener("input", event => {
           const query = clean(event.target.value).toLocaleLowerCase();
