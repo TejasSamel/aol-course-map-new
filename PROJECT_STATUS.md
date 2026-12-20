@@ -441,3 +441,7 @@ Use the user's exact instruction:
 ## Course filter simplification — 20 December 2026
 - Filter selector reduced to exactly 14 groups in requested order: Happiness, AMP, Sahaj, VTP, Sanyam 1, Sanyam 2, DSN, Blessings, Kids Courses, SSY, Sanskar Kendra, Wellness, Eternity, Shakti Kriya.
 - Display labels are shortened without changing underlying course search terms. Intuition Process variants (IP Junior/Kids/Teens/IP2) are grouped under Kids Courses. Root and website HTML copies synchronized; service-worker cache v31.
+
+## Revised course filter groups — 20 December 2026
+- Filter now shows exactly 11 groups in requested order: Happiness, AMP, Sanyam 1, Sanyam 2, VTP, DSN, Blessings, Yoga, Intuition, Shakti Kriya, Wellness.
+- Intuition Process variants (IP Junior/Kids/Teens/IP2) remain classified as Intuition. Other course families omitted from the selector remain available through search and map data; no source records were deleted. Root/website HTML copies synchronized; service-worker cache v32.
