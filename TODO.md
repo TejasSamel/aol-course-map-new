@@ -297,3 +297,10 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Schedule the separate Ashram index refresh daily (08:00 IST).
 - [x] First Linktree run extracted 20 upcoming programme records; verify persisted dataset after partial-failure commit rerun.
 - [ ] Verify Kailash Ashram markers and popup registration links on the optimization preview.
+
+## Mobile initial map framing — 2026-12-20
+- [x] Use a wider initial map zoom on mobile-sized viewports so India fits west-to-east on portrait screens.
+- [x] Preserve the existing desktop/tablet zoom level.
+- [x] Make Reset Filters use the responsive default zoom as well.
+- [x] Synchronize root/website HTML and service-worker copies; cache v26.
+- [ ] Verify on a real mobile device and adjust only if the full India extent still does not fit comfortably.
