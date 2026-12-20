@@ -220,6 +220,8 @@
 	}
 	 
   .course-filter-card { position: relative; overflow: visible; }
+  /* Search is the single course-discovery control; keep the legacy filter logic dormant. */
+  #courseFilterCard { display:none !important; }
   .course-filter-trigger {
     display:flex; align-items:center; justify-content:space-between; gap:10px;
     width:100%; min-width:0; height:58px; padding:0 16px; border:1px solid #ddd8f4;
@@ -2269,6 +2271,8 @@
       // Each city is checked independently and matching is OR-based.
       const locationAliases = {
         gujrat: "gujarat", gujarath: "gujarat",
+        banglore: "bangalore", bengaluru: "bengaluru",
+        waked: "wakad",
         "dharamshala ashram": "dharamshala",
         "kailash ashram": "dharamshala",
         kailash: "dharamshala"
@@ -2277,7 +2281,16 @@
         .split(/\s+\bor\b\s+/i)
         .map(value => value.trim())
         .filter(Boolean)
-        .map(value => locationAliases[value] || value);
+        .map(value => {
+          const aliased = locationAliases[value] || value;
+          // Resolve small city-name typos against the supported city index.
+          // This is deliberately limited to known place names so ordinary
+          // course/teacher words are not silently reinterpreted as locations.
+          const knownPlace = Object.keys(SEARCH_CITY_CENTRES).find(place =>
+            place === aliased || fuzzyWordMatch(aliased, place)
+          );
+          return knownPlace || aliased;
+        });
       const location = locations.length ? locations.join(" or ") : "";
 
       if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length) return null;
@@ -2385,7 +2398,7 @@
       mysuru:[12.2958,76.6394], mysore:[12.2958,76.6394],
       nagpur:[21.1458,79.0882], nashik:[19.9975,73.7898], nellore:[14.4426,79.9865],
       noida:[28.5355,77.3910], panaji:[15.4909,73.8278], patna:[25.5941,85.1376],
-      pondicherry:[11.9416,79.8083], puducherry:[11.9416,79.8083], pune:[18.5204,73.8567],
+      pondicherry:[11.9416,79.8083], puducherry:[11.9416,79.8083], pune:[18.5204,73.8567], wakad:[18.5975,73.7898],
       raipur:[21.2514,81.6296], rajkot:[22.3039,70.8022], ranchi:[23.3441,85.3096],
       rourkela:[22.2604,84.8536], salem:[11.6643,78.1460], shimla:[31.1048,77.1734],
       siliguri:[26.7271,88.3953], surat:[21.1702,72.8311], thane:[19.2183,72.9781],
