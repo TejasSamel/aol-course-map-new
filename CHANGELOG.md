@@ -391,3 +391,4 @@
 - Restored Intuition Process as its own filter category (including IP Junior/Kids/Teens/IP2). Omitted categories remain in source data/search; no records deleted. HTML copies synchronized; cache v32.
 - Temporarily grouped Medha and Utkarsh under the Intuition filter category; cache v33.
 - Compact mobile course filter: 38px control height (36px on very narrow screens), smaller icon/text/chevron; desktop unchanged. Cache v34.
+- Fixed mobile course-filter opening: removed automatic focus from its search input so the keyboard does not pop up and push/obscure the options. Manual search-field tap still works. Cache v37.
