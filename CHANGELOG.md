@@ -372,3 +372,8 @@
 - Enabled Leaflet popup auto-pan and keep-in-view to prevent course cards opening partly outside the map viewport.
 - Added a mobile bottom safe area for the floating Search/Course/Dates controls (390px); desktop retains normal padding. Popup max height remains 360px.
 - Synchronized root/website HTML and service-worker copies; cache v27. Real-device validation pending. Production untouched.
+
+## 20 December 2026 — Compact phone search controls
+- Removed the Dates trigger row from the phone layout while retaining it on larger screens.
+- Reduced mobile Search and Course Type rows from 56px to 44px and tightened the panel gap to 6px.
+- Reduced the mobile popup bottom auto-pan safe area to 250px to match the shorter controls. Root/website copies synchronized; service-worker cache v28. Real-device check pending; production untouched.
