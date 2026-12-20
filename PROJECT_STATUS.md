@@ -471,3 +471,7 @@ Use the user's exact instruction:
 ### Ashram ISO-date search fix (20 Dec 2026)
 - `parseSearchDate()` now accepts both regular-course dates (`25 Dec 2026`) and Ashram ISO dates (`2026-12-26`), with calendar-date validation. This fixes week/date searches silently excluding Ashram programme records.
 - Verified the Ashram dataset includes an approved public `4 Days AMP with Pragya-ji` programme dated 26–29 Dec 2026, which overlaps the next-week window of 21–27 Dec 2026. Live preview verification remains pending.
+
+### Geographic nearby PIN-code search (20 Dec 2026)
+- Smart search now recognises six-digit Indian PIN codes. It builds a robust median coordinate for each PIN from mapped course records and includes all course/Ashram records within 8 km of that centre, regardless of their own PIN. This avoids assuming sequential PIN numbers are geographically adjacent and naturally excludes distant mis-geocoded records.
+- `421201` was checked against the current regular-course JSON: its 16 seed records produce an 8 km geographic cluster of 51 records across PINs including 421201 and 421204 (plus nearby Kalyan/Ulhasnagar-area PINs). This is based on current mapped data; verify the user-facing result on the preview.
