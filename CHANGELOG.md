@@ -400,3 +400,5 @@
 - Hid the Course Type button and made smart search the primary discovery path. Added typo-tolerant matching for known city names and Wakad/Waked aliases; bumped service-worker cache.
 
 - Fixed generic course-family searches (notably AMP) being over-filtered by an equally specific catalogue label. `AMP` now includes variants such as `AMP BusyBee`.
+
+- Hardened `this week` / `next week` natural-language parsing so week phrases are extracted before other date tokens and applied as explicit local-calendar ranges.
