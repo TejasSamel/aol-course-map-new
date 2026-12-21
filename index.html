@@ -2411,19 +2411,33 @@
           if (partialNameMatch) {
             teacher = partialNameMatch.name;
             teacherAll = [partialNameMatch.name];
-            const phrasePattern = new RegExp("\\b" + partialNameMatch.words.join("\\\\s+") + "\\b", "i");
+            const phrasePattern = new RegExp("\\b" + partialNameMatch.words.join("\\s+") + "\\b", "i");
             remaining = remaining.replace(phrasePattern, " ");
           }
           // Voice recognition can omit/add a letter in a teacher name.
           // Resolve only when every token of a known full name is represented.
-          const fuzzyTeacher = partialNameMatch ? null : knownTeacherSearchNames.find(name => {
+          const partialSingleWordTeacher = !partialNameMatch && remainingWords.length === 1
+            ? knownTeacherSearchNames.find(name =>
+                name.split(/\\s+/).some(nameWord =>
+                  remainingWords[0].length >= 3 && nameWord.startsWith(remainingWords[0])
+                )
+              )
+            : null;
+          if (partialSingleWordTeacher) {
+            teacher = partialSingleWordTeacher;
+            teacherAll = [partialSingleWordTeacher];
+            remaining = "";
+          }
+          const fuzzyTeacher = (partialNameMatch || partialSingleWordTeacher) ? null : knownTeacherSearchNames.find(name => {
             const nameWords = name.split(/\s+/);
             return nameWords.length >= 2 && nameWords.every(nameWord =>
               remainingWords.some(word => word === nameWord ||
                 (Math.min(word.length, nameWord.length) >= 5 && fuzzyWordMatch(word, nameWord)))
             );
           });
-          if (fuzzyTeacher) {
+          if (partialNameMatch || partialSingleWordTeacher) {
+            // The partial teacher match was already assigned above.
+          } else if (fuzzyTeacher) {
             teacher = fuzzyTeacher;
             teacherAll = [fuzzyTeacher];
             const nameWords = fuzzyTeacher.split(/\s+/);
