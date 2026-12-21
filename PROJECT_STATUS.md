@@ -511,3 +511,10 @@ Use the user's exact instruction:
 - Source record is approved and public, with dates 24–27 Dec 2026 and valid Moodadi Ashram coordinates.
 - Its `teacher_name` is blank; "Yogi Umesh ji" exists only in `course_name`.
 - Correct mapping must extract the title-only instructor AND canonicalize Yogi Umesh to Umesh Pradhan, because the existing search alias resolves to Umesh Pradhan. Both steps are now present in the v74 code.
+
+
+## Multi-teacher Ashram title indexing — 21 December 2026
+- Root cause of Tafti undercount: title-derived instructor text was extracted as one string, so co-teacher titles such as "Swami Kaushik Ji (Kashi Bhaiya) & Hassan Tafti Ji" were indexed as one combined teacher instead of two.
+- Extractor now splits "&" and "and", removes parenthetical aliases and honorifics per name, and canonicalizes Hasan Tafti → Hassan Tafti. Yogi Umesh → Umesh Pradhan remains.
+- Ashram event IDs 5092, 5293, 4799, and 5301 contain Tafti in their titles. Preview should now return all four for "Tafti".
+- HTML copies synchronized; cache v75. Live preview verification pending. Production untouched.
