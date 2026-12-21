@@ -3047,3 +3047,10 @@
 - Course labels now remain visible below zoom level 5 when an active search has narrowed the visible marker set to 1–20 courses.
 - The unfiltered country/India overview still hides individual labels at low zoom to prevent map clutter; existing collision layout and marker positions are unchanged.
 - Root and website HTML copies synchronized; service-worker cache advanced to v72. Production untouched.
+
+
+### Teacher search for Ashram programme titles — 21 December 2026
+- Fixed Ashram programme records whose `teacher_name` is blank but whose course title contains an instructor after "with".
+- The four Triveni Ashram, Pune events with Rishi Vidhyadhar in their titles now populate the teacher field and enter the existing teacher search index.
+- Normalises trailing "Ji" honorific and joined "Vidhyadharji" spelling for consistent matching.
+- Root and website HTML copies synchronized; service-worker cache advanced to v73. Production untouched.
