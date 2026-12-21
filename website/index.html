@@ -1555,14 +1555,22 @@
       if (!menu) return;
       const term = clean(query).toLocaleLowerCase();
       if (!term) { closeCitySuggestions(); return; }
+      const consonantKey = value => value.toLocaleLowerCase().replace(/[^a-z]/g, "").replace(/[aeiou]/g, "");
+      const typedConsonants = consonantKey(term);
       const startsWithMatches = citySuggestionIndex.filter(item =>
         item.city.toLocaleLowerCase().startsWith(term)
       );
+      const forgivingPrefixMatches = citySuggestionIndex.filter(item => {
+        const city = item.city.toLocaleLowerCase();
+        const cityConsonants = consonantKey(city);
+        return !city.startsWith(term) && typedConsonants.length >= 3 &&
+          cityConsonants.startsWith(typedConsonants);
+      });
       const containsMatches = citySuggestionIndex.filter(item => {
         const city = item.city.toLocaleLowerCase();
-        return !city.startsWith(term) && city.includes(term);
+        return !city.startsWith(term) && !forgivingPrefixMatches.includes(item) && city.includes(term);
       });
-      const matches = [...startsWithMatches, ...containsMatches].slice(0,8);
+      const matches = [...startsWithMatches, ...forgivingPrefixMatches, ...containsMatches].slice(0,8);
       menu.innerHTML = "";
       activeCitySuggestion = -1;
       if (!matches.length) {
