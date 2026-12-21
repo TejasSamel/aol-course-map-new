@@ -2418,7 +2418,7 @@
           // Resolve only when every token of a known full name is represented.
           const partialSingleWordTeacher = !partialNameMatch && remainingWords.length === 1
             ? knownTeacherSearchNames.find(name =>
-                name.split(/\\s+/).some(nameWord =>
+                name.split(/\s+/).some(nameWord =>
                   remainingWords[0].length >= 3 && nameWord.startsWith(remainingWords[0])
                 )
               )
