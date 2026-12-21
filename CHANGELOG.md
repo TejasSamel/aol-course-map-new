@@ -3028,3 +3028,10 @@
 - Replaced the rotating example placeholder with the static label `City`.
 - Kept the Course Type control embedded inside the same outer pill, with a softly inset rounded treatment rather than a separate adjacent card.
 - Synchronized root and website HTML copies; both have the same blob SHA. Visual browser/device verification remains pending. Production untouched.
+
+
+### Partial multi-word teacher search fix — 21 December 2026
+- Teacher matching now recognises consecutive partial name tokens by prefix, so a query such as `ladoo kum` resolves to the canonical teacher name `ladoo kumawat` instead of leaving the final partial token to be misinterpreted.
+- Single-token prefixes of known teacher-name words (minimum three characters) also resolve to the canonical teacher, supporting searches such as `kum`.
+- Full-name, teacher-alias, course, city and other smart-search paths remain in place. Root and `website/` HTML copies are synchronized; service-worker cache advanced to v70.
+- Code-path checks completed for the new prefix matcher. Live browser/data verification remains pending; production untouched.
