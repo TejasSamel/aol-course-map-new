@@ -2469,6 +2469,8 @@
       // in the surrounding city. Keep this intent for the marker filter below.
       const isAshramSearch = /\b(?:ashram|ashramam)\b/i.test(raw);
       const isNearMe = /\bnear\s+me\b/i.test(raw);
+      const isUpcoming = /\b(?:upcoming|future)\b/i.test(raw);
+      if (isUpcoming) remaining = remaining.replace(/\b(?:upcoming|future)\b/gi, " ");
       const locationText = remaining
         .replace(/\b(?:in|at|near|me|around|within|course|courses|program|programs|ashram|ashramam|city|district|area|on|starting|starts|from)\b/gi, " ")
         .replace(/\s+/g, " ").trim();
@@ -2500,7 +2502,7 @@
       const location = locations.length ? locations.join(" or ") : "";
 
       if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !pincode && !isNearMe) return null;
-      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, isNearMe, location, locations, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, language, dateRange, dateStartOnly };
+      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, isNearMe, isUpcoming, location, locations, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, language, dateRange, dateStartOnly };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -2719,6 +2721,12 @@
           ? smartSearch.locations
           : (smartSearch.location ? [smartSearch.location] : []);
         if (smartSearch.isNearMe) { const point = userLocationMarker?.getLatLng(); const lat = Number(course.final_map_latitude), lng = Number(course.final_map_longitude); if (!point || !Number.isFinite(lat) || !Number.isFinite(lng) || distanceBetweenCoordinatesKm(point.lat, point.lng, lat, lng) > 50) return false; }
+        if (smartSearch.isUpcoming) {
+          const start = parseCourseDate(course.start_date);
+          if (!start) return false;
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          if (start < today) return false;
+        }
         if (!ignoreLocation && searchLocations.length && !searchLocations.some(location => courseMatchesSearchLocation(course, location))) return false;
         if (smartSearch.category || smartSearch.teacher || smartSearch.language || smartSearch.dateRange || smartSearch.durationDays || smartSearch.sanyamOnly || smartSearch.pincode || searchLocations.length || smartSearch.isNearMe) return true;
       }
