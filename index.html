@@ -1553,6 +1553,7 @@
       let city = clean(value)
         .replace(/\s*,\s*(?:maharashtra|india)$/i, "")
         .replace(/\s+(?:maharashtra|india)$/i, "")
+        .replace(/\s*citypune$/i, "")
         .replace(/\s+(?:east|west|north|south|e|w|n|s)$/i, "")
         .replace(/\s+(?:city|ci)$/i, "")
         .replace(/\s+/g, " ")
