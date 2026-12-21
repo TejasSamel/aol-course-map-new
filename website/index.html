@@ -3070,7 +3070,11 @@
 
         // Put the cursor in the city search immediately when the map is ready.
         // preventScroll keeps the map/search layout from jumping on focus.
-        citySearchInput.focus({ preventScroll: true });
+        // Autofocus only on desktop; mobile users should open the keyboard
+        // deliberately by tapping the search field.
+        if (!window.matchMedia("(max-width: 800px)").matches) {
+          citySearchInput.focus({ preventScroll: true });
+        }
         document.addEventListener("click", event => {
           const searchCard = document.querySelector(".search-card");
           if (searchCard && !searchCard.contains(event.target)) closeCitySuggestions();
