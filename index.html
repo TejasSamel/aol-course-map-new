@@ -3135,7 +3135,13 @@
           address_short: clean(record.ashram_name),
           center_name: clean(record.ashram_name),
           city: clean(ashram.city),
-          teachers: clean(record.teacher_name),
+          // Some Ashram listings publish the instructor only in the programme
+          // title ("AMP with Rishi Vidhyadhar Ji") and leave teacher_name blank.
+          // Extract that trailing name so these approved events participate in
+          // teacher searches exactly like regular course records.
+          teachers: clean(record.teacher_name || (
+            (clean(record.course_name || record.title).match(/\bwith\s+(.+?)\s*$/i) || [])[1] || ""
+          ).replace(/\s*ji\s*$/i, "").replace(/vidhyadharji$/i, "vidhyadhar")),
           phone: clean(record.contact),
           register_url: clean(record.registration_link),
           final_map_latitude: ashram.latitude,
