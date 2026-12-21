@@ -1550,10 +1550,19 @@
     }
 
     function canonicalCityName(value) {
-      let city = clean(value).replace(/\\s+(?:east|west|north|south|e|w|n|s)$/i, "").replace(/\\s+city$/i, "").trim();
+      let city = clean(value)
+        .replace(/\\s*,\\s*(?:maharashtra|india)$/i, "")
+        .replace(/\\s+(?:maharashtra|india)$/i, "")
+        .replace(/\\s+(?:east|west|north|south|e|w|n|s)$/i, "")
+        .replace(/\\s*citypune$/i, "")
+        .replace(/\\s+(?:city|ci)$/i, "")
+        .trim();
       const key = city.toLocaleLowerCase().replace(/[^a-z]/g, "");
       if (["bangalore", "bengalore", "bengaluru"].includes(key)) return "Bengaluru";
       if (["dombivali", "dombivli"].includes(key)) return "Dombivali";
+      if (["pune", "punecity", "puneci"].includes(key)) return "Pune";
+      if (["ahmedabad", "ahmedabadcity"].includes(key)) return "Ahmedabad";
+      if (["palava", "palavacity"].includes(key)) return "Palava";
       return city;
     }
 
