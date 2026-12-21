@@ -241,38 +241,74 @@ def scrape_kailash_linktree(session, target, now):
 
 
 def scrape_arunachal_programmes(session, target, now):
-    """Read dated, in-person Itanagar programmes from the Arunachal society listing."""
+    """Extract Itanagar in-person events from the actual HTML programme cards."""
     from hashlib import sha1
+    from urllib.parse import urljoin
 
     response = session.get(target["programs_url"], timeout=TIMEOUT)
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
-    text = "\n".join(
-        line.strip() for line in soup.get_text("\n").splitlines() if line.strip()
+
+    date_pattern = re.compile(
+        r"\b(\d{1,2})\s+([A-Za-z]{3,9})\s*[-–]\s*"
+        r"(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})\b", re.I
     )
-    # Cards are numbered on the public listing. Parse each card independently
-    # so a Zoom course or a neighbouring district event cannot contaminate one.
-    starts = list(re.finditer(r"(?m)^\s*\d+\.\s+", text))
-    if not starts:
-        raise ValueError("No numbered programme cards found on Arunachal listing")
+    cards = []
+    seen_blocks = set()
+
+    # The listing is rendered as nested HTML cards. Find each date node and
+    # walk up only as far as the smallest ancestor containing the event fields.
+    for date_node in soup.find_all(string=date_pattern):
+        node = date_node.parent
+        card = None
+        for _ in range(7):
+            if node is None:
+                break
+            block_text = node.get_text("\n", strip=True)
+            if (date_pattern.search(block_text)
+                    and re.search(r"Instructor\s*\(s\)", block_text, re.I)
+                    and re.search(r"Program\s+Type", block_text, re.I)
+                    and re.search(r"Address", block_text, re.I)):
+                card = node
+                break
+            node = node.parent
+
+        if card is None:
+            continue
+        block = card.get_text("\n", strip=True)
+        normalized_block = re.sub(r"\s+", " ", block).strip()
+        if normalized_block not in seen_blocks:
+            seen_blocks.add(normalized_block)
+            cards.append((card, block))
+
+    if not cards:
+        # Fallback for markup where event fields are not inside one common
+        # card element. Split on numbered programme headings anywhere in text.
+        text = "\n".join(line.strip() for line in soup.get_text("\n").splitlines() if line.strip())
+        headings = list(re.finditer(r"(?m)(?:^|\n)\s*\d+\.\s*", text))
+        for index, heading in enumerate(headings):
+            block = text[heading.end():headings[index + 1].start() if index + 1 < len(headings) else len(text)]
+            if date_pattern.search(block) and re.search(r"Program\s+Type", block, re.I):
+                cards.append((None, block))
+
+    if not cards:
+        raise ValueError(
+            f"No programme cards found; HTTP {response.status_code}, "
+            f"page title={soup.title.get_text(' ', strip=True) if soup.title else 'unknown'}, "
+            f"HTML bytes={len(response.content)}"
+        )
 
     refreshed = []
-    for index, marker in enumerate(starts):
-        block = text[marker.end(): starts[index + 1].start() if index + 1 < len(starts) else len(text)]
+    for card, block in cards:
         lines = [line.strip() for line in block.splitlines() if line.strip()]
         if not lines:
             continue
-        title = lines[0]
-        # Exclude online courses explicitly, even when the address field names
-        # the Ashram as the administrative contact/location.
-        if re.search(r"\bonline\b|\bzoom\b", title + " " + " ".join(lines[1:5]), re.I):
+
+        # The source marks online events in the title and/or venue ("On Zoom App").
+        if re.search(r"\bonline\b|\bzoom\b", block, re.I):
             continue
 
-        date_match = re.search(
-            r"\b(\d{1,2})\s+([A-Za-z]{3,9})\s*[-–]\s*"
-            r"(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})\b",
-            block, re.I
-        )
+        date_match = date_pattern.search(block)
         if not date_match:
             continue
         start_day, start_month_name, end_day, end_month_name, end_year = date_match.groups()
@@ -280,28 +316,40 @@ def scrape_arunachal_programmes(session, target, now):
         end_month = MONTHS.get(end_month_name.lower())
         if not start_month or not end_month:
             continue
-        end_date = datetime(int(end_year), end_month, int(end_day)).date()
-        start_year = int(end_year) - (1 if start_month > end_month else 0)
-        start_date = datetime(start_year, start_month, int(start_day)).date()
-        if end_date < now.date():
+        try:
+            end_date = datetime(int(end_year), end_month, int(end_day)).date()
+            start_year = int(end_year) - (1 if start_month > end_month else 0)
+            start_date = datetime(start_year, start_month, int(start_day)).date()
+        except ValueError:
+            continue
+        if end_date < now.date() or end_date < start_date:
             continue
 
         def field(pattern):
-            match = re.search(pattern + r"\s*:?\s*(.+)", block, re.I)
+            match = re.search(pattern + r"\s*:?\s*([^\r\n]+)", block, re.I)
             return " ".join(match.group(1).split()) if match else ""
 
-        instructor = field(r"Instructor\(s\)")
+        instructor = field(r"Instructor\s*\(s\)")
         time_text = field(r"Time")
         duration = field(r"Duration")
-        programme_type = field(r"Program Type")
+        programme_type = field(r"Program\s+Type")
         address = field(r"Address")
         contact = field(r"Contact")
         donation = field(r"(?:Donation|Contribution)")
-        venue = lines[1] if len(lines) > 1 else ""
-        # Only records explicitly tied to the Itanagar Ashram / Jollang
-        # administrative location are attributed to this Ashram.
+
+        # Remove list numbering from the first title line. Some site versions
+        # render the title without a numeric prefix, so use a conservative
+        # course-title fallback if the card starts with decorative text.
+        title = re.sub(r"^\s*\d+\.\s*", "", lines[0]).strip()
+        if not re.search(r"happiness|meditation|sahaj|dsn|yoga|wellness|intuition|course|program", title, re.I):
+            title = next((line for line in lines
+                          if re.search(r"happiness|meditation|sahaj|dsn|yoga|wellness|intuition|course|program", line, re.I)), title)
+        date_line_index = next((i for i, line in enumerate(lines) if date_pattern.search(line)), len(lines))
+        venue = next((line for line in lines[1:date_line_index]
+                      if not re.search(r"^(Instructor|Time|Duration|Program Type|Address|Contact|Donation|Contribution)\b", line, re.I)), "")
+
         location_context = " ".join([venue, address, block])
-        if not re.search(r"Itanagar|Jollang|Naharlagun", location_context, re.I):
+        if not re.search(r"Itanagar|Jollang|Naharlagun|Arunachal Pradesh", location_context, re.I):
             continue
 
         stable = "|".join([title.casefold(), start_date.isoformat(), end_date.isoformat(), venue.casefold()])
@@ -315,6 +363,13 @@ def scrape_arunachal_programmes(session, target, now):
             course_type = "DSN"
         elif re.search(r"sahaj", title, re.I):
             course_type = "Sahaj Samadhi"
+
+        registration_url = target["programs_url"]
+        if card is not None:
+            for link in card.find_all("a", href=True):
+                if re.search(r"register|payment|checkout", link.get_text(" ", strip=True), re.I):
+                    registration_url = urljoin(target["programs_url"], link["href"])
+                    break
 
         refreshed.append({
             "record_id": f"arunachal:itanagar:{event_id}",
@@ -330,29 +385,34 @@ def scrape_arunachal_programmes(session, target, now):
             "course_type": course_type,
             "program": course_type,
             "teacher_name": instructor,
+            "teachers": instructor,
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
             "course_dates": {"start": f"{start_date.isoformat()} 00:00", "end": f"{end_date.isoformat()} 23:59"},
             "event_start": f"{start_date.isoformat()} 00:00",
             "event_end": f"{end_date.isoformat()} 23:59",
             "workflow_status": "approved",
             "visibility": "public",
             "registration_status": "active",
-            "registration_link": target["programs_url"],
-            "registration_url": target["programs_url"],
+            "registration_link": registration_url,
+            "registration_url": registration_url,
+            "register_url": registration_url,
             "source_url": target["programs_url"],
             "ashram_page_url": target["programs_url"],
             "category": course_type,
-            "mode": "residential" if re.search(r"residential", programme_type, re.I) and not re.search(r"non-residential", programme_type, re.I) else "in-person",
+            "mode": "residential" if re.search(r"\bresidential\b", programme_type, re.I) and not re.search(r"\bnon-residential\b", programme_type, re.I) else "in-person",
             "programme_type_source": programme_type,
             "weekday_timings": time_text,
             "duration": duration,
             "contact": contact,
+            "phone": re.sub(r"[^0-9, +]", "", contact),
             "course_fee": re.sub(r"[^0-9.]", "", donation),
             "currency": "INR",
             "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         })
 
     if not refreshed:
-        raise ValueError("No upcoming in-person Itanagar programmes with readable dates were found")
+        raise ValueError("No upcoming in-person Itanagar programmes found after excluding online/Zoom events")
     return refreshed
 
 def main():
