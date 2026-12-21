@@ -492,3 +492,9 @@ Use the user's exact instruction:
 - Lonavala is now explicitly included in the city suggestion index (Maharashtra) even if no current course record uses Lonavala as its exact city field.
 - Added a Lonavala geographic centre for the existing nearby-course fallback. This does not create synthetic course records; nearby results still come from real course data.
 - HTML copies are synchronized; service-worker cache v71. Verify on the optimization preview. Production untouched.
+
+
+## Focused-search labels at low zoom — 21 December 2026
+- Root cause of the missing Lonavala result label: individual labels were globally hidden below map zoom level 5, even when the search returned just one marker.
+- Updated visibility so a focused search with 1–20 active markers displays its labels at low zoom. The unfiltered overview remains uncluttered.
+- HTML copies synchronized; service-worker cache v72. Live preview verification pending. Production untouched.
