@@ -3149,10 +3149,20 @@
           );
           if (hasKnownCity) {
             // Speech engines often hear the spoken initials "D-S-N" as
-            // DSL, DSM or BSNL. Treat these as DSN only in a course + city
-            // query, where the intended course is unambiguous.
+            // DSL, DSM or BSNL. Treat these as DSN in a course + city query.
             text = text.replace(/\\b(?:dsl|dsm|bsnl|dsn)\\b/gi, "DSN");
           }
+          // Course-name vocabulary: convert spoken long forms and common
+          // programme aliases to the catalogue's canonical search terms.
+          const courseAliases = [
+            [/\\bdynamism\\s+for\\s+self\\s+and\\s+nation\\b/gi, "DSN"],
+            [/\\badvance\\s+meditation\\s+(?:program|programme|course)\\b/gi, "AMP"],
+            [/\\badvance\\s+course\\b/gi, "AMP"],
+            [/\\bsahaj\\s+samadhi\\s+dhyan\\s+yoga\\b/gi, "Sahaj"],
+            [/\\bsahaj\\s+samadhi\\b/gi, "Sahaj"],
+            [/\\bmantra\\s+meditation\\b/gi, "Sahaj"]
+          ];
+          courseAliases.forEach(([pattern, canonical]) => { text = text.replace(pattern, canonical); });
           return text;
         };
         const scoreVoiceHypothesis = transcript => {
@@ -3161,6 +3171,13 @@
           let score = 0;
           const words = text.split(" ").filter(Boolean);
           const phraseSources = [
+            "dynamism for self and nation",
+            "advance meditation program",
+            "advance meditation course",
+            "advance course",
+            "sahaj samadhi dhyan yoga",
+            "sahaj samadhi",
+            "mantra meditation",
             ...knownCourseSearchTerms.map(item => item.term),
             ...knownTeacherSearchNames,
             ...Object.keys(SEARCH_CITY_CENTRES)
