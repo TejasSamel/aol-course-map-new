@@ -373,3 +373,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify a single Lonavala search result displays its course/date label at the current India-wide zoom.
 - [ ] Verify a focused search with 2–20 results displays labels without obscuring the markers.
 - [ ] Verify the unfiltered India overview still hides labels at low zoom and displays them at closer zoom.
+
+
+## Ashram teacher indexing — 21 December 2026
+- [ ] Verify `rishi vidhyadhar` now returns all four Triveni Ashram Pune programmes.
+- [ ] Verify `rishi vidhyadhar` still returns other regular and Ashram programmes across India.
+- [ ] Verify searches for other teachers in Ashram titles continue to work and are not overmatched.
