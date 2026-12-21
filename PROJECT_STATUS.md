@@ -486,3 +486,9 @@ Use the user's exact instruction:
 - Matching assigns the canonical full teacher name before course filtering, so the course's teacher field is checked consistently.
 - Root and `website/` HTML files are synchronized; service-worker cache is v70.
 - Still required: verify live preview searches `ladoo`, `ladoo kum`, `ladoo kumawat`, `kumawat`, and `kum`, plus a teacher + city/course combination. Production remains untouched.
+
+
+## Lonavala autocomplete — 21 December 2026
+- Lonavala is now explicitly included in the city suggestion index (Maharashtra) even if no current course record uses Lonavala as its exact city field.
+- Added a Lonavala geographic centre for the existing nearby-course fallback. This does not create synthetic course records; nearby results still come from real course data.
+- HTML copies are synchronized; service-worker cache v71. Verify on the optimization preview. Production untouched.
