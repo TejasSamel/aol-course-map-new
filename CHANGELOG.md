@@ -3087,3 +3087,10 @@
 - Prevents a previous city/course filter (e.g. Pune + AMP) from hiding other course types when the user switches to a teacher search (e.g. Tarun Kathuria).
 - Clearing the search resets the teacher-change detector; manually selected course filters continue to work until another teacher search is recognised.
 - Root and website HTML copies synchronized; service-worker cache advanced to v78. Production untouched.
+
+
+### Teacher search with final initial — 21 December 2026
+- Partial multi-word teacher matching now accepts a one-letter final initial when preceding typed name tokens have at least three characters.
+- "Tarun K" resolves to "Tarun Kathuria" (the only canonical teacher in the current catalogue matching that prefix), so all matching courses are included.
+- Other one-letter tokens in earlier positions remain disallowed to avoid broad false positives.
+- Service-worker cache advanced to v79. Production untouched.
