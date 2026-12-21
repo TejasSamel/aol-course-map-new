@@ -3080,3 +3080,10 @@
 - Added a fallback for Ashram records with blank teacher fields and no "with" phrase: match exact full teacher names against the existing regular-course teacher catalogue.
 - Static audit identified four recoverable cases (Supriya Khule, Manoj Rao, Sunil Gambhir, Prashant Rajore); all four now resolve without guessing from single surnames.
 - Service-worker cache advanced to v77; production untouched.
+
+
+### Teacher-search filter reset — 21 December 2026
+- When the smart search parser recognises a new teacher (including a different teacher or multi-teacher alias), the course-type filter automatically returns to All categories.
+- Prevents a previous city/course filter (e.g. Pune + AMP) from hiding other course types when the user switches to a teacher search (e.g. Tarun Kathuria).
+- Clearing the search resets the teacher-change detector; manually selected course filters continue to work until another teacher search is recognised.
+- Root and website HTML copies synchronized; service-worker cache advanced to v78. Production untouched.
