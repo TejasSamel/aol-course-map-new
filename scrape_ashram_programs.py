@@ -439,9 +439,8 @@ def scrape_siliguri_manonmani(session, target, now):
         if re.search(r"program|course|event|register|booking|happiness|sahaj|amp|dsn|yoga|medha|utkarsh|praj", label + " " + href, re.I):
             candidates.append((href, label))
 
-    # Some PMS link hubs embed event cards in the page itself. Include the
-    # hub as a candidate so explicitly dated cards are not missed.
-    candidates.insert(0, (hub_url, ""))
+    # Never parse the link hub itself as an event: it contains generic copy
+    # and unrelated dates which can produce false positives.
     seen_urls, seen_events, refreshed = set(), set(), []
     date_patterns = [
         re.compile(r"\b(\d{1,2})\s+([A-Za-z]{3,9})\s*[-–to]+\s*(\d{1,2})\s+([A-Za-z]{3,9})\s*,?\s*(20\d{2})\b", re.I),
@@ -489,7 +488,7 @@ def scrape_siliguri_manonmani(session, target, now):
         combined = (link_label + "\n" + page_text).strip()
         if re.search(r"\bonline\b|\bzoom\b|\bvirtual\b", combined, re.I):
             continue
-        dates = find_dates(combined)
+        dates = find_dates(page_text)
         if not dates:
             continue
         start_date, end_date = dates
@@ -503,11 +502,16 @@ def scrape_siliguri_manonmani(session, target, now):
         if not title:
             title = next((line.strip() for line in page_text.splitlines()
                           if re.search(r"happiness|sahaj|advanced meditation|\\bamp\\b|\\bdsn\\b|yoga|medha|utkarsh|praj", line, re.I)), "")
-        if not title:
-            continue
-        if re.search(r"^(programs?|courses?|register|view course dates)$", title.strip(), re.I):
+        if not title or re.search(r"^(programs?|courses?|register|view course dates|the art of living siliguri ashram|looking for something else.*|tell us.*)$", title.strip(), re.I):
             heading = page_soup.find(["h1", "h2", "h3"])
-            title = heading.get_text(" ", strip=True) if heading else title
+            title = heading.get_text(" ", strip=True) if heading else ""
+        if not title or not re.search(
+            r"happiness|sahaj|advanced meditation|\\bamp\\b|\\bdsn\\b|dynamism|"
+            r"sri sri yoga|\\bssy\\b|blessings|medha|utkarsh|intuition process|"
+            r"art excel|\\bkyc\\b|\\bkyt\\b|\\byltp\\b|\\bwltp\\b",
+            title, re.I
+        ):
+            continue
 
         # The Siliguri Ashram's pages may describe general courses; require
         # a concrete course/event title and an explicit date range.
