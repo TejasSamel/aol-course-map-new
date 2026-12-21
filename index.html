@@ -2383,9 +2383,40 @@
           if (teacherIndex >= 0) remaining = remaining.slice(0, teacherIndex) + " " + remaining.slice(teacherIndex + directTeacher.length);
         } else {
           const remainingWords = remaining.toLowerCase().match(/[a-z]+/g) || [];
+          // Match a typed multi-word teacher name even when the final word is
+          // incomplete (e.g. "ladoo kum" -> "ladoo kumawat"). Each typed
+          // token must be at least 3 characters and match the corresponding
+          // teacher-name word from its beginning.
+          let partialNameMatch = null;
+          for (const name of knownTeacherSearchNames) {
+            const nameWords = name.split(/\s+/);
+            for (let start = 0; start <= remainingWords.length - 1; start++) {
+              let matched = 0;
+              while (matched < nameWords.length && start + matched < remainingWords.length) {
+                const typedWord = remainingWords[start + matched];
+                const nameWord = nameWords[matched];
+                if (typedWord.length < 3 || !nameWord.startsWith(typedWord)) break;
+                matched++;
+              }
+              if (matched >= 2) {
+                partialNameMatch = {
+                  name,
+                  words: remainingWords.slice(start, start + matched)
+                };
+                break;
+              }
+            }
+            if (partialNameMatch) break;
+          }
+          if (partialNameMatch) {
+            teacher = partialNameMatch.name;
+            teacherAll = [partialNameMatch.name];
+            const phrasePattern = new RegExp("\\b" + partialNameMatch.words.join("\\\\s+") + "\\b", "i");
+            remaining = remaining.replace(phrasePattern, " ");
+          }
           // Voice recognition can omit/add a letter in a teacher name.
           // Resolve only when every token of a known full name is represented.
-          const fuzzyTeacher = knownTeacherSearchNames.find(name => {
+          const fuzzyTeacher = partialNameMatch ? null : knownTeacherSearchNames.find(name => {
             const nameWords = name.split(/\s+/);
             return nameWords.length >= 2 && nameWords.every(nameWord =>
               remainingWords.some(word => word === nameWord ||
