@@ -2592,8 +2592,19 @@
       const isNearMe = /\bnear\s+me\b/i.test(raw);
       const isUpcoming = /\b(?:upcoming|future)\b/i.test(raw);
       if (isUpcoming) remaining = remaining.replace(/\b(?:upcoming|future)\b/gi, " ");
+      // Recognise Indian state / UT searches separately from city searches.
+      const stateAliases = ["arunachal pradesh","andhra pradesh","madhya pradesh","uttar pradesh","west bengal","himachal pradesh","tamil nadu","jammu and kashmir","dadra and nagar haveli and daman and diu"];
+      const normalizedForState = remaining.replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+      const matchedState = stateAliases.sort((a, b) => b.length - a.length)
+        .find(name => (" " + normalizedForState + " ").includes(" " + name + " "));
+      const state = matchedState || "";
+      if (matchedState) {
+        const statePattern = new RegExp("\\b" + matchedState.split(" ").join("\\s+") + "\\b", "i");
+        remaining = remaining.replace(statePattern, " ");
+      }
+
       const locationText = remaining
-        .replace(/\b(?:in|at|near|me|around|within|course|courses|program|programs|ashram|ashramam|city|district|area|on|starting|starts|from)\b/gi, " ")
+        .replace(/\b(?:in|at|near|me|around|within|course|courses|program|programs|ashram|ashramam|city|district|area|state|on|starting|starts|from)\b/gi, " ")
         .replace(/\s+/g, " ").trim();
 
       // Support alternative locations: "DSN in Pune or Nagpur".
@@ -2622,8 +2633,8 @@
         });
       const location = locations.length ? locations.join(" or ") : "";
 
-      if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !pincode && !isNearMe) return null;
-      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, isNearMe, isUpcoming, location, locations, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, teacherAny, language, dateRange, dateStartOnly };
+      if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !state && !pincode && !isNearMe) return null;
+      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, isNearMe, isUpcoming, location, locations, state, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, teacherAny, language, dateRange, dateStartOnly };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -2833,6 +2844,11 @@
           const languages = clean(course.language).toLowerCase().split(/[,\s]+/).filter(Boolean);
           if (!languages.includes(smartSearch.language)) return false;
         }
+        if (smartSearch.state) {
+          const stateText = clean(course.state || getCourseState(course)).toLowerCase()
+            .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+          if (stateText !== smartSearch.state) return false;
+        }
         if (smartSearch.dateRange) {
           const start = parseSearchDate(course.start_date);
           const end = parseSearchDate(course.end_date) || start;
@@ -2866,7 +2882,7 @@
       const smartSearch = parseSmartCourseSearch(rawSearch);
       if (smartSearch?.isNearMe && !userLocationMarker && !nearMeLocationRequested) { nearMeLocationRequested = true; startLiveLocation(); }
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.pincode, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.pincode, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.state, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
