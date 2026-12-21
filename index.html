@@ -1550,12 +1550,10 @@
     }
 
     function canonicalCityName(value) {
-      const city = clean(value);
+      let city = clean(value).replace(/\\s+(?:east|west|north|south|e|w|n|s)$/i, "").trim();
       const key = city.toLocaleLowerCase().replace(/[^a-z]/g, "");
       if (["bangalore", "bengalore", "bengaluru"].includes(key)) return "Bengaluru";
-      // Merge directional/locality suffix variants into the canonical city
-      // when the suffix is only a source-data permutation, not a separate city.
-      if (/^dombivali(?:e|east)?$/.test(key) || /^dombivli(?:e|east)?$/.test(key)) return "Dombivali";
+      if (["dombivali", "dombivli"].includes(key)) return "Dombivali";
       return city;
     }
 
