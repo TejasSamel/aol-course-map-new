@@ -3041,3 +3041,9 @@
 - Added Lonavala as a recognised Maharashtra city suggestion even when the current course feed has no exact Lonavala city-field record.
 - Added Lonavala's geographic centre so the existing nearby-course fallback can work for this destination when exact city matches are absent.
 - Root and `website/` HTML copies synchronized; service-worker cache advanced to v71. Production untouched.
+
+
+### Low-zoom labels for focused search results — 21 December 2026
+- Course labels now remain visible below zoom level 5 when an active search has narrowed the visible marker set to 1–20 courses.
+- The unfiltered country/India overview still hides individual labels at low zoom to prevent map clutter; existing collision layout and marker positions are unchanged.
+- Root and website HTML copies synchronized; service-worker cache advanced to v72. Production untouched.
