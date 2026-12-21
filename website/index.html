@@ -1613,7 +1613,11 @@
         const city = item.city.toLocaleLowerCase();
         return !city.startsWith(term) && !forgivingPrefixMatches.includes(item) && city.includes(term);
       });
-      const matches = [...startsWithMatches, ...forgivingPrefixMatches, ...containsMatches].slice(0,1);
+      // Show every genuine city matching the typed prefix. Do not hide
+      // cities such as Ahmednagar when Ahmedabad also matches "Ahmed".
+      const matches = startsWithMatches.length
+        ? startsWithMatches
+        : [...forgivingPrefixMatches, ...containsMatches];
       menu.innerHTML = "";
       activeCitySuggestion = -1;
       if (!matches.length) {
