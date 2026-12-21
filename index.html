@@ -2938,7 +2938,37 @@
         let searchDebounceTimer = null;
 
         const citySearchInput = document.getElementById("searchInput");
-        citySearchInput.placeholder = "City";
+        const cityPlaceholderNames = ["Mumbai", "Pune", "Bengaluru", "Delhi", "Hyderabad", "Chennai", "Jaipur", "Ahmedabad"];
+        let cityPlaceholderIndex = 0;
+        let cityPlaceholderLength = 0;
+        let cityPlaceholderDirection = 1;
+        let cityPlaceholderPause = 0;
+        const cityPlaceholderTimer = setInterval(() => {
+          if (citySearchInput.value || document.activeElement === citySearchInput) {
+            citySearchInput.placeholder = "City";
+            cityPlaceholderLength = 0;
+            cityPlaceholderDirection = 1;
+            cityPlaceholderPause = 0;
+            return;
+          }
+          const cityName = cityPlaceholderNames[cityPlaceholderIndex];
+          if (cityPlaceholderPause > 0) {
+            cityPlaceholderPause--;
+            return;
+          }
+          cityPlaceholderLength += cityPlaceholderDirection;
+          citySearchInput.placeholder = cityName.slice(0, cityPlaceholderLength) + (cityPlaceholderDirection > 0 && cityPlaceholderLength < cityName.length ? "▏" : "");
+          if (cityPlaceholderLength >= cityName.length) {
+            cityPlaceholderLength = cityName.length;
+            cityPlaceholderDirection = -1;
+            cityPlaceholderPause = 12;
+          } else if (cityPlaceholderLength <= 0) {
+            cityPlaceholderLength = 0;
+            cityPlaceholderDirection = 1;
+            cityPlaceholderIndex = (cityPlaceholderIndex + 1) % cityPlaceholderNames.length;
+            cityPlaceholderPause = 3;
+          }
+        }, 105);
 		citySearchInput.addEventListener("input", () => {
           clearTimeout(searchDebounceTimer);
           renderCitySuggestions(citySearchInput.value);
