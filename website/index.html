@@ -1137,6 +1137,19 @@
         // Dissolve state/UT polygons so the focus mask follows the national
         // outline only, without creating blur seams along internal state borders.
         indiaBoundaryFeature = turf.union(turf.featureCollection(boundaryData.features));
+        // Mask all basemap tiles outside India's national outline while
+        // leaving course markers and labels above the mask fully interactive.
+        if (!map.getPane("indiaFocusPane")) {
+          map.createPane("indiaFocusPane");
+          map.getPane("indiaFocusPane").style.zIndex = "450";
+          map.getPane("indiaFocusPane").style.pointerEvents = "none";
+        }
+        indiaFocusOverlay = document.createElement("div");
+        indiaFocusOverlay.className = "india-focus-overlay";
+        indiaFocusOverlay.style.cssText = "position:absolute;inset:0;background:#f7f8f5;pointer-events:none;";
+        map.getPane("indiaFocusPane").appendChild(indiaFocusOverlay);
+        updateIndiaFocusMask();
+
         // Keep the national outline above the outside-focus overlay.
         if (!map.getPane("indiaBoundaryPane")) {
           map.createPane("indiaBoundaryPane");
@@ -1149,7 +1162,16 @@
           style: { color: "#f28c28", weight: 1.5, opacity: 0.95, fillOpacity: 0 }
         }).addTo(map);
 
-        // Outside-country blur intentionally disabled; keep only the India outline.
+        // Frame the complete national outline on first load, including Ladakh.
+        const indiaBounds = indiaBoundaryLayer.getBounds();
+        if (indiaBounds.isValid()) {
+          map.fitBounds(indiaBounds, {
+            paddingTopLeft: [28, 28],
+            paddingBottomRight: [28, 28],
+            maxZoom: getDefaultMapZoom()
+          });
+        }
+        map.on("moveend zoomend resize", updateIndiaFocusMask);
       } catch (error) {
         console.error("India focus effect could not be applied:", error);
       }
