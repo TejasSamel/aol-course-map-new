@@ -498,3 +498,10 @@ Use the user's exact instruction:
 - Root cause of the missing Lonavala result label: individual labels were globally hidden below map zoom level 5, even when the search returned just one marker.
 - Updated visibility so a focused search with 1–20 active markers displays its labels at low zoom. The unfiltered overview remains uncluttered.
 - HTML copies synchronized; service-worker cache v72. Live preview verification pending. Production untouched.
+
+
+## Ashram teacher indexing — 21 December 2026
+- Root cause confirmed: Triveni Ashram's four Pune events (event IDs 3144, 4859, 3145, 4319) contain "Rishi Vidhyadhar" in `course_name` / `title`, but their `teacher_name` field is empty.
+- Ashram map records previously copied only `record.teacher_name` into `course.teachers`, so the teacher parser correctly excluded those records.
+- Now extract the trailing instructor name from Ashram programme titles when the structured teacher field is blank. Trailing "Ji" and joined "Vidhyadharji" forms are normalised.
+- HTML copies synchronized; service-worker cache v73. Preview verification pending. Production untouched.
