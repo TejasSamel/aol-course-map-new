@@ -1555,37 +1555,26 @@
       if (!menu) return;
       const term = clean(query).toLocaleLowerCase();
       if (!term) { closeCitySuggestions(); return; }
-      const matches = citySuggestionIndex.filter(item =>
-        item.city.toLocaleLowerCase().includes(term) || item.state.toLocaleLowerCase().includes(term)
-      ).slice(0,8);
+      const startsWithMatches = citySuggestionIndex.filter(item =>
+        item.city.toLocaleLowerCase().startsWith(term)
+      );
+      const containsMatches = citySuggestionIndex.filter(item => {
+        const city = item.city.toLocaleLowerCase();
+        return !city.startsWith(term) && city.includes(term);
+      });
+      const matches = [...startsWithMatches, ...containsMatches].slice(0,8);
       menu.innerHTML = "";
       activeCitySuggestion = -1;
       if (!matches.length) {
-        const empty = document.createElement("div");
-        empty.className = "city-suggestions-empty";
-        empty.textContent = "No matching cities found";
-        menu.appendChild(empty);
-      } else matches.forEach(item => {
+        closeCitySuggestions();
+        return;
+      }
+      matches.forEach(item => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = "city-suggestion";
         button.setAttribute("role","option");
-        const main = document.createElement("span");
-        main.className = "city-suggestion-main";
-        const name = document.createElement("span");
-        name.className = "city-suggestion-name";
-        name.textContent = item.city;
-        main.appendChild(name);
-        if (item.state) {
-          const state = document.createElement("span");
-          state.className = "city-suggestion-state";
-          state.textContent = item.state;
-          main.appendChild(state);
-        }
-        const count = document.createElement("span");
-        count.className = "city-suggestion-count";
-        count.textContent = String(item.count);
-        button.append(main,count);
+        button.textContent = item.city;
         button.addEventListener("click",() => chooseCitySuggestion(item.city));
         menu.appendChild(button);
       });
