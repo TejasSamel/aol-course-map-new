@@ -505,3 +505,9 @@ Use the user's exact instruction:
 - Ashram map records previously copied only `record.teacher_name` into `course.teachers`, so the teacher parser correctly excluded those records.
 - Now extract the trailing instructor name from Ashram programme titles when the structured teacher field is blank. Trailing "Ji" and joined "Vidhyadharji" forms are normalised.
 - HTML copies synchronized; service-worker cache v73. Preview verification pending. Production untouched.
+
+
+## Yogi Umesh / Moodadi event 3703 — root cause clarified
+- Source record is approved and public, with dates 24–27 Dec 2026 and valid Moodadi Ashram coordinates.
+- Its `teacher_name` is blank; "Yogi Umesh ji" exists only in `course_name`.
+- Correct mapping must extract the title-only instructor AND canonicalize Yogi Umesh to Umesh Pradhan, because the existing search alias resolves to Umesh Pradhan. Both steps are now present in the v74 code.
