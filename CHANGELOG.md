@@ -3067,3 +3067,10 @@
 - Removes parenthetical aliases and attached/separate "Ji" honorifics per teacher; canonicalizes Hasan Tafti to Hassan Tafti and retains Yogi Umesh → Umesh Pradhan.
 - This makes single-teacher searches such as "Tafti" match Ashram events that list Hassan/Hasan Tafti alongside another teacher.
 - Root and website HTML copies synchronized; service-worker cache advanced to v75. Production untouched.
+
+
+### Rishikesh Swarg Dham visibility audit — 21 December 2026
+- Added a source-name alias from "Rishikesh Swarg Dham (Ved Nikethan)" to the existing "Ved Niketan Rishikesh" map location.
+- Static audit now resolves all 586 public approved/pushed Ashram records to a known Ashram location (previously 12 Rishikesh records were silently dropped).
+- Identified one source date anomaly, event 5442 (start 29 Jan 2027, end 3 Jan 2027); left source data unchanged pending verification.
+- Root and website HTML copies synchronized; service-worker cache advanced to v76. Production untouched.
