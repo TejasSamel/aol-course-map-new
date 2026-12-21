@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2",
   "source": "Ashram_Programme_List_Dec_2026.xlsx plus retained current VVMVP and Kailash Linktree records",
-  "record_count": 588,
+  "record_count": 604,
   "registration_link_note": "Workbook event URLs use the VVMVP /events/{event_id}/ pattern. Individual destinations have not been independently validated.",
   "records": [
     {
@@ -43,7 +43,7 @@
       "registration_url": "https://programs.vvmvp.org/events/5371/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-21T15:20:05+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "1:4821",
@@ -83,7 +83,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4821/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-21T15:20:05+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "1:4823",
@@ -123,7 +123,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4823/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-21T15:20:05+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "1:4827",
@@ -163,7 +163,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4827/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-21T15:20:05+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "1:4824",
@@ -203,7 +203,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4824/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-21T15:20:05+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "1:4941",
@@ -10642,7 +10642,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1045275",
@@ -10676,7 +10676,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1052999",
@@ -10710,7 +10710,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1054756",
@@ -10744,7 +10744,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1045278",
@@ -10778,7 +10778,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1083558",
@@ -10812,7 +10812,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1073805",
@@ -10846,7 +10846,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070303",
@@ -10880,7 +10880,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1078844",
@@ -10914,7 +10914,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070073",
@@ -10948,7 +10948,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070078",
@@ -10982,7 +10982,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070089",
@@ -11016,7 +11016,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070086",
@@ -11050,7 +11050,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070090",
@@ -11084,7 +11084,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1072692",
@@ -11118,7 +11118,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070098",
@@ -11152,7 +11152,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070099",
@@ -11186,7 +11186,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1082760",
@@ -11220,7 +11220,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-21T15:01:59+00:00"
+      "fetched_at": "2026-12-21T15:30:23+00:00"
     },
     {
       "ashram_name": "Kalady Ashram, Kalady, Kerala",
@@ -17245,9 +17245,9 @@
       "source_note": "Manually verified from user-provided screenshots of the official Art of Living event page. Event ID 0HL22163."
     },
     {
-      "record_id": "manonmani:siliguri:amp-2027-02-11",
-      "event_id": "manonmani-amp-2027-02-11",
-      "ashram_id": "artofliving:siliguri",
+      "record_id": "manonmani:siliguri:manonmani-0488276f8383",
+      "event_id": "manonmani-0488276f8383",
+      "ashram_id": "manonmani:siliguri",
       "ashram_name": "Siliguri Ashram",
       "ashram_slug": "siliguri",
       "city": "Siliguri",
@@ -17256,30 +17256,625 @@
       "course_name": "AMP 4 Days",
       "title": "AMP 4 Days",
       "course_type": "Advance Meditation Program",
-      "program": "AMP",
+      "program": "Advance Meditation Program",
       "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
       "course_dates": {
-        "start": "2027-02-11 00:00",
-        "end": "2027-02-14 23:59"
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
       },
-      "start_date": "2027-02-11",
-      "end_date": "2027-02-14",
-      "event_start": "2027-02-11 00:00:00",
-      "event_end": "2027-02-14 23:59:00",
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
       "workflow_status": "approved",
       "visibility": "public",
       "registration_status": "active",
-      "category": "Advanced Programs",
+      "registration_link": "https://manonmani.org/pms/index.php?page=links&go=28.0",
+      "registration_url": "https://manonmani.org/pms/index.php?page=links&go=28.0",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:29+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-1c05ca26d848",
+      "event_id": "manonmani-1c05ca26d848",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/index.php?page=course_interest",
+      "registration_url": "https://manonmani.org/pms/index.php?page=course_interest",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
       "mode": "in-person",
       "languages": [
         "English",
-        "Hindi"
+        "Hindi",
+        "Bengali",
+        "Nepali"
       ],
-      "contribution": "INR 3500",
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:28+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-41849b7b11a7",
+      "event_id": "manonmani-41849b7b11a7",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links?lang=bn",
+      "registration_url": "https://manonmani.org/pms/links?lang=bn",
       "source_url": "https://manonmani.org/pms/links",
       "ashram_page_url": "https://manonmani.org/pms/links",
-      "fetched_at": "2026-12-21T00:00:00+05:30",
-      "source_note": "Manonmani PMS homepage screenshot supplied by user confirms AMP 4 Days, 11–14 February 2027. Teacher not visible in screenshot."
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:25+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-71aa8e5448aa",
+      "event_id": "manonmani-71aa8e5448aa",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links#visit",
+      "registration_url": "https://manonmani.org/pms/links#visit",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:27+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-7362a2e0274a",
+      "event_id": "manonmani-7362a2e0274a",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links#programs",
+      "registration_url": "https://manonmani.org/pms/links#programs",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:26+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-74d9a4db7d79",
+      "event_id": "manonmani-74d9a4db7d79",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links?lang=hi",
+      "registration_url": "https://manonmani.org/pms/links?lang=hi",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:25+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-75d1888e207e",
+      "event_id": "manonmani-75d1888e207e",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links#s25",
+      "registration_url": "https://manonmani.org/pms/links#s25",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:26+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-7aa15a9c0973",
+      "event_id": "manonmani-7aa15a9c0973",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links#seva",
+      "registration_url": "https://manonmani.org/pms/links#seva",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:28+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-7eed82d81c6d",
+      "event_id": "manonmani-7eed82d81c6d",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/index.php?page=links&go=30.0",
+      "registration_url": "https://manonmani.org/pms/index.php?page=links&go=30.0",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:32+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-aae14ce80499",
+      "event_id": "manonmani-aae14ce80499",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links?lang=ne",
+      "registration_url": "https://manonmani.org/pms/links?lang=ne",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:25+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-ac65e4fd302e",
+      "event_id": "manonmani-ac65e4fd302e",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/index.php?page=links&go=29.0",
+      "registration_url": "https://manonmani.org/pms/index.php?page=links&go=29.0",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:31+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-ae0eeed94d31",
+      "event_id": "manonmani-ae0eeed94d31",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/index.php?page=links&go=28.2",
+      "registration_url": "https://manonmani.org/pms/index.php?page=links&go=28.2",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:30+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-afe2dad915aa",
+      "event_id": "manonmani-afe2dad915aa",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/index.php?page=links&go=28.1",
+      "registration_url": "https://manonmani.org/pms/index.php?page=links&go=28.1",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:30+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-d154b0db13d2",
+      "event_id": "manonmani-d154b0db13d2",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links?lang=es",
+      "registration_url": "https://manonmani.org/pms/links?lang=es",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:25+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-db877997bcc1",
+      "event_id": "manonmani-db877997bcc1",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links#activities",
+      "registration_url": "https://manonmani.org/pms/links#activities",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:27+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-f4c4521dbec8",
+      "event_id": "manonmani-f4c4521dbec8",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links?lang=en",
+      "registration_url": "https://manonmani.org/pms/links?lang=en",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:24+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:manonmani-f537ea95a6b6",
+      "event_id": "manonmani-f537ea95a6b6",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "",
+      "start_date": "2027-01-07",
+      "end_date": "2027-01-10",
+      "course_dates": {
+        "start": "2027-01-07 00:00",
+        "end": "2027-01-10 23:59"
+      },
+      "event_start": "2027-01-07 00:00:00",
+      "event_end": "2027-01-10 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://manonmani.org/pms/links#s26",
+      "registration_url": "https://manonmani.org/pms/links#s26",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English"
+      ],
+      "contribution": "",
+      "fetched_at": "2026-12-21T15:30:27+00:00"
     },
     {
       "ashram_name": "SSU Gurukul, Cuttack, Odisha",
@@ -26339,7 +26934,7 @@
       "ashram_id": "1",
       "slug": "bangalore",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "checked_at": "2026-12-21T15:20:05+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "events_seen_for_ashram": 5,
       "incoming_upcoming_public_approved_records": 5,
       "retained_previous_records": 206,
@@ -26352,7 +26947,7 @@
       "ashram_id": "2",
       "slug": "triveni",
       "source_url": "https://programs.vvmvp.org/ashrams/triveni",
-      "checked_at": "2026-12-21T15:20:05+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 125,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26361,7 +26956,7 @@
       "ashram_id": "5",
       "slug": "rishikesh",
       "source_url": "https://programs.vvmvp.org/ashrams/rishikesh/",
-      "checked_at": "2026-12-21T15:20:05+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 26,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26370,7 +26965,7 @@
       "ashram_id": "23",
       "slug": "swargdham",
       "source_url": "https://programs.vvmvp.org/ashrams/swargdham/",
-      "checked_at": "2026-12-21T15:20:05+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 12,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26379,28 +26974,29 @@
       "ashram_id": "4",
       "slug": "nagpur",
       "source_url": "https://programs.vvmvp.org/ashrams/nagpur/",
-      "checked_at": "2026-12-21T15:20:05+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 8,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
     "Vasad Ashram": {
       "status": "skipped_unsupported_source",
       "source_url": "https://register.vvmvp.org/ekam/index.php/public/campus/index/0102",
-      "checked_at": "2026-12-21T20:50:04+05:30",
+      "checked_at": "2026-12-21T21:00:21+05:30",
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     },
     "Kailash Ashram": {
-      "status": "failed_preserved_previous",
+      "status": "success",
       "source_url": "https://linktr.ee/KailashAshram",
-      "checked_at": "2026-12-21T15:20:06+00:00",
-      "error": "406 Client Error: Not Acceptable for url: https://linktr.ee/KailashAshram"
+      "checked_at": "2026-12-21T15:30:23+00:00",
+      "upcoming_public_approved_records": 18,
+      "adapter": "linktree"
     },
     "Manasa Ganga Ashram": {
       "status": "no_events_in_source_preserved_previous",
       "ashram_id": "9",
       "slug": "manasganga",
       "source_url": "https://programs.vvmvp.org/ashrams/manasganga/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 8,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26409,7 +27005,7 @@
       "ashram_id": "8",
       "slug": "omkareshwar",
       "source_url": "https://programs.vvmvp.org/ashrams/omkareshwar/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 18,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26418,7 +27014,7 @@
       "ashram_id": "3",
       "slug": "bodhgaya",
       "source_url": "https://programs.vvmvp.org/ashrams/bodhgaya/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 9,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26427,7 +27023,7 @@
       "ashram_id": "13",
       "slug": "tehri",
       "source_url": "https://programs.vvmvp.org/ashrams/tehri/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 7,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26436,7 +27032,7 @@
       "ashram_id": "14",
       "slug": "mysore",
       "source_url": "https://programs.vvmvp.org/ashrams/mysore/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 21,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26445,7 +27041,7 @@
       "ashram_id": "7",
       "slug": "jaipur",
       "source_url": "https://programs.vvmvp.org/ashrams/jaipur/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 16,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26454,7 +27050,7 @@
       "ashram_id": "10",
       "slug": "kosi",
       "source_url": "https://programs.vvmvp.org/ashrams/kosi/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 6,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26463,7 +27059,7 @@
       "ashram_id": "22",
       "slug": "trivandrum",
       "source_url": "https://programs.vvmvp.org/ashrams/trivandrum/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 2,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26472,7 +27068,7 @@
       "ashram_id": "17",
       "slug": "kalady",
       "source_url": "https://programs.vvmvp.org/ashrams/kalady/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 19,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26481,7 +27077,7 @@
       "ashram_id": "18",
       "slug": "moodadi",
       "source_url": "https://programs.vvmvp.org/ashrams/moodadi/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 7,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26490,7 +27086,7 @@
       "ashram_id": "16",
       "slug": "kollam",
       "source_url": "https://programs.vvmvp.org/ashrams/kollam/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 14,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26499,7 +27095,7 @@
       "ashram_id": "11",
       "slug": "guwahati",
       "source_url": "https://programs.vvmvp.org/ashrams/guwahati/",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 6,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26508,28 +27104,27 @@
       "ashram_id": "15",
       "slug": "diphu",
       "source_url": "https://programs.vvmvp.org/ashrams/diphu",
-      "checked_at": "2026-12-21T15:20:06+00:00",
+      "checked_at": "2026-12-21T15:30:23+00:00",
       "previous_records_preserved": 2,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
     "Bengal Ashram": {
       "status": "skipped_unsupported_source",
       "source_url": "https://www.facebook.com/srisribengalashram.kajora",
-      "checked_at": "2026-12-21T20:50:04+05:30",
+      "checked_at": "2026-12-21T21:00:21+05:30",
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     },
     "Siliguri Ashram": {
-      "status": "manual_verified_records_added",
+      "status": "success",
       "source_url": "https://manonmani.org/pms/links",
-      "checked_at": "2026-12-21T00:00:00+05:30",
-      "upcoming_public_approved_records": 2,
-      "adapter": "manual_screenshot_verification",
-      "note": "Two AMP cards verified from user-provided screenshots; automated discovery of all cards remains to be implemented."
+      "checked_at": "2026-12-21T15:30:32+00:00",
+      "upcoming_public_approved_records": 17,
+      "adapter": "manonmani_pms_links"
     },
     "Itanagar Ashram": {
       "status": "failed_preserved_previous",
       "source_url": "https://artoflivingarunachal.in/Program-Registration.aspx?ID=list",
-      "checked_at": "2026-12-21T15:20:10+00:00",
+      "checked_at": "2026-12-21T15:30:32+00:00",
       "error": "No programme cards found; HTTP 200, page title=Register - Art of Living, HTML bytes=113306"
     },
     "Sri Sri University": {
@@ -26537,7 +27132,7 @@
       "ashram_id": "24",
       "slug": "ssugurukul",
       "source_url": "https://programs.vvmvp.org/ashrams/ssugurukul/",
-      "checked_at": "2026-12-21T15:20:10+00:00",
+      "checked_at": "2026-12-21T15:30:32+00:00",
       "previous_records_preserved": 3,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26546,18 +27141,18 @@
       "ashram_id": "19",
       "slug": "farrukhabad",
       "source_url": "https://programs.vvmvp.org/ashrams/farrukhabad/",
-      "checked_at": "2026-12-21T15:20:10+00:00",
+      "checked_at": "2026-12-21T15:30:32+00:00",
       "previous_records_preserved": 2,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
     "Amravati Ashram": {
       "status": "skipped_unsupported_source",
       "source_url": "https://register.vvmvp.org/ekam/index.php/public/campus/index/0128",
-      "checked_at": "2026-12-21T20:50:04+05:30",
+      "checked_at": "2026-12-21T21:00:21+05:30",
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     }
   },
-  "updated_at": "2026-12-21T15:25:30.389Z",
+  "updated_at": "2026-12-21T15:30:32+00:00",
   "source_snapshot": {
     "workbook": "Ashram_Programme_List_Dec_2026.xlsx",
     "workbook_public_records": 564,
