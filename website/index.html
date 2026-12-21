@@ -1550,7 +1550,7 @@
     }
 
     function canonicalCityName(value) {
-      let city = clean(value).replace(/\\s+(?:east|west|north|south|e|w|n|s)$/i, "").trim();
+      let city = clean(value).replace(/\\s+(?:east|west|north|south|e|w|n|s)$/i, "").replace(/\\s+city$/i, "").trim();
       const key = city.toLocaleLowerCase().replace(/[^a-z]/g, "");
       if (["bangalore", "bengalore", "bengaluru"].includes(key)) return "Bengaluru";
       if (["dombivali", "dombivli"].includes(key)) return "Dombivali";
