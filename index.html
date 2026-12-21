@@ -3139,9 +3139,15 @@
           // title ("AMP with Rishi Vidhyadhar Ji") and leave teacher_name blank.
           // Extract that trailing name so these approved events participate in
           // teacher searches exactly like regular course records.
-          teachers: clean(record.teacher_name || (
-            (clean(record.course_name || record.title).match(/\bwith\s+(.+?)\s*$/i) || [])[1] || ""
-          ).replace(/\s*ji\s*$/i, "").replace(/vidhyadharji$/i, "vidhyadhar")),
+          teachers: clean(record.teacher_name || (() => {
+            const titleTeacher = (
+              (clean(record.course_name || record.title).match(/\bwith\s+(.+?)\s*$/i) || [])[1] || ""
+            ).replace(/\s*ji\s*$/i, "").replace(/vidhyadharji$/i, "vidhyadhar");
+            // Yogi Umesh is an established alias for Umesh Pradhan in the
+            // regular-course teacher index. Store the same canonical name
+            // for Ashram events so the existing alias search matches them.
+            return /\byogi\s+umesh\b/i.test(titleTeacher) ? "Umesh Pradhan" : titleTeacher;
+          })()),
           phone: clean(record.contact),
           register_url: clean(record.registration_link),
           final_map_latitude: ashram.latitude,
