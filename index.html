@@ -3130,11 +3130,14 @@
           if (clean(citySearchInput.value)) renderCitySuggestions(citySearchInput.value);
         });
 
-        // Free browser speech recognition, with catalogue-aware selection
-        // across multiple hypotheses. No paid API or external service is used.
+        // Free browser speech recognition. Keep the listening session open across
+        // pauses so users can speak naturally in chunks (e.g. "AMP" ... "in Kerala").
+        // No paid API or external service is used.
         const voiceSearchButton = document.getElementById("voiceSearchBtn");
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         let voiceRecognition = null;
+        let voiceSessionActive = false;
+        let voiceFinalParts = [];
         const scoreVoiceHypothesis = transcript => {
           const text = clean(transcript).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\\s+/g, " ").trim();
           if (!text) return -1000;
@@ -3160,49 +3163,75 @@
         if (SpeechRecognition) {
           voiceRecognition = new SpeechRecognition();
           voiceRecognition.lang = "en-IN";
-          voiceRecognition.continuous = false;
+          voiceRecognition.continuous = true;
           voiceRecognition.interimResults = true;
           voiceRecognition.maxAlternatives = 5;
-          let finalVoiceTranscript = "";
-          voiceRecognition.onstart = () => {
-            finalVoiceTranscript = "";
-            voiceSearchButton.classList.add("listening");
-            voiceSearchButton.title = "Listening… tap to finish";
-          };
-          voiceRecognition.onend = () => {
-            voiceSearchButton.classList.remove("listening");
-            voiceSearchButton.title = "Search by voice";
-            if (!finalVoiceTranscript) return;
-            citySearchInput.value = finalVoiceTranscript;
+          const applyVoiceTranscript = () => {
+            const transcript = clean(voiceFinalParts.join(" "));
+            if (!transcript) return;
+            citySearchInput.value = transcript;
             delete citySearchInput.dataset.resolvedCity;
             citySearchInput.dispatchEvent(new Event("input", { bubbles: true }));
           };
-          voiceRecognition.onerror = event => {
+          voiceRecognition.onstart = () => {
+            voiceSearchButton.classList.add("listening");
+            voiceSearchButton.title = "Listening… tap microphone to finish";
+          };
+          voiceRecognition.onend = () => {
+            if (voiceSessionActive) {
+              // Some browser engines still end a continuous session after silence.
+              // Restart it without submitting the partial phrase.
+              voiceSearchButton.classList.add("listening");
+              voiceSearchButton.title = "Listening… say the rest, or tap to finish";
+              window.setTimeout(() => {
+                if (!voiceSessionActive) return;
+                try { voiceRecognition.start(); }
+                catch (error) { console.warn("Voice search restart failed:", error); }
+              }, 250);
+              return;
+            }
             voiceSearchButton.classList.remove("listening");
-            voiceSearchButton.title = event.error === "not-allowed"
-              ? "Allow microphone access in your browser to use voice search"
-              : "Search by voice";
-            if (event.error !== "no-speech" && event.error !== "aborted") console.warn("Voice search error:", event.error);
+            voiceSearchButton.title = "Search by voice";
+            applyVoiceTranscript();
+          };
+          voiceRecognition.onerror = event => {
+            if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+              voiceSessionActive = false;
+              voiceSearchButton.classList.remove("listening");
+              voiceSearchButton.title = "Allow microphone access in your browser to use voice search";
+            } else if (event.error !== "no-speech" && event.error !== "aborted") {
+              console.warn("Voice search error:", event.error);
+            }
           };
           voiceRecognition.onresult = event => {
-            let bestText = finalVoiceTranscript;
-            let bestScore = -1000;
             for (let i = event.resultIndex; i < event.results.length; i++) {
               const result = event.results[i];
               if (!result.isFinal) continue;
+              let bestText = "";
+              let bestScore = -1000;
               for (let j = 0; j < result.length; j++) {
                 const candidate = clean(result[j].transcript);
                 const score = scoreVoiceHypothesis(candidate);
                 if (score > bestScore) { bestScore = score; bestText = candidate; }
               }
+              if (bestText) voiceFinalParts[i] = bestText;
             }
-            if (bestText) finalVoiceTranscript = bestText;
           };
           voiceSearchButton.addEventListener("click", () => {
             try {
-              if (voiceSearchButton.classList.contains("listening")) voiceRecognition.stop();
-              else voiceRecognition.start();
-            } catch (error) { console.warn("Voice search could not start:", error); }
+              if (voiceSessionActive) {
+                voiceSessionActive = false;
+                voiceRecognition.stop();
+              } else {
+                voiceFinalParts = [];
+                voiceSessionActive = true;
+                voiceRecognition.start();
+              }
+            } catch (error) {
+              voiceSessionActive = false;
+              voiceSearchButton.classList.remove("listening");
+              console.warn("Voice search could not start:", error);
+            }
           });
         } else {
           voiceSearchButton.disabled = true;
