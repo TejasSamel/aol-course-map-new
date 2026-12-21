@@ -1538,11 +1538,19 @@
       return indiaIndex > 0 ? parts[indiaIndex - 1] : "";
     }
 
+    function canonicalCityName(value) {
+      const city = clean(value);
+      const key = city.toLocaleLowerCase().replace(/[^a-z]/g, "");
+      if (["bangalore", "bengalore", "bengaluru"].includes(key)) return "Bengaluru";
+      return city;
+    }
+
     function buildCitySuggestionIndex() {
       const cities = new Map();
       allCourses.forEach(course => {
-        const city = clean(course.city);
-        if (!city) return;
+        const sourceCity = clean(course.city);
+        if (!sourceCity) return;
+        const city = canonicalCityName(sourceCity);
         const key = city.toLocaleLowerCase();
         if (!cities.has(key)) cities.set(key, { city, state: getCourseState(course), count: 0 });
         const item = cities.get(key);
