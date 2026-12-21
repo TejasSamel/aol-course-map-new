@@ -2330,12 +2330,32 @@
           if (teacherIndex >= 0) remaining = remaining.slice(0, teacherIndex) + " " + remaining.slice(teacherIndex + directTeacher.length);
         } else {
           const remainingWords = remaining.toLowerCase().match(/[a-z]+/g) || [];
-          const teacherWords = new Set(knownTeacherSearchNames.flatMap(name => name.split(/\s+/)));
-          const partialTeacher = remainingWords.find(word => word.length >= 3 && teacherWords.has(word));
-          if (partialTeacher) {
-            teacher = partialTeacher;
-            teacherAll = [partialTeacher];
-            remaining = remaining.replace(new RegExp("\\b" + partialTeacher + "\\b", "i"), " ");
+          // Voice recognition can omit/add a letter in a teacher name.
+          // Resolve only when every token of a known full name is represented.
+          const fuzzyTeacher = knownTeacherSearchNames.find(name => {
+            const nameWords = name.split(/\s+/);
+            return nameWords.length >= 2 && nameWords.every(nameWord =>
+              remainingWords.some(word => word === nameWord ||
+                (Math.min(word.length, nameWord.length) >= 5 && fuzzyWordMatch(word, nameWord)))
+            );
+          });
+          if (fuzzyTeacher) {
+            teacher = fuzzyTeacher;
+            teacherAll = [fuzzyTeacher];
+            const nameWords = fuzzyTeacher.split(/\s+/);
+            nameWords.forEach(nameWord => {
+              const matchedWord = remainingWords.find(word => word === nameWord ||
+                (Math.min(word.length, nameWord.length) >= 5 && fuzzyWordMatch(word, nameWord)));
+              if (matchedWord) remaining = remaining.replace(new RegExp("\\b" + matchedWord + "\\b", "i"), " ");
+            });
+          } else {
+            const teacherWords = new Set(knownTeacherSearchNames.flatMap(name => name.split(/\s+/)));
+            const partialTeacher = remainingWords.find(word => word.length >= 3 && teacherWords.has(word));
+            if (partialTeacher) {
+              teacher = partialTeacher;
+              teacherAll = [partialTeacher];
+              remaining = remaining.replace(new RegExp("\\b" + partialTeacher + "\\b", "i"), " ");
+            }
           }
         }
       }
