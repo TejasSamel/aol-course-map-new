@@ -361,3 +361,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify `ladoo`, `ladoo kum`, `ladoo kumawat`, `kumawat`, and `kum` against the live optimization preview.
 - [ ] Verify teacher + course and teacher + city combinations still retain all requested filters.
 - [ ] Confirm root and website copies remain identical and the preview serves service-worker cache v70.
+
+
+## Lonavala autocomplete — 21 December 2026
+- [ ] Verify typing `lona` shows Lonavala alongside Lonand and Lonar.
+- [ ] Select Lonavala and confirm nearby results are real course records and map to their actual course locations.
+- [ ] Confirm root/website HTML and service-worker copies are identical and preview serves cache v71.
