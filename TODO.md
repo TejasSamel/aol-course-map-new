@@ -367,3 +367,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify typing `lona` shows Lonavala alongside Lonand and Lonar.
 - [ ] Select Lonavala and confirm nearby results are real course records and map to their actual course locations.
 - [ ] Confirm root/website HTML and service-worker copies are identical and preview serves cache v71.
+
+
+## Focused-search labels at low zoom — 21 December 2026
+- [ ] Verify a single Lonavala search result displays its course/date label at the current India-wide zoom.
+- [ ] Verify a focused search with 2–20 results displays labels without obscuring the markers.
+- [ ] Verify the unfiltered India overview still hides labels at low zoom and displays them at closer zoom.
