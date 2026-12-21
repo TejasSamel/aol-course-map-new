@@ -2407,7 +2407,11 @@
               while (matched < nameWords.length && start + matched < remainingWords.length) {
                 const typedWord = remainingWords[start + matched];
                 const nameWord = nameWords[matched];
-                if (typedWord.length < 3 || !nameWord.startsWith(typedWord)) break;
+                // Allow a one-letter final initial (e.g. "Tarun K" ->
+                // "Tarun Kathuria"), but require at least 3 characters for
+                // earlier words so short initials do not create broad matches.
+                const isFinalInitial = matched === nameWords.length - 1 && typedWord.length === 1;
+                if ((!isFinalInitial && typedWord.length < 3) || !nameWord.startsWith(typedWord)) break;
                 matched++;
               }
               if (matched >= 2) {
