@@ -2367,6 +2367,7 @@
 
       let teacher = "";
       let teacherAll = [];
+      let teacherAny = false;
       // AOL community names map to canonical teacher names in the course data.
       // Check the longest alias first: Bawa Dinesh refers to both teachers.
       const teacherAliases = [
@@ -2434,26 +2435,30 @@
           }
           // Voice recognition can omit/add a letter in a teacher name.
           // Resolve only when every token of a known full name is represented.
-          const partialSingleWordTeacher = !partialNameMatch && remainingWords.length === 1
-            ? knownTeacherSearchNames.find(name =>
+          const partialSingleWordTeachers = !partialNameMatch && remainingWords.length === 1
+            ? knownTeacherSearchNames.filter(name =>
                 name.split(/\s+/).some(nameWord =>
                   remainingWords[0].length >= 3 && nameWord.startsWith(remainingWords[0])
                 )
               )
-            : null;
-          if (partialSingleWordTeacher) {
-            teacher = partialSingleWordTeacher;
-            teacherAll = [partialSingleWordTeacher];
+            : [];
+          if (partialSingleWordTeachers.length) {
+            // A single surname/token (e.g. "rajendran") is a broad teacher
+            // search: include every canonical teacher whose name contains
+            // that token, rather than arbitrarily selecting the first one.
+            teacherAll = partialSingleWordTeachers;
+            teacher = partialSingleWordTeachers[0];
+            teacherAny = true;
             remaining = "";
           }
-          const fuzzyTeacher = (partialNameMatch || partialSingleWordTeacher) ? null : knownTeacherSearchNames.find(name => {
+          const fuzzyTeacher = (partialNameMatch || partialSingleWordTeachers.length) ? null : knownTeacherSearchNames.find(name => {
             const nameWords = name.split(/\s+/);
             return nameWords.length >= 2 && nameWords.every(nameWord =>
               remainingWords.some(word => word === nameWord ||
                 (Math.min(word.length, nameWord.length) >= 5 && fuzzyWordMatch(word, nameWord)))
             );
           });
-          if (partialNameMatch || partialSingleWordTeacher) {
+          if (partialNameMatch || partialSingleWordTeachers.length) {
             // The partial teacher match was already assigned above.
           } else if (fuzzyTeacher) {
             teacher = fuzzyTeacher;
@@ -2618,7 +2623,7 @@
       const location = locations.length ? locations.join(" or ") : "";
 
       if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !pincode && !isNearMe) return null;
-      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, isNearMe, isUpcoming, location, locations, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, language, dateRange, dateStartOnly };
+      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, isNearMe, isUpcoming, location, locations, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, teacherAny, language, dateRange, dateStartOnly };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -2819,7 +2824,10 @@
         }
         if (smartSearch.teacherAll && smartSearch.teacherAll.length) {
           const courseTeachers = clean(course.teachers).toLowerCase();
-          if (!smartSearch.teacherAll.every(name => courseTeachers.includes(name))) return false;
+          const teacherMatched = smartSearch.teacherAny
+            ? smartSearch.teacherAll.some(name => courseTeachers.includes(name))
+            : smartSearch.teacherAll.every(name => courseTeachers.includes(name));
+          if (!teacherMatched) return false;
         } else if (smartSearch.teacher && !clean(course.teachers).toLowerCase().includes(smartSearch.teacher)) return false;
         if (smartSearch.language) {
           const languages = clean(course.language).toLowerCase().split(/[,\s]+/).filter(Boolean);
