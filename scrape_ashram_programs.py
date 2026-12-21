@@ -309,9 +309,9 @@ def scrape_arunachal_programmes(session, target, now):
         course_type = title
         if re.search(r"happiness", title, re.I):
             course_type = "Happiness Program"
-        elif re.search(r"advanced meditation|\\bAMC\\b|\\bAMP\\b", title, re.I):
+        elif re.search(r"advanced meditation|\bAMC\b|\bAMP\b", title, re.I):
             course_type = "Advance Meditation Program"
-        elif re.search(r"\\bDSN\\b|dynamism", title, re.I):
+        elif re.search(r"\bDSN\b|dynamism", title, re.I):
             course_type = "DSN"
         elif re.search(r"sahaj", title, re.I):
             course_type = "Sahaj Samadhi"
