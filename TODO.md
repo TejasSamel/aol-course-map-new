@@ -393,3 +393,8 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Review 224 public Ashram records with blank teacher fields and no explicit "with" title pattern; infer only when a teacher can be matched unambiguously against known teacher names/aliases.
 - [ ] Confirm 12 Rishikesh Swarg Dham events now appear in the optimization preview.
 - [ ] Decide whether contact-less Kailash Ashram listings should show the existing Linktree/details action only.
+
+
+## Conservative teacher extraction — 21 December 2026
+- [ ] Verify searches for Supriya Khule, Manoj Rao, Sunil Gambhir, and Prashant Rajore return the matching Ashram events.
+- [ ] Continue reviewing the remaining Ashram titles with blank teacher fields; only add inference where a full canonical teacher match is unambiguous.
