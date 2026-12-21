@@ -3067,6 +3067,10 @@
         citySearchInput.addEventListener("focus", () => {
           if (clean(citySearchInput.value)) renderCitySuggestions(citySearchInput.value);
         });
+
+        // Put the cursor in the city search immediately when the map is ready.
+        // preventScroll keeps the map/search layout from jumping on focus.
+        citySearchInput.focus({ preventScroll: true });
         document.addEventListener("click", event => {
           const searchCard = document.querySelector(".search-card");
           if (searchCard && !searchCard.contains(event.target)) closeCitySuggestions();
