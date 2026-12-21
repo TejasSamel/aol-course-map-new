@@ -3094,3 +3094,10 @@
 - "Tarun K" resolves to "Tarun Kathuria" (the only canonical teacher in the current catalogue matching that prefix), so all matching courses are included.
 - Other one-letter tokens in earlier positions remain disallowed to avoid broad false positives.
 - Service-worker cache advanced to v79. Production untouched.
+
+
+### Single-token teacher surname search — 21 December 2026
+- Fixed single-word teacher searches to collect all canonical teacher names containing the typed token, instead of selecting the first matching name only.
+- Single-token searches use OR matching across those teacher identities; multi-teacher aliases such as Bawa Dinesh retain their existing AND semantics.
+- "Rajendran" now matches Anand Rajendran, Meenaka Rajendran, T K Rajendran, and any other catalogue teacher with that surname, instead of arbitrarily returning one teacher's programmes.
+- Service-worker cache advanced to v81. Production untouched.
