@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2",
   "source": "Ashram_Programme_List_Dec_2026.xlsx plus retained current VVMVP and Kailash Linktree records",
-  "record_count": 587,
+  "record_count": 588,
   "registration_link_note": "Workbook event URLs use the VVMVP /events/{event_id}/ pattern. Individual destinations have not been independently validated.",
   "records": [
     {
@@ -17245,6 +17245,43 @@
       "source_note": "Manually verified from user-provided screenshots of the official Art of Living event page. Event ID 0HL22163."
     },
     {
+      "record_id": "manonmani:siliguri:amp-2027-02-11",
+      "event_id": "manonmani-amp-2027-02-11",
+      "ashram_id": "artofliving:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "AMP",
+      "teacher_name": "",
+      "course_dates": {
+        "start": "2027-02-11 00:00",
+        "end": "2027-02-14 23:59"
+      },
+      "start_date": "2027-02-11",
+      "end_date": "2027-02-14",
+      "event_start": "2027-02-11 00:00:00",
+      "event_end": "2027-02-14 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "category": "Advanced Programs",
+      "mode": "in-person",
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "contribution": "INR 3500",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "fetched_at": "2026-12-21T00:00:00+05:30",
+      "source_note": "Manonmani PMS homepage screenshot supplied by user confirms AMP 4 Days, 11–14 February 2027. Teacher not visible in screenshot."
+    },
+    {
       "ashram_name": "SSU Gurukul, Cuttack, Odisha",
       "course_dates": {
         "start": "2026-12-25 06:00",
@@ -26482,12 +26519,12 @@
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     },
     "Siliguri Ashram": {
-      "status": "manual_verified_record_added",
-      "source_url": "https://artofliving.org/in-en/",
+      "status": "manual_verified_records_added",
+      "source_url": "https://manonmani.org/pms/links",
       "checked_at": "2026-12-21T00:00:00+05:30",
-      "upcoming_public_approved_records": 1,
-      "adapter": "manual_official_event_verification",
-      "note": "One AMP event added from user-provided official event page screenshot; Manonmani hub scraper remains separate and is not authoritative for this listing."
+      "upcoming_public_approved_records": 2,
+      "adapter": "manual_screenshot_verification",
+      "note": "Two AMP cards verified from user-provided screenshots; automated discovery of all cards remains to be implemented."
     },
     "Itanagar Ashram": {
       "status": "failed_preserved_previous",
@@ -26520,7 +26557,7 @@
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     }
   },
-  "updated_at": "2026-12-21T15:24:07.682Z",
+  "updated_at": "2026-12-21T15:25:30.389Z",
   "source_snapshot": {
     "workbook": "Ashram_Programme_List_Dec_2026.xlsx",
     "workbook_public_records": 564,
