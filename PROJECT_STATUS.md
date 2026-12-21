@@ -479,3 +479,10 @@ Use the user's exact instruction:
 ### Unified search and course chooser control (20 Dec 2026)
 - Combined the search input and `Choose Course` trigger into one continuous rounded capsule, with the course chooser as a distinct right-hand segment. The existing course-selection menu and search behaviour are retained.
 - Updated desktop/mobile grid placement and service-worker cache. Visual confirmation on the deployed preview is pending.
+
+
+## Partial teacher-name search — 21 December 2026
+- Added prefix matching for consecutive partial teacher-name words. For example, `ladoo kum` resolves to the complete indexed teacher name `ladoo kumawat`; a single token such as `kum` also resolves when it prefixes a known teacher-name word.
+- Matching assigns the canonical full teacher name before course filtering, so the course's teacher field is checked consistently.
+- Root and `website/` HTML files are synchronized; service-worker cache is v70.
+- Still required: verify live preview searches `ladoo`, `ladoo kum`, `ladoo kumawat`, `kumawat`, and `kum`, plus a teacher + city/course combination. Production remains untouched.
