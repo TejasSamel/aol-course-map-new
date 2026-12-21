@@ -1554,22 +1554,34 @@
         .replace(/\s*,\s*(?:maharashtra|india)$/i, "")
         .replace(/\s+(?:maharashtra|india)$/i, "")
         .replace(/\s*citypune$/i, "")
-        .replace(/\s+(?:east|west|north|south|e|w|n|s)$/i, "")
-        .replace(/\s+(?:city|ci)$/i, "")
+        .replace(/\s+(?:city|ci|urban|rural|district)$/i, "")
+        .replace(/\s+(?:east|west|north|south|central|e|w|n|s)$/i, "")
         .replace(/\s+/g, " ")
         .replace(/[,.]+$/g, "")
         .trim();
       const key = city.toLocaleLowerCase().replace(/[^a-z]/g, "");
       const aliases = {
-        bangalore: "Bengaluru", bengalore: "Bengaluru", bengaluru: "Bengaluru",
+        bangalore: "Bengaluru", bengalore: "Bengaluru", bangaluru: "Bengaluru",
+        banglore: "Bengaluru", bengaluru: "Bengaluru",
         dombivali: "Dombivali", dombivli: "Dombivali",
         pune: "Pune", punecity: "Pune", puneci: "Pune",
-        ahmedabad: "Ahmedabad", ahmadabad: "Ahmedabad",
+        ahmedabad: "Ahmedabad", ahmadabad: "Ahmedabad", ahemdabad: "Ahmedabad",
         palava: "Palava", palavacity: "Palava",
         gurgaon: "Gurugram", gurugram: "Gurugram",
         baroda: "Vadodara", vadodara: "Vadodara",
         navimumbai: "Navi Mumbai",
-        pimprichinchwad: "Pimpri-Chinchwad", pcmc: "Pimpri-Chinchwad"
+        pimprichinchwad: "Pimpri-Chinchwad", pcmc: "Pimpri-Chinchwad",
+        aurangaba: "Aurangabad", aurangabad: "Aurangabad",
+        amravti: "Amravati", amravati: "Amravati",
+        anklesvar: "Ankleshwar", ankleshwar: "Ankleshwar",
+        belgaum: "Belagavi", belagavi: "Belagavi",
+        allahabad: "Prayagraj", prayagraj: "Prayagraj",
+        newdelhidelhi: "Delhi", newdelhi: "Delhi", delhi: "Delhi",
+        ahmadabadcity: "Ahmedabad", suratcity: "Surat",
+        kolkatacity: "Kolkata", chennaicity: "Chennai",
+        hyderabadcity: "Hyderabad", bangaloresouth: "Bengaluru",
+        bangalorenorth: "Bengaluru", bangaloreeast: "Bengaluru",
+        bangaloreurban: "Bengaluru"
       };
       if (aliases[key]) return aliases[key];
       if (key === "online") return "Online";
@@ -1578,9 +1590,21 @@
 
     function isAreaLikeCityLabel(value) {
       const label = clean(value).toLowerCase().replace(/\s+/g, " ").trim();
-      return /\b(?:road|rd\.?|street|st\.?|lane|ln\.?|highway|hwy\.?|marg|path|gali|gully|flyover|bridge|underpass|expressway|bypass|service road|link road|main road|cross road|railway station|bus stand|metro station|industrial area|industrial estate|commercial complex|shopping centre|shopping center|market|junction|circle|signal|naka|chowk|society|apartment|apartments|residency|residences|tower|towers|building|bhavan|plaza|mall)\b/.test(label) ||
-        /^(?:near|opposite|opp\.?|behind|beside|next to|above|below)\b/.test(label) ||
-        /^\d/.test(label);
+      const key = label.replace(/[^a-z]/g, "");
+      const knownLocalities = new Set([
+        "kothrud","kandivali","andheri","borivali","malad","goregaon","powai",
+        "ghatkopar","chembur","bandra","dadar","worli","colaba","kurla","vikhroli",
+        "mulund","bhandup","dombivliwest","dombivlieast","thaneeast","thanewest",
+        "baner","wakad","hinjewadi","aundh","aundhroad","pimple","pimplesaudagar",
+        "shivajinagar","hadapsar","kharadi","vimanNagar".toLowerCase(),
+        "bavdhan","warje","kondhwa","wanowrie","kalyaninagar","magarpatta",
+        "rambaugcolony","mayurcolony","shivtirthnagar"
+      ]);
+      return knownLocalities.has(key) ||
+        /[,/;#]/.test(label) ||
+        /\d/.test(label) ||
+        /\b(?:road|rd\.?|street|st\.?|lane|ln\.?|highway|hwy\.?|marg|path|gali|gully|flyover|bridge|underpass|expressway|bypass|railway|bus stand|metro station|industrial area|industrial estate|commercial complex|market|junction|circle|signal|naka|chowk|society|apartment|residency|residences|tower|building|bhavan|plaza|mall|postal|gpo|bo|po|taluka|tehsil|district|ward|phase|sector|colony|layout|vihar|nagar|gaon|village|near|opposite|behind|beside)\b/.test(label) ||
+        label.split(" ").length > 3 || label.length > 32;
     }
 
     function buildCitySuggestionIndex() {
