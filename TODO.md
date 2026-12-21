@@ -379,3 +379,10 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify `rishi vidhyadhar` now returns all four Triveni Ashram Pune programmes.
 - [ ] Verify `rishi vidhyadhar` still returns other regular and Ashram programmes across India.
 - [ ] Verify searches for other teachers in Ashram titles continue to work and are not overmatched.
+
+
+## Multi-teacher Ashram title indexing — 21 December 2026
+- [ ] Verify `Tafti` returns all four Ashram events 5092, 5293, 4799, and 5301.
+- [ ] Verify `Hassan Tafti` returns the same Tafti events.
+- [ ] Verify `Swami Kaushik` still returns the co-taught event 4799 and other matching programmes.
+- [ ] Verify `Yogi Umesh` and `Rishi Vidhyadhar` searches remain correct.
