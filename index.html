@@ -1588,13 +1588,24 @@
       const cities = new Map();
       allCourses.forEach(course => {
         const sourceCity = clean(course.city);
-        if (!sourceCity || isAreaLikeCityLabel(sourceCity)) return;
-        const city = canonicalCityName(sourceCity);
-        const key = city.toLocaleLowerCase();
-        if (!cities.has(key)) cities.set(key, { city, state: getCourseState(course), count: 0 });
-        const item = cities.get(key);
-        item.count++;
-        if (!item.state) item.state = getCourseState(course);
+        if (sourceCity && !isAreaLikeCityLabel(sourceCity)) {
+          const city = canonicalCityName(sourceCity);
+          const key = city.toLocaleLowerCase();
+          if (!cities.has(key)) cities.set(key, { city, state: getCourseState(course), count: 0 });
+          const item = cities.get(key);
+          item.count++;
+          if (!item.state) item.state = getCourseState(course);
+        }
+
+        // Kandivali is a commonly searched Mumbai suburb and often appears
+        // in the address/venue rather than the source city field.
+        const addressAndVenue = [course.address, course.venue, course.location, course.center_name]
+          .map(clean).join(" ");
+        if (/\\bkandivali\\b/i.test(addressAndVenue)) {
+          const key = "kandivali";
+          if (!cities.has(key)) cities.set(key, { city: "Kandivali", state: getCourseState(course), count: 0 });
+          cities.get(key).count++;
+        }
       });
       citySuggestionIndex = [...cities.values()].sort((a,b) => a.city.localeCompare(b.city,undefined,{sensitivity:"base"}));
     }
