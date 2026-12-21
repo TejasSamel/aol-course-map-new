@@ -239,6 +239,122 @@ def scrape_kailash_linktree(session, target, now):
     return refreshed
 
 
+
+def scrape_arunachal_programmes(session, target, now):
+    """Read dated, in-person Itanagar programmes from the Arunachal society listing."""
+    from hashlib import sha1
+
+    response = session.get(target["programs_url"], timeout=TIMEOUT)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    text = "\n".join(
+        line.strip() for line in soup.get_text("\n").splitlines() if line.strip()
+    )
+    # Cards are numbered on the public listing. Parse each card independently
+    # so a Zoom course or a neighbouring district event cannot contaminate one.
+    starts = list(re.finditer(r"(?m)^\s*\d+\.\s+", text))
+    if not starts:
+        raise ValueError("No numbered programme cards found on Arunachal listing")
+
+    refreshed = []
+    for index, marker in enumerate(starts):
+        block = text[marker.end(): starts[index + 1].start() if index + 1 < len(starts) else len(text)]
+        lines = [line.strip() for line in block.splitlines() if line.strip()]
+        if not lines:
+            continue
+        title = lines[0]
+        # Exclude online courses explicitly, even when the address field names
+        # the Ashram as the administrative contact/location.
+        if re.search(r"\bonline\b|\bzoom\b", title + " " + " ".join(lines[1:5]), re.I):
+            continue
+
+        date_match = re.search(
+            r"\b(\d{1,2})\s+([A-Za-z]{3,9})\s*[-–]\s*"
+            r"(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})\b",
+            block, re.I
+        )
+        if not date_match:
+            continue
+        start_day, start_month_name, end_day, end_month_name, end_year = date_match.groups()
+        start_month = MONTHS.get(start_month_name.lower())
+        end_month = MONTHS.get(end_month_name.lower())
+        if not start_month or not end_month:
+            continue
+        end_date = datetime(int(end_year), end_month, int(end_day)).date()
+        start_year = int(end_year) - (1 if start_month > end_month else 0)
+        start_date = datetime(start_year, start_month, int(start_day)).date()
+        if end_date < now.date():
+            continue
+
+        def field(pattern):
+            match = re.search(pattern + r"\s*:?\s*(.+)", block, re.I)
+            return " ".join(match.group(1).split()) if match else ""
+
+        instructor = field(r"Instructor\(s\)")
+        time_text = field(r"Time")
+        duration = field(r"Duration")
+        programme_type = field(r"Program Type")
+        address = field(r"Address")
+        contact = field(r"Contact")
+        donation = field(r"(?:Donation|Contribution)")
+        venue = lines[1] if len(lines) > 1 else ""
+        # Only records explicitly tied to the Itanagar Ashram / Jollang
+        # administrative location are attributed to this Ashram.
+        location_context = " ".join([venue, address, block])
+        if not re.search(r"Itanagar|Jollang|Naharlagun", location_context, re.I):
+            continue
+
+        stable = "|".join([title.casefold(), start_date.isoformat(), end_date.isoformat(), venue.casefold()])
+        event_id = "arunachal-" + sha1(stable.encode("utf-8")).hexdigest()[:12]
+        course_type = title
+        if re.search(r"happiness", title, re.I):
+            course_type = "Happiness Program"
+        elif re.search(r"advanced meditation|\\bAMC\\b|\\bAMP\\b", title, re.I):
+            course_type = "Advance Meditation Program"
+        elif re.search(r"\\bDSN\\b|dynamism", title, re.I):
+            course_type = "DSN"
+        elif re.search(r"sahaj", title, re.I):
+            course_type = "Sahaj Samadhi"
+
+        refreshed.append({
+            "record_id": f"arunachal:itanagar:{event_id}",
+            "event_id": event_id,
+            "ashram_id": "arunachal:itanagar",
+            "ashram_name": "Itanagar Ashram, Itanagar, Arunachal Pradesh",
+            "ashram_slug": "itanagar",
+            "city": "Itanagar",
+            "state": "Arunachal Pradesh",
+            "address": venue or address or "Itanagar Ashram, Jollang Road, Itanagar, Arunachal Pradesh",
+            "course_name": title,
+            "title": title,
+            "course_type": course_type,
+            "program": course_type,
+            "teacher_name": instructor,
+            "course_dates": {"start": f"{start_date.isoformat()} 00:00", "end": f"{end_date.isoformat()} 23:59"},
+            "event_start": f"{start_date.isoformat()} 00:00",
+            "event_end": f"{end_date.isoformat()} 23:59",
+            "workflow_status": "approved",
+            "visibility": "public",
+            "registration_status": "active",
+            "registration_link": target["programs_url"],
+            "registration_url": target["programs_url"],
+            "source_url": target["programs_url"],
+            "ashram_page_url": target["programs_url"],
+            "category": course_type,
+            "mode": "residential" if re.search(r"residential", programme_type, re.I) and not re.search(r"non-residential", programme_type, re.I) else "in-person",
+            "programme_type_source": programme_type,
+            "weekday_timings": time_text,
+            "duration": duration,
+            "contact": contact,
+            "course_fee": re.sub(r"[^0-9.]", "", donation),
+            "currency": "INR",
+            "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        })
+
+    if not refreshed:
+        raise ValueError("No upcoming in-person Itanagar programmes with readable dates were found")
+    return refreshed
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ashram", action="append", dest="ashrams")
@@ -289,6 +405,34 @@ def main():
 
     for target in targets:
         name, page_url = target["name"], target["programs_url"]
+        if "artoflivingarunachal.in" in page_url.casefold():
+            try:
+                refreshed = scrape_arunachal_programmes(session, target, now)
+                existing = [
+                    record for record in existing
+                    if not str(record.get("record_id", "")).startswith("arunachal:itanagar:")
+                ]
+                existing.extend(refreshed)
+                statuses[name] = {
+                    "status": "success",
+                    "source_url": page_url,
+                    "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "upcoming_public_approved_records": len(refreshed),
+                    "adapter": "arunachal_in_person_listing",
+                }
+                successes += 1
+                print(f"OK {name}: {len(refreshed)} upcoming in-person programmes")
+            except Exception as exc:
+                failures += 1
+                statuses[name] = {
+                    "status": "failed_preserved_previous",
+                    "source_url": page_url,
+                    "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "error": str(exc),
+                }
+                print(f"FAIL {name}; previous records retained: {exc}", file=sys.stderr)
+            continue
+
         if "linktr.ee/kailashashram" in page_url.casefold():
             try:
                 refreshed = scrape_kailash_linktree(session, target, now)
