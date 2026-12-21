@@ -110,6 +110,23 @@
       box-shadow:0 12px 30px rgba(31,70,105,.2); z-index:2000;
     }
     .city-suggestions.open { display:block; }
+    /* Let the city dropdown escape the rounded search capsule instead of being clipped inside it. */
+    .search-card { overflow:visible !important; }
+    .search-combo { overflow:visible !important; position:relative; z-index:1300; }
+    .city-suggestions {
+      z-index:5000;
+      top:calc(100% + 10px);
+      left:8px;
+      right:8px;
+      width:auto;
+      text-align:left;
+    }
+    .city-suggestion {
+      min-height:42px;
+      justify-content:flex-start;
+      font-size:14px;
+      font-weight:650;
+    }
     .city-suggestion {
       display:flex; align-items:center; justify-content:space-between; gap:12px;
       width:100%; padding:10px 11px; border:0; border-radius:10px;
