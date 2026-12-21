@@ -3163,7 +3163,15 @@
             [/\\bmantra\\s+meditation\\b/gi, "Sahaj"],
             [/\\bsri\\s+sri\\s+yoga\\b/gi, "SSY"],
             [/\\bsri\\s+sri\\s+sanskar\\s+kendra\\b/gi, "SSSK"],
-            [/\\bsanskar\\s+kendra\\b/gi, "SSSK"]
+            [/\\bsanskar\\s+kendra\\b/gi, "SSSK"],
+            [/\\bhappiness\\s+program\\b/gi, "HP"],
+            [/\\bbreath\\s+meditation\\s+workshop\\b/gi, "HP"],
+            [/\\bpart\\s*1\\s+course\\b/gi, "HP"],
+            [/\\bbasic\\s+course\\b/gi, "HP"],
+            [/\\butkarsh\\s+yoga\\b/gi, "UY"],
+            [/\\bmedh(?:a|)\\s+yoga\\b/gi, "MY"],
+            [/\\bintuition\\s+(?:program|programme|course|process)\\b/gi, "IP"],
+            [/\\bprajna\\s+yoga\\b/gi, "IP"]
           ];
           courseAliases.forEach(([pattern, canonical]) => { text = text.replace(pattern, canonical); });
           return text;
@@ -3181,6 +3189,16 @@
             "sahaj samadhi dhyan yoga",
             "sahaj samadhi",
             "mantra meditation",
+            "happiness program",
+            "breath meditation workshop",
+            "part 1 course",
+            "basic course",
+            "utkarsh yoga",
+            "medh yoga",
+            "intuition program",
+            "intuition course",
+            "intuition process",
+            "prajna yoga",
             ...knownCourseSearchTerms.map(item => item.term),
             ...knownTeacherSearchNames,
             ...Object.keys(SEARCH_CITY_CENTRES)
