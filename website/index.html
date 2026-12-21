@@ -1557,11 +1557,16 @@
       return city;
     }
 
+    function isAreaLikeCityLabel(value) {
+      const label = clean(value).toLowerCase().replace(/\\s+/g, " ");
+      return /\\b(?:road|rd\\.?|street|st\\.?|lane|ln\\.?|highway|hwy\\.?|sector|phase|cross|main road|service road|railway station|bus stand|industrial area|industrial estate|market|junction|circle)\\b/.test(label);
+    }
+
     function buildCitySuggestionIndex() {
       const cities = new Map();
       allCourses.forEach(course => {
         const sourceCity = clean(course.city);
-        if (!sourceCity) return;
+        if (!sourceCity || isAreaLikeCityLabel(sourceCity)) return;
         const city = canonicalCityName(sourceCity);
         const key = city.toLocaleLowerCase();
         if (!cities.has(key)) cities.set(key, { city, state: getCourseState(course), count: 0 });
