@@ -3225,6 +3225,7 @@
         renderMarkers();
 
         let searchDebounceTimer = null;
+        let lastDetectedTeacherSearch = "";
 
         const citySearchInput = document.getElementById("searchInput");
         const cityPlaceholderNames = ["Mumbai", "Pune", "Bengaluru", "Delhi", "Hyderabad", "Chennai", "Jaipur", "Ahmedabad"];
@@ -3262,6 +3263,18 @@
           // so the map narrows as the user types instead of waiting for full spelling.
           const typedConsonants = typedCity.replace(/[^a-z]/g, "").replace(/[aeiou]/g, "");
           const smartQuery = parseSmartCourseSearch(citySearchInput.value);
+          const teacherSearchKey = smartQuery?.teacher
+            ? (smartQuery.teacherAll?.length ? smartQuery.teacherAll : [smartQuery.teacher]).map(name => clean(name).toLowerCase()).sort().join("|")
+            : "";
+          if (teacherSearchKey && teacherSearchKey !== lastDetectedTeacherSearch) {
+            // A new teacher search should not inherit a course-type restriction
+            // from the previous city/course search or a previous teacher.
+            selectedCourseCategories = new Set(COURSE_CATEGORY_ORDER.filter(category =>
+              allCourses.some(course => getCoursePresentation(course)?.category === category)
+            ));
+            updateCourseFilterLabel();
+          }
+          lastDetectedTeacherSearch = teacherSearchKey;
           if (typedCity.length >= 3 && !smartQuery?.category && !smartQuery?.teacher &&
               !smartQuery?.location && !smartQuery?.locations?.length && !smartQuery?.pincode) {
             const prefixMatches = citySuggestionIndex.filter(item =>
