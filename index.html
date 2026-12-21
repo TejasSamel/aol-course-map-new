@@ -993,7 +993,39 @@
       #searchInput { font-size:16px; }
     }
 
-  </style>
+  
+    /* Cleaner mobile map footer: keep controls compact and separate from attribution. */
+    @media (max-width:800px) {
+      .top-panel {
+        bottom:calc(12px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px)) !important;
+        gap:6px !important;
+      }
+      .top-panel .map-actions {
+        justify-self:end !important;
+        margin-right:2px;
+      }
+      .top-panel .map-action { gap:0; }
+      .top-panel .map-action-btn {
+        width:40px;
+        height:40px;
+        box-shadow:0 2px 9px rgba(15,35,55,.16);
+      }
+      .top-panel .map-action-label { display:none; }
+      .top-panel .count-pill {
+        height:25px;
+        padding:0 9px;
+        font-size:11px;
+        box-shadow:0 2px 8px rgba(15,35,55,.12);
+      }
+      .top-panel .credit-text { display:none !important; }
+      .leaflet-control-attribution {
+        font-size:9px !important;
+        line-height:1.2 !important;
+        padding:2px 5px !important;
+        background:rgba(255,255,255,.82) !important;
+      }
+    }
+</style>
   <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B3FD80G096"></script>
 <script>
