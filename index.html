@@ -1984,7 +1984,12 @@
       // competing labels; when a marker separates from its cluster, its own
       // course/date label appears automatically. This works for any result
       // count and every course family, not just small searches.
-      const showIndividualLabels = map.getZoom() >= 5;
+      // At country/India zoom, keep labels hidden for the unfiltered map
+      // to avoid clutter. When a search narrows the map to a small result set,
+      // show those labels even at low zoom so a lone nearby result is identifiable.
+      const hasFocusedSearch = !!clean(document.getElementById("searchInput")?.value);
+      const showIndividualLabels = map.getZoom() >= 5 ||
+        (hasFocusedSearch && activeMapMarkers.size > 0 && activeMapMarkers.size <= 20);
       map.getContainer().classList.toggle("course-labels-hidden", !showIndividualLabels);
 
       // At country/region zoom, clusters represent groups of courses. Do not
