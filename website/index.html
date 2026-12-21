@@ -1551,8 +1551,7 @@
 
     function canonicalCityName(value) {
       let city = clean(value)
-        .replace(/\s*,\s*(?:maharashtra|india)$/i, "")
-        .replace(/\s+(?:maharashtra|india)$/i, "")
+        .replace(/\s*,?\s*(?:andhra pradesh|arunachal pradesh|himachal pradesh|madhya pradesh|uttar pradesh|west bengal|jammu and kashmir|ladakh|tamil nadu|uttarakhand|maharashtra|karnataka|telangana|rajasthan|gujarat|haryana|punjab|kerala|odisha|assam|bihar|goa|jharkhand|chhattisgarh|sikkim|manipur|meghalaya|mizoram|nagaland|tripura|india)$/i, "")
         .replace(/\s*citypune$/i, "")
         .replace(/\s+(?:city|ci|urban|rural|district)$/i, "")
         .replace(/\s+(?:east|west|north|south|central|e|w|n|s)$/i, "")
