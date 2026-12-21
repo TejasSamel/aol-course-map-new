@@ -3195,6 +3195,24 @@
         const regularIndiaCourses = nonAshramCourses.filter(isInsideIndia);
         const ashramIndiaProgrammes = fetchedAshramProgrammes.filter(isInsideIndia);
         allCourses = [...regularIndiaCourses, ...ashramIndiaProgrammes];
+
+        // Some Ashram titles contain a teacher name but omit the word "with"
+        // (or contain typos such as "Wirth Manoj Rao" / "ith Prashant Rajore").
+        // Use exact full-name matches from the regular course teacher catalogue
+        // as a conservative fallback; never guess from a single common surname.
+        const canonicalTeacherNames = [...new Set(regularIndiaCourses
+          .flatMap(course => clean(course.teachers).split(/[,;|&]+/).map(name => clean(name).toLowerCase()))
+          .filter(name => name.length >= 5 && name.split(/\s+/).length >= 2))]
+          .sort((a, b) => b.length - a.length);
+        for (const course of ashramIndiaProgrammes) {
+          if (clean(course.teachers)) continue;
+          const title = clean(course.title).toLowerCase();
+          const matchedNames = canonicalTeacherNames.filter(name =>
+            new RegExp("(^|[^a-z])" + name.split(/\s+/).join("\\s+") + "([^a-z]|$)", "i").test(title)
+          );
+          if (matchedNames.length) course.teachers = matchedNames.join("; ");
+        }
+
         const outsideIndiaCount = nonAshramCourses.length - regularIndiaCourses.length;
         console.info(`India-only map: ${regularIndiaCourses.length} regular courses and ${ashramIndiaProgrammes.length} Ashram programmes retained; ${outsideIndiaCount} regular records outside India or with invalid coordinates excluded.`);
         selectableCourseCount = allCourses.filter(course => !!getCoursePresentation(course)).length;
