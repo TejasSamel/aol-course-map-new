@@ -1553,17 +1553,30 @@
       let city = clean(value)
         .replace(/\\s*,\\s*(?:maharashtra|india)$/i, "")
         .replace(/\\s+(?:maharashtra|india)$/i, "")
-        .replace(/\\s+(?:east|west|north|south|e|w|n|s)$/i, "")
         .replace(/\\s*citypune$/i, "")
         .replace(/\\s+(?:city|ci)$/i, "")
+        .replace(/\\s+(?:east|west|north|south|e|w|n|s)$/i, "")
+        .replace(/\\s+/g, " ")
+        .replace(/[,.]+$/g, "")
         .trim();
       const key = city.toLocaleLowerCase().replace(/[^a-z]/g, "");
-      if (["bangalore", "bengalore", "bengaluru"].includes(key)) return "Bengaluru";
-      if (["dombivali", "dombivli"].includes(key)) return "Dombivali";
-      if (["pune", "punecity", "puneci"].includes(key)) return "Pune";
-      if (["ahmedabad", "ahmedabadcity"].includes(key)) return "Ahmedabad";
-      if (["palava", "palavacity"].includes(key)) return "Palava";
-      return city;
+      const aliases = {
+        bangalore: "Bengaluru", bengalore: "Bengaluru", bengaluru: "Bengaluru",
+        dombivali: "Dombivali", dombivli: "Dombivali",
+        pune: "Pune", punecity: "Pune", puneci: "Pune",
+        ahmedabad: "Ahmedabad", ahmadabad: "Ahmedabad",
+        palava: "Palava", palavacity: "Palava",
+        gurgaon: "Gurugram", gurugram: "Gurugram",
+        baroda: "Vadodara", vadodara: "Vadodara",
+        navimumbai: "Navi Mumbai",
+        pimprichinchwad: "Pimpri-Chinchwad",
+        pcmc: "Pimpri-Chinchwad"
+      };
+      if (aliases[key]) return aliases[key];
+      if (key === "online") return "Online";
+      if (key === "pcmc") return "Pimpri-Chinchwad";
+      if (/^[A-Z0-9]{2,5}$/.test(city)) return city;
+      return city.toLocaleLowerCase().replace(/(^|[\\s-])([a-z])/g, (match, gap, letter) => gap + letter.toLocaleUpperCase());
     }
 
     function isAreaLikeCityLabel(value) {
