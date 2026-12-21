@@ -525,3 +525,10 @@ Use the user's exact instruction:
 - Validation: all 586 public approved/pushed Ashram records now map to a registered location; no duplicate Ashram event IDs; no duplicate regular course IDs; root/website HTML and service-worker copies identical.
 - Data exception requiring source verification: event 5442 has start `2027-01-29 06:00` and end `2027-01-03 17:00` (end precedes start). Not changed because intended end date cannot be safely inferred.
 - 224 records have no structured teacher and no "with" phrase in the title; these require cautious name extraction or source data, not blind inference. 18 records lack contact details (mostly Kailash Ashram listings); registration links are present.
+
+
+## Conservative teacher inference — 21 December 2026
+- Added exact full-name matching against the regular-course teacher catalogue for Ashram titles that omit "with" and have blank structured teacher fields.
+- Verified four previously missed title-only cases: Supriya Khule (4085), Manoj Rao (4086; title typo "Wirth"), Sunil Gambhir (4849), and Prashant Rajore (3775; title typo "ith").
+- This is deliberately conservative: requires an exact multi-word canonical teacher name and does not infer from a common single surname.
+- HTML copies synchronized; cache v77. Production untouched.
