@@ -3177,6 +3177,18 @@
               try { voiceRecognition.stop(); } catch (error) { /* already stopped */ }
             }, 2500);
           };
+          const isVoiceQueryComplete = transcript => {
+            const text = clean(transcript).toLowerCase();
+            const hasCourse = knownCourseSearchTerms.some(item => {
+              const term = clean(item.term).toLowerCase();
+              return term && (text.includes(term) || (term === "advance meditation program" && /\\bamp\\b/.test(text)));
+            }) || /\\b(?:amp|mp|dsn|sahaj|happiness|blessings|ip|sssk|vtp)\\b/.test(text);
+            const hasPlace = Object.keys(SEARCH_CITY_CENTRES).some(city =>
+              text.includes(clean(city).toLowerCase())
+            );
+            const hasLocationConnector = /\\b(?:in|near|around|at)\\b/.test(text);
+            return hasCourse && hasPlace && hasLocationConnector;
+          };
           const applyVoiceTranscript = () => {
             if (voiceSilenceTimer) window.clearTimeout(voiceSilenceTimer);
             const transcript = clean(voiceFinalParts.join(" "));
@@ -3230,6 +3242,13 @@
                 if (score > bestScore) { bestScore = score; bestText = candidate; }
               }
               if (bestText) voiceFinalParts[i] = bestText;
+            }
+            const combinedTranscript = clean(voiceFinalParts.join(" "));
+            if (isVoiceQueryComplete(combinedTranscript) && voiceSessionActive) {
+              // A course plus a recognised city is a complete query: search now.
+              voiceSessionActive = false;
+              if (voiceSilenceTimer) window.clearTimeout(voiceSilenceTimer);
+              try { voiceRecognition.stop(); } catch (error) { /* already stopping */ }
             }
           };
           voiceSearchButton.addEventListener("click", () => {
