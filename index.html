@@ -1597,15 +1597,26 @@
           if (!item.state) item.state = getCourseState(course);
         }
 
-        // Kandivali is a commonly searched Mumbai suburb and often appears
-        // in the address/venue rather than the source city field.
-        const addressAndVenue = [course.address, course.venue, course.location, course.center_name]
-          .map(clean).join(" ");
-        if (/\\bkandivali\\b/i.test(addressAndVenue)) {
-          const key = "kandivali";
-          if (!cities.has(key)) cities.set(key, { city: "Kandivali", state: getCourseState(course), count: 0 });
-          cities.get(key).count++;
-        }
+        // Build locality suggestions from address/venue components as well
+        // as the source city field. Many suburbs are stored only in addresses.
+        const addressFields = [course.address, course.address_short, course.street_address_1,
+          course.street_address_2, course.venue, course.location, course.center_name];
+        addressFields.forEach(field => {
+          clean(field).split(/[,;|]+/).forEach(part => {
+            const locality = clean(part).replace(/\\s+/g, " ").trim();
+            if (!locality || locality.length < 3 || locality.length > 32 ||
+                locality.split(" ").length > 4 || isAreaLikeCityLabel(locality) ||
+                /\\d|@|https?:|pin ?code|india|maharashtra/i.test(locality)) return;
+            const localityKey = locality.toLocaleLowerCase().replace(/[^a-z]/g, "");
+            if (!localityKey || ["india", "maharashtra", "online"].includes(localityKey)) return;
+            const cityKey = canonicalCityName(sourceCity).toLocaleLowerCase().replace(/[^a-z]/g, "");
+            if (localityKey === cityKey) return;
+            const display = canonicalCityName(locality);
+            const key = display.toLocaleLowerCase();
+            if (!cities.has(key)) cities.set(key, { city: display, state: getCourseState(course), count: 0 });
+            cities.get(key).count++;
+          });
+        });
       });
       citySuggestionIndex = [...cities.values()].sort((a,b) => a.city.localeCompare(b.city,undefined,{sensitivity:"base"}));
     }
