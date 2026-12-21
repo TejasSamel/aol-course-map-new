@@ -3054,3 +3054,9 @@
 - The four Triveni Ashram, Pune events with Rishi Vidhyadhar in their titles now populate the teacher field and enter the existing teacher search index.
 - Normalises trailing "Ji" honorific and joined "Vidhyadharji" spelling for consistent matching.
 - Root and website HTML copies synchronized; service-worker cache advanced to v73. Production untouched.
+
+
+### Correct Yogi Umesh Ashram teacher indexing — 21 December 2026
+- Clarified and fixed the full cause: Moodadi event 3703 has an empty structured `teacher_name`; the instructor appears only in `course_name` as "4 Days Amp with Yogi Umesh ji".
+- The map conversion now extracts that title-only teacher and canonicalizes "Yogi Umesh" to the regular catalogue teacher name "Umesh Pradhan", matching the existing search alias.
+- This fixes both the missing teacher-index value and the cross-dataset alias mismatch. Cache v74; production untouched.
