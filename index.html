@@ -1553,6 +1553,9 @@
       const city = clean(value);
       const key = city.toLocaleLowerCase().replace(/[^a-z]/g, "");
       if (["bangalore", "bengalore", "bengaluru"].includes(key)) return "Bengaluru";
+      // Merge directional/locality suffix variants into the canonical city
+      // when the suffix is only a source-data permutation, not a separate city.
+      if (/^dombivali(?:e|east)?$/.test(key) || /^dombivli(?:e|east)?$/.test(key)) return "Dombivali";
       return city;
     }
 
@@ -2444,7 +2447,7 @@
       const locationKey = ["bangalore", "bengalore", "bengaluru"].includes(rawLocationKey) ? "bengaluru"
         : rawLocationKey === "kailash" ? "dharamshala"
         : rawLocationKey === "waked" ? "wakad" : rawLocationKey;
-      const cityText = clean(course.city).toLowerCase().replace(/\\b(?:bangalore|bengalore)\\b/g, "bengaluru");
+      const cityText = canonicalCityName(course.city).toLowerCase().replace(/\\b(?:bangalore|bengalore)\\b/g, "bengaluru");
       const addressText = [course.address, course.venue, course.location, course.center_name, course.ashram_name, course.ashram]
         .map(value => clean(value).toLowerCase()).join(" ")
         // Do not treat a district reference (for example "Indapur, Dist Pune")
