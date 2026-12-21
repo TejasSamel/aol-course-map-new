@@ -3074,3 +3074,9 @@
 - Static audit now resolves all 586 public approved/pushed Ashram records to a known Ashram location (previously 12 Rishikesh records were silently dropped).
 - Identified one source date anomaly, event 5442 (start 29 Jan 2027, end 3 Jan 2027); left source data unchanged pending verification.
 - Root and website HTML copies synchronized; service-worker cache advanced to v76. Production untouched.
+
+
+### Conservative teacher inference from Ashram titles — 21 December 2026
+- Added a fallback for Ashram records with blank teacher fields and no "with" phrase: match exact full teacher names against the existing regular-course teacher catalogue.
+- Static audit identified four recoverable cases (Supriya Khule, Manoj Rao, Sunil Gambhir, Prashant Rajore); all four now resolve without guessing from single surnames.
+- Service-worker cache advanced to v77; production untouched.
