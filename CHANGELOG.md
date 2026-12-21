@@ -3060,3 +3060,10 @@
 - Clarified and fixed the full cause: Moodadi event 3703 has an empty structured `teacher_name`; the instructor appears only in `course_name` as "4 Days Amp with Yogi Umesh ji".
 - The map conversion now extracts that title-only teacher and canonicalizes "Yogi Umesh" to the regular catalogue teacher name "Umesh Pradhan", matching the existing search alias.
 - This fixes both the missing teacher-index value and the cross-dataset alias mismatch. Cache v74; production untouched.
+
+
+### Multi-teacher Ashram title indexing — 21 December 2026
+- Fixed title-derived teacher extraction to split co-teachers separated by ampersand or "and", rather than storing the entire co-teacher phrase as one teacher.
+- Removes parenthetical aliases and attached/separate "Ji" honorifics per teacher; canonicalizes Hasan Tafti to Hassan Tafti and retains Yogi Umesh → Umesh Pradhan.
+- This makes single-teacher searches such as "Tafti" match Ashram events that list Hassan/Hasan Tafti alongside another teacher.
+- Root and website HTML copies synchronized; service-worker cache advanced to v75. Production untouched.
