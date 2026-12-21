@@ -3147,7 +3147,12 @@
           const hasKnownCity = Object.keys(SEARCH_CITY_CENTRES).some(city =>
             lower.includes(clean(city).toLowerCase())
           );
-          if (hasKnownCity) text = text.replace(/\\b(?:bsnl|dsm)\\b/gi, "DSN");
+          if (hasKnownCity) {
+            // Speech engines often hear the spoken initials "D-S-N" as
+            // DSL, DSM or BSNL. Treat these as DSN only in a course + city
+            // query, where the intended course is unambiguous.
+            text = text.replace(/\\b(?:dsl|dsm|bsnl|dsn)\\b/gi, "DSN");
+          }
           return text;
         };
         const scoreVoiceHypothesis = transcript => {
