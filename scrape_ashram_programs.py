@@ -417,7 +417,7 @@ def scrape_arunachal_programmes(session, target, now):
 
 
 def scrape_siliguri_manonmani(session, target, now):
-    """Read dated, in-person course links from the Manonmani PMS links hub."""
+    """Extract individual dated programme cards from the Manonmani homepage."""
     from hashlib import sha1
     from urllib.parse import urljoin, urlparse
 
@@ -425,125 +425,148 @@ def scrape_siliguri_manonmani(session, target, now):
     response = session.get(hub_url, timeout=TIMEOUT)
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
-    base_host = urlparse(hub_url).netloc.casefold()
+    hub_host = urlparse(hub_url).netloc.casefold()
 
-    candidates = []
+    # The PMS homepage is a carousel: the event title/date/venue may live in
+    # the card wrapper, while the anchor contains only "Reserve your place".
+    # Inspect each linked card rather than treating CTA text as the title.
+    cards = []
+    seen_links = set()
     for anchor in soup.find_all("a", href=True):
         href = urljoin(hub_url, anchor["href"].strip())
-        label = " ".join(anchor.get_text(" ", strip=True).split())
         if not href.startswith(("http://", "https://")):
             continue
-        if href.rstrip("/") == hub_url.rstrip("/"):
+        parsed = urlparse(href)
+        if parsed.netloc.casefold() != hub_host or href.rstrip("/") == hub_url.rstrip("/"):
             continue
-        # Keep links that look like programme/event/registration pages.
-        if re.search(r"program|course|event|register|booking|happiness|sahaj|amp|dsn|yoga|medha|utkarsh|praj", label + " " + href, re.I):
-            candidates.append((href, label))
-
-    # Never parse the link hub itself as an event: it contains generic copy
-    # and unrelated dates which can produce false positives.
-    seen_urls, seen_events, refreshed = set(), set(), []
-    date_patterns = [
-        re.compile(r"\b(\d{1,2})\s+([A-Za-z]{3,9})\s*[-–to]+\s*(\d{1,2})\s+([A-Za-z]{3,9})\s*,?\s*(20\d{2})\b", re.I),
-        re.compile(r"\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s+([A-Za-z]{3,9})\s*,?\s*(20\d{2})\b", re.I),
-        re.compile(r"\b(20\d{2})-(\d{1,2})-(\d{1,2})\b"),
-    ]
-
-    def find_dates(text):
-        for pattern_index, pattern in enumerate(date_patterns):
-            match = pattern.search(text)
-            if not match:
-                continue
-            try:
-                if pattern_index == 0:
-                    sd, sm, ed, em, year = match.groups()
-                    start_month, end_month = MONTHS[sm.lower()], MONTHS[em.lower()]
-                    start = datetime(int(year), start_month, int(sd)).date()
-                    end_year = int(year) + (1 if end_month < start_month else 0)
-                    end = datetime(end_year, end_month, int(ed)).date()
-                elif pattern_index == 1:
-                    sd, ed, month, year = match.groups()
-                    m = MONTHS[month.lower()]
-                    start = datetime(int(year), m, int(sd)).date()
-                    end = datetime(int(year), m, int(ed)).date()
-                else:
-                    year, month, day = match.groups()
-                    start = end = datetime(int(year), int(month), int(day)).date()
-                if end >= start:
-                    return start, end
-            except (ValueError, KeyError):
-                continue
-        return None
-
-    for url, link_label in candidates:
-        if url in seen_urls or len(seen_urls) >= 80:
+        if href in seen_links:
             continue
-        seen_urls.add(url)
+        seen_links.add(href)
+
+        node = anchor
+        best_text = ""
+        for _ in range(7):
+            if node is None:
+                break
+            text = " ".join(node.get_text(" ", strip=True).split())
+            # Prefer the smallest ancestor that contains a dated course title.
+            if text and re.search(
+                r"\b20\d{2}\b", text
+            ) and re.search(
+                r"advanced meditation|happiness|sahaj|blessings|sri sri yoga|"
+                r"\bamp\b|\bdsn\b|medha|utkarsh|intuition|art excel|"
+                r"\bkyc\b|\bkyt\b|\byltp\b|\bwltp\b",
+                text, re.I
+            ):
+                best_text = text
+                break
+            node = node.parent
+        if best_text:
+            cards.append((href, best_text))
+
+    # Parse explicit date ranges in card text. Do not infer dates from unrelated
+    # page-wide text (the hub also contains non-event copy and other sections).
+    date_re = re.compile(
+        r"\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s+"
+        r"(January|February|March|April|May|June|July|August|September|October|November|December)"
+        r"\s+(20\d{2})\b", re.I
+    )
+    date_re_long = re.compile(
+        r"\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s+"
+        r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*"
+        r"\s+(20\d{2})\b", re.I
+    )
+    month_map = {name.casefold(): number for number, name in enumerate(
+        ["", "January", "February", "March", "April", "May", "June",
+         "July", "August", "September", "October", "November", "December"]
+    ) if name}
+
+    refreshed, seen_events = [], set()
+    for href, card_text in cards:
+        match = date_re.search(card_text) or date_re_long.search(card_text)
+        if not match:
+            continue
+        first, last, month_text, year = match.groups()
+        month_key = month_text[:3].casefold()
+        month_number = next((n for name, n in month_map.items() if name.startswith(month_key)), None)
+        if not month_number:
+            continue
         try:
-            page = session.get(url, timeout=TIMEOUT)
-            page.raise_for_status()
-        except Exception:
+            start_date = datetime(int(year), month_number, int(first)).date()
+            end_date = datetime(int(year), month_number, int(last)).date()
+        except ValueError:
             continue
-        page_soup = BeautifulSoup(page.text, "html.parser")
-        page_text = page_soup.get_text("\n", strip=True)
-        combined = (link_label + "\n" + page_text).strip()
+        if end_date < start_date or end_date < now.date():
+            continue
+
+        # Course title is extracted from the card, not from the CTA label.
+        title_match = re.search(
+            r"(Advanced\s+Meditation\s+Program|AMP(?:\s+4\s+Days)?|"
+            r"Happiness\s+Program|Sahaj\s+Samadhi(?:\s+Dhyan\s+Yoga)?|"
+            r"DSN|Dynamism\s+for\s+Self\s+and\s+Nation|"
+            r"Sri\s+Sri\s+Yoga|Blessings(?:\s+Program)?|Medha|Utkarsh|"
+            r"Intuition\s+Process|Art\s+Excel|KYC|KYT|YLTP|WLTP)",
+            card_text, re.I
+        )
+        if not title_match:
+            continue
+        title = " ".join(title_match.group(0).split())
+        if re.search(r"advanced\s+meditation|\bamp\b", title, re.I):
+            course_type = "Advance Meditation Program"
+            title = "AMP 4 Days" if "4 days" in card_text.casefold() else "AMP"
+        elif re.search(r"happiness", title, re.I):
+            course_type, title = "Happiness Program", "Happiness Program"
+        elif re.search(r"sahaj", title, re.I):
+            course_type, title = "Sahaj Samadhi", "Sahaj Samadhi"
+        elif re.search(r"\bdsn\b|dynamism", title, re.I):
+            course_type, title = "DSN", "DSN"
+        elif re.search(r"sri sri yoga", title, re.I):
+            course_type, title = "Sri Sri Yoga", "Sri Sri Yoga"
+        elif re.search(r"blessings", title, re.I):
+            course_type, title = "Blessings Program", "Blessings Program"
+        else:
+            course_type = title
+
+        # Follow the event URL to collect venue, teacher, languages, price and
+        # any explicit registration destination. The card remains the source
+        # of the date/title if the detail page is unavailable.
+        detail_text = ""
+        detail_soup = None
+        try:
+            detail = session.get(href, timeout=TIMEOUT)
+            detail.raise_for_status()
+            detail_soup = BeautifulSoup(detail.text, "html.parser")
+            detail_text = detail_soup.get_text("\n", strip=True)
+        except Exception:
+            pass
+        combined = card_text + "\n" + detail_text
         if re.search(r"\bonline\b|\bzoom\b|\bvirtual\b", combined, re.I):
             continue
-        dates = find_dates(page_text)
-        if not dates:
-            continue
-        start_date, end_date = dates
-        if end_date < now.date():
-            continue
-
-        title = link_label
-        if not title or len(title) < 3:
-            heading = page_soup.find(["h1", "h2", "h3"])
-            title = heading.get_text(" ", strip=True) if heading else ""
-        if not title:
-            title = next((line.strip() for line in page_text.splitlines()
-                          if re.search(r"happiness|sahaj|advanced meditation|\\bamp\\b|\\bdsn\\b|yoga|medha|utkarsh|praj", line, re.I)), "")
-        if not title or re.search(r"^(programs?|courses?|register|view course dates|the art of living siliguri ashram|looking for something else.*|tell us.*)$", title.strip(), re.I):
-            heading = page_soup.find(["h1", "h2", "h3"])
-            title = heading.get_text(" ", strip=True) if heading else ""
-        if not title or not re.search(
-            r"happiness|sahaj|advanced meditation|\\bamp\\b|\\bdsn\\b|dynamism|"
-            r"sri sri yoga|\\bssy\\b|blessings|medha|utkarsh|intuition process|"
-            r"art excel|\\bkyc\\b|\\bkyt\\b|\\byltp\\b|\\bwltp\\b",
-            title, re.I
-        ):
-            continue
-
-        # The Siliguri Ashram's pages may describe general courses; require
-        # a concrete course/event title and an explicit date range.
-        course_type = title
-        if re.search(r"happiness", title, re.I):
-            course_type = "Happiness Program"
-        elif re.search(r"sahaj", title, re.I):
-            course_type = "Sahaj Samadhi"
-        elif re.search(r"advanced meditation|\\bamp\\b", title, re.I):
-            course_type = "Advance Meditation Program"
-        elif re.search(r"\\bdsn\\b|dynamism", title, re.I):
-            course_type = "DSN"
-        elif re.search(r"sri sri yoga|\\bssy\\b", title, re.I):
-            course_type = "Sri Sri Yoga"
-        elif re.search(r"blessings", title, re.I):
-            course_type = "Blessings Program"
-        elif re.search(r"medha", title, re.I):
-            course_type = "Medha"
-        elif re.search(r"utkarsh", title, re.I):
-            course_type = "Utkarsh"
-        elif re.search(r"praj", title, re.I):
-            course_type = "Intuition Process"
 
         def field(pattern):
-            m = re.search(pattern + r"\s*:?\s*([^\r\n]+)", page_text, re.I)
+            m = re.search(pattern + r"\s*:?\s*([^\r\n]+)", detail_text, re.I)
             return " ".join(m.group(1).split()) if m else ""
 
+        venue = field(r"(?:Venue|Location|Address)")
+        if not venue:
+            venue = "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012"
+        if not re.search(r"siliguri", venue, re.I):
+            continue
+
         teacher = field(r"(?:Teacher|Instructor|Facilitator)")
-        timing = field(r"(?:Time|Timings)")
-        venue = field(r"(?:Venue|Location|Address)") or "Manonmani Mantap, Gyan Kshetra Ashram, Siliguri, West Bengal"
-        contact = field(r"(?:Contact|Phone|Mobile)")
-        stable = "|".join([course_type.casefold(), start_date.isoformat(), end_date.isoformat(), url])
+        if not teacher:
+            teacher_match = re.search(r"\bWith\s+([A-Z][A-Za-z .'-]{2,50})", card_text)
+            teacher = teacher_match.group(1).strip() if teacher_match else ""
+        languages = []
+        for lang in ("English", "Hindi", "Bengali", "Nepali"):
+            if re.search(r"\b" + lang + r"\b", combined, re.I):
+                languages.append(lang)
+        price_match = re.search(r"(?:INR|₹)\s*([\d,]+(?:\.\d{1,2})?)", combined, re.I)
+        contribution = "INR " + price_match.group(1).replace(",", "") if price_match else ""
+
+        # Only use a distinct event/detail URL as a registration destination.
+        registration_url = href
+        stable = "|".join([course_type.casefold(), start_date.isoformat(), end_date.isoformat(), href])
         event_id = "manonmani-" + sha1(stable.encode("utf-8")).hexdigest()[:12]
         if event_id in seen_events:
             continue
@@ -553,7 +576,7 @@ def scrape_siliguri_manonmani(session, target, now):
             "record_id": f"manonmani:siliguri:{event_id}",
             "event_id": event_id,
             "ashram_id": "manonmani:siliguri",
-            "ashram_name": "Siliguri Ashram, Siliguri, West Bengal",
+            "ashram_name": "Siliguri Ashram",
             "ashram_slug": "siliguri",
             "city": "Siliguri",
             "state": "West Bengal",
@@ -566,26 +589,26 @@ def scrape_siliguri_manonmani(session, target, now):
             "start_date": start_date.isoformat(),
             "end_date": end_date.isoformat(),
             "course_dates": {"start": f"{start_date.isoformat()} 00:00", "end": f"{end_date.isoformat()} 23:59"},
-            "event_start": f"{start_date.isoformat()} 00:00",
-            "event_end": f"{end_date.isoformat()} 23:59",
+            "event_start": f"{start_date.isoformat()} 00:00:00",
+            "event_end": f"{end_date.isoformat()} 23:59:00",
             "workflow_status": "approved",
             "visibility": "public",
             "registration_status": "active",
-            "registration_link": url,
-            "registration_url": url,
+            "registration_link": registration_url,
+            "registration_url": registration_url,
             "source_url": hub_url,
             "ashram_page_url": hub_url,
             "category": course_type,
             "mode": "in-person",
-            "weekday_timings": timing,
-            "contact": contact,
+            "languages": languages,
+            "contribution": contribution,
             "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         })
 
     if not refreshed:
         raise ValueError(
-            "No upcoming dated in-person programme links found on Manonmani PMS hub; "
-            "existing Siliguri records preserved"
+            "No upcoming dated Siliguri programme cards found on Manonmani homepage; "
+            "existing verified records preserved"
         )
     return refreshed
 
