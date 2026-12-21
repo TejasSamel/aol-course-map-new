@@ -1592,47 +1592,22 @@
       const cities = new Map();
       allCourses.forEach(course => {
         const sourceCity = clean(course.city);
-        const addLocality = value => {
-          const locality = clean(value).replace(/\\s+/g, " ").trim();
-          if (!locality || locality.length < 3 || locality.length > 32 ||
-              locality.split(" ").length > 3 || isAreaLikeCityLabel(locality) ||
-              /\\d|@|https?:|pin ?code|\\btok\\b|\\bindia\\b|\\bmaharashtra\\b/i.test(locality)) return;
-          const display = canonicalCityName(locality);
-          const key = display.toLocaleLowerCase();
-          if (!display || !/[a-z]/i.test(display)) return;
-          if (!cities.has(key)) cities.set(key, { city: display, state: getCourseState(course), count: 0 });
-          cities.get(key).count++;
-        };
+        if (!sourceCity || isAreaLikeCityLabel(sourceCity)) return;
 
-        // A source city may contain a locality followed by its parent city,
-        // e.g. "Kothrud, Pune". Keep the locality as its own suggestion.
-        const sourceParts = sourceCity.split(/[,;|]+/).map(clean).filter(Boolean);
-        if (sourceParts.length > 1) {
-          addLocality(sourceParts[0]);
-        } else if (sourceCity && !isAreaLikeCityLabel(sourceCity)) {
-          addLocality(sourceCity);
-        }
-
-        // Suburbs can be recorded only in address/venue fields. Index clean
-        // comma-separated locality components, never road/building fragments.
-        const addressFields = [course.address, course.address_short, course.street_address_1,
-          course.street_address_2, course.venue, course.location, course.center_name];
-        const parentCity = canonicalCityName(sourceParts.length > 1 ? sourceParts[sourceParts.length - 1] : sourceCity)
-          .toLocaleLowerCase().replace(/[^a-z]/g, "");
-        addressFields.forEach(field => {
-          clean(field).split(/[,;|]+/).forEach(part => {
-            let locality = clean(part).replace(/\\b\\d{5,6}\\b/g, "").trim();
-            locality = locality.replace(/\\s+(?:pune|pune city|maharashtra|india)$/i, "").trim();
-            if (!locality) return;
-            const localityKey = locality.toLocaleLowerCase().replace(/[^a-z]/g, "");
-            if (localityKey && localityKey === parentCity) return;
-            addLocality(locality);
-          });
-        });
+        // Suggestions contain cities only. Canonicalise formatting and common
+        // aliases, and strip directional suffixes such as East/West.
+        const city = canonicalCityName(sourceCity);
+        if (!city) return;
+        const key = city.toLocaleLowerCase();
+        if (!cities.has(key)) cities.set(key, { city, state: getCourseState(course), count: 0 });
+        const item = cities.get(key);
+        item.count++;
+        if (!item.state) item.state = getCourseState(course);
       });
-      citySuggestionIndex = [...cities.values()].sort((a,b) => a.city.localeCompare(b.city,undefined,{sensitivity:"base"}));
+      citySuggestionIndex = [...cities.values()].sort((a,b) =>
+        a.city.localeCompare(b.city, undefined, { sensitivity: "base" })
+      );
     }
-
     function closeCitySuggestions() {
       const menu = document.getElementById("citySuggestions");
       if (menu) menu.classList.remove("open");
