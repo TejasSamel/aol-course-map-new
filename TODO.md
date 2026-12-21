@@ -355,3 +355,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Review the 8 km nearby-PIN radius on the preview for dense urban, suburban and rural PIN-code clusters; adjust only if real examples show it is too broad or too narrow.
 
 - [ ] Review the unified search/course chooser capsule on mobile and desktop preview, including dropdown placement and narrow-screen fit.
+
+
+## Partial multi-word teacher search — 21 December 2026
+- [ ] Verify `ladoo`, `ladoo kum`, `ladoo kumawat`, `kumawat`, and `kum` against the live optimization preview.
+- [ ] Verify teacher + course and teacher + city combinations still retain all requested filters.
+- [ ] Confirm root and website copies remain identical and the preview serves service-worker cache v70.
