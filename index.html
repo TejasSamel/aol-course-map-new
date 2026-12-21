@@ -3138,6 +3138,18 @@
         let voiceRecognition = null;
         let voiceSessionActive = false;
         let voiceFinalParts = [];
+        const normalizeVoiceCourseWords = transcript => {
+          let text = clean(transcript);
+          // Common Indian-English speech-recognition confusions for DSN.
+          // Apply only when a known city is also present, so ordinary mentions
+          // of BSNL are not rewritten.
+          const lower = text.toLowerCase();
+          const hasKnownCity = Object.keys(SEARCH_CITY_CENTRES).some(city =>
+            lower.includes(clean(city).toLowerCase())
+          );
+          if (hasKnownCity) text = text.replace(/\\b(?:bsnl|dsm)\\b/gi, "DSN");
+          return text;
+        };
         const scoreVoiceHypothesis = transcript => {
           const text = clean(transcript).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\\s+/g, " ").trim();
           if (!text) return -1000;
@@ -3243,7 +3255,7 @@
               }
               if (bestText) voiceFinalParts[i] = bestText;
             }
-            const combinedTranscript = clean(voiceFinalParts.join(" "));
+            const combinedTranscript = normalizeVoiceCourseWords(voiceFinalParts.join(" "));
             if (isVoiceQueryComplete(combinedTranscript) && voiceSessionActive) {
               // A course plus a recognised city is a complete query: search now.
               voiceSessionActive = false;
