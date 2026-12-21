@@ -1580,8 +1580,12 @@
     }
 
     function isAreaLikeCityLabel(value) {
-      const label = clean(value).toLowerCase().replace(/\\s+/g, " ");
-      return /\\b(?:road|rd\\.?|street|st\\.?|lane|ln\\.?|highway|hwy\\.?|sector|phase|cross|main road|service road|railway station|bus stand|industrial area|industrial estate|market|junction|circle)\\b/.test(label);
+      const label = clean(value).toLowerCase().replace(/\\s+/g, " ").trim();
+      // These are address/building/road descriptors, not locality names.
+      // Exclude the whole fragment rather than extracting a road name as a place.
+      return /\\b(?:road|rd\\.?|street|st\\.?|lane|ln\\.?|highway|hwy\\.?|marg|path|gali|gully|flyover|bridge|underpass|expressway|bypass|service road|link road|main road|cross road|railway station|bus stand|metro station|industrial area|industrial estate|commercial complex|shopping centre|shopping center|market|junction|circle|signal| naka|chowk|society|apartment|apartments|residency|residences|tower|towers|building|bhavan|plaza|mall| परिसर)\\b/.test(label) ||
+        /^(?:near|opposite|opp\\.?|behind|beside|next to|above|below)\\b/.test(label) ||
+        /^\\d/.test(label);
     }
 
     function buildCitySuggestionIndex() {
