@@ -3166,7 +3166,19 @@
           voiceRecognition.continuous = true;
           voiceRecognition.interimResults = true;
           voiceRecognition.maxAlternatives = 5;
+          let voiceSilenceTimer = null;
+          const resetVoiceSilenceTimer = () => {
+            if (voiceSilenceTimer) window.clearTimeout(voiceSilenceTimer);
+            // Automatically finish after a generous pause, leaving room for
+            // phrases like "AMP" … "in Kerala".
+            voiceSilenceTimer = window.setTimeout(() => {
+              if (!voiceSessionActive) return;
+              voiceSessionActive = false;
+              try { voiceRecognition.stop(); } catch (error) { /* already stopped */ }
+            }, 8000);
+          };
           const applyVoiceTranscript = () => {
+            if (voiceSilenceTimer) window.clearTimeout(voiceSilenceTimer);
             const transcript = clean(voiceFinalParts.join(" "));
             if (!transcript) return;
             citySearchInput.value = transcript;
@@ -3174,6 +3186,7 @@
             citySearchInput.dispatchEvent(new Event("input", { bubbles: true }));
           };
           voiceRecognition.onstart = () => {
+            resetVoiceSilenceTimer();
             voiceSearchButton.classList.add("listening");
             voiceSearchButton.title = "Listening… tap microphone to finish";
           };
@@ -3204,6 +3217,8 @@
             }
           };
           voiceRecognition.onresult = event => {
+            // Any incoming speech, including interim words, restarts the silence window.
+            resetVoiceSilenceTimer();
             for (let i = event.resultIndex; i < event.results.length; i++) {
               const result = event.results[i];
               if (!result.isFinal) continue;
