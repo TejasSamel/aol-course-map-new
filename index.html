@@ -1544,6 +1544,7 @@
     function chooseCitySuggestion(city) {
       const input = document.getElementById("searchInput");
       input.value = city;
+      delete input.dataset.resolvedCity;
       closeCitySuggestions();
       renderMarkers();
       input.blur();
@@ -2605,7 +2606,7 @@
     function renderMarkers() {
       const searchInput = document.getElementById("searchInput");
       const clearBtn = document.getElementById("clearSearchBtn");
-      const rawSearch = clean(searchInput.value);
+      const rawSearch = clean(searchInput.dataset.resolvedCity || searchInput.value);
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
       if (smartSearch?.isNearMe && !userLocationMarker && !nearMeLocationRequested) { nearMeLocationRequested = true; startLiveLocation(); }
@@ -2824,6 +2825,7 @@
 
     function resetFilters() {
       document.getElementById("searchInput").value = "";
+      delete document.getElementById("searchInput").dataset.resolvedCity;
       closeCitySuggestions();
       selectedCourseCategories = new Set(COURSE_CATEGORY_ORDER.filter(category => allCourses.some(course => getCoursePresentation(course)?.category === category)));
       activeDateFilter = null;
@@ -2970,20 +2972,27 @@
 		citySearchInput.addEventListener("input", () => {
           clearTimeout(searchDebounceTimer);
           const typedCity = clean(citySearchInput.value).toLocaleLowerCase();
+          delete citySearchInput.dataset.resolvedCity;
           renderCitySuggestions(citySearchInput.value);
-          const exactCity = citySuggestionIndex.some(item => item.city.toLocaleLowerCase() === typedCity);
+
+          // Resolve a unique partial city name to its canonical city immediately,
+          // so the map narrows as the user types instead of waiting for full spelling.
           const typedConsonants = typedCity.replace(/[^a-z]/g, "").replace(/[aeiou]/g, "");
-          const hasCitySuggestion = typedCity.length >= 2 && citySuggestionIndex.some(item => {
-            const city = item.city.toLocaleLowerCase();
-            const cityConsonants = city.replace(/[^a-z]/g, "").replace(/[aeiou]/g, "");
-            return city.startsWith(typedCity) ||
-              (typedConsonants.length >= 2 && cityConsonants.includes(typedConsonants)) ||
-              city.includes(typedCity);
-          });
-          // Keep the map unchanged while a city is only partially typed.
-          // Selecting a suggestion or entering the exact city applies the search.
-          if (hasCitySuggestion && !exactCity) return;
-          searchDebounceTimer = setTimeout(renderMarkers, 350);
+          const smartQuery = parseSmartCourseSearch(citySearchInput.value);
+          if (typedCity.length >= 3 && !smartQuery?.category && !smartQuery?.teacher &&
+              !smartQuery?.location && !smartQuery?.locations?.length && !smartQuery?.pincode) {
+            const prefixMatches = citySuggestionIndex.filter(item =>
+              item.city.toLocaleLowerCase().startsWith(typedCity)
+            );
+            const forgivingMatches = citySuggestionIndex.filter(item => {
+              const city = item.city.toLocaleLowerCase();
+              const consonants = city.replace(/[^a-z]/g, "").replace(/[aeiou]/g, "");
+              return typedConsonants.length >= 3 && consonants.startsWith(typedConsonants);
+            });
+            const candidates = prefixMatches.length ? prefixMatches : forgivingMatches;
+            if (candidates.length === 1) citySearchInput.dataset.resolvedCity = candidates[0].city;
+          }
+          searchDebounceTimer = setTimeout(renderMarkers, 180);
         });
         citySearchInput.addEventListener("keydown", handleCitySearchKeydown);
         citySearchInput.addEventListener("focus", () => {
