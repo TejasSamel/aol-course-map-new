@@ -1682,6 +1682,13 @@
         item.count++;
         if (!item.state) item.state = getCourseState(course);
       });
+      // Lonavala is a recognised search destination even when the current
+      // course feed has no record whose city field is exactly "Lonavala".
+      // Keep it discoverable in autocomplete and let nearby-course fallback
+      // show relevant programmes around the town.
+      if (!cities.has("lonavala")) {
+        cities.set("lonavala", { city: "Lonavala", state: "Maharashtra", count: 0 });
+      }
       citySuggestionIndex = [...cities.values()].sort((a,b) =>
         a.city.localeCompare(b.city, undefined, { sensitivity: "base" })
       );
@@ -2704,7 +2711,7 @@
       seawoods:[19.0210,73.0160], juinagar:[19.0470,73.0170],
       mysuru:[12.2958,76.6394], mysore:[12.2958,76.6394],
       nagpur:[21.1458,79.0882], nashik:[19.9975,73.7898], nellore:[14.4426,79.9865],
-      noida:[28.5355,77.3910], panaji:[15.4909,73.8278], patna:[25.5941,85.1376],
+      lonavala:[18.7546,73.4062], noida:[28.5355,77.3910], panaji:[15.4909,73.8278], patna:[25.5941,85.1376],
       pondicherry:[11.9416,79.8083], puducherry:[11.9416,79.8083], pune:[18.5204,73.8567], wakad:[18.5975,73.7898],
       raipur:[21.2514,81.6296], rajkot:[22.3039,70.8022], ranchi:[23.3441,85.3096],
       rourkela:[22.2604,84.8536], salem:[11.6643,78.1460], shimla:[31.1048,77.1734],
