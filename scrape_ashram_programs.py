@@ -415,6 +415,176 @@ def scrape_arunachal_programmes(session, target, now):
         raise ValueError("No upcoming in-person Itanagar programmes found after excluding online/Zoom events")
     return refreshed
 
+
+def scrape_siliguri_manonmani(session, target, now):
+    """Read dated, in-person course links from the Manonmani PMS links hub."""
+    from hashlib import sha1
+    from urllib.parse import urljoin, urlparse
+
+    hub_url = target["programs_url"]
+    response = session.get(hub_url, timeout=TIMEOUT)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    base_host = urlparse(hub_url).netloc.casefold()
+
+    candidates = []
+    for anchor in soup.find_all("a", href=True):
+        href = urljoin(hub_url, anchor["href"].strip())
+        label = " ".join(anchor.get_text(" ", strip=True).split())
+        if not href.startswith(("http://", "https://")):
+            continue
+        if href.rstrip("/") == hub_url.rstrip("/"):
+            continue
+        # Keep links that look like programme/event/registration pages.
+        if re.search(r"program|course|event|register|booking|happiness|sahaj|amp|dsn|yoga|medha|utkarsh|praj", label + " " + href, re.I):
+            candidates.append((href, label))
+
+    # Some PMS link hubs embed event cards in the page itself. Include the
+    # hub as a candidate so explicitly dated cards are not missed.
+    candidates.insert(0, (hub_url, ""))
+    seen_urls, seen_events, refreshed = set(), set(), []
+    date_patterns = [
+        re.compile(r"\b(\d{1,2})\s+([A-Za-z]{3,9})\s*[-–to]+\s*(\d{1,2})\s+([A-Za-z]{3,9})\s*,?\s*(20\d{2})\b", re.I),
+        re.compile(r"\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s+([A-Za-z]{3,9})\s*,?\s*(20\d{2})\b", re.I),
+        re.compile(r"\b(20\d{2})-(\d{1,2})-(\d{1,2})\b"),
+    ]
+
+    def find_dates(text):
+        for pattern_index, pattern in enumerate(date_patterns):
+            match = pattern.search(text)
+            if not match:
+                continue
+            try:
+                if pattern_index == 0:
+                    sd, sm, ed, em, year = match.groups()
+                    start_month, end_month = MONTHS[sm.lower()], MONTHS[em.lower()]
+                    start = datetime(int(year), start_month, int(sd)).date()
+                    end_year = int(year) + (1 if end_month < start_month else 0)
+                    end = datetime(end_year, end_month, int(ed)).date()
+                elif pattern_index == 1:
+                    sd, ed, month, year = match.groups()
+                    m = MONTHS[month.lower()]
+                    start = datetime(int(year), m, int(sd)).date()
+                    end = datetime(int(year), m, int(ed)).date()
+                else:
+                    year, month, day = match.groups()
+                    start = end = datetime(int(year), int(month), int(day)).date()
+                if end >= start:
+                    return start, end
+            except (ValueError, KeyError):
+                continue
+        return None
+
+    for url, link_label in candidates:
+        if url in seen_urls or len(seen_urls) >= 80:
+            continue
+        seen_urls.add(url)
+        try:
+            page = session.get(url, timeout=TIMEOUT)
+            page.raise_for_status()
+        except Exception:
+            continue
+        page_soup = BeautifulSoup(page.text, "html.parser")
+        page_text = page_soup.get_text("\n", strip=True)
+        combined = (link_label + "\n" + page_text).strip()
+        if re.search(r"\bonline\b|\bzoom\b|\bvirtual\b", combined, re.I):
+            continue
+        dates = find_dates(combined)
+        if not dates:
+            continue
+        start_date, end_date = dates
+        if end_date < now.date():
+            continue
+
+        title = link_label
+        if not title or len(title) < 3:
+            heading = page_soup.find(["h1", "h2", "h3"])
+            title = heading.get_text(" ", strip=True) if heading else ""
+        if not title:
+            title = next((line.strip() for line in page_text.splitlines()
+                          if re.search(r"happiness|sahaj|advanced meditation|\\bamp\\b|\\bdsn\\b|yoga|medha|utkarsh|praj", line, re.I)), "")
+        if not title:
+            continue
+        if re.search(r"^(programs?|courses?|register|view course dates)$", title.strip(), re.I):
+            heading = page_soup.find(["h1", "h2", "h3"])
+            title = heading.get_text(" ", strip=True) if heading else title
+
+        # The Siliguri Ashram's pages may describe general courses; require
+        # a concrete course/event title and an explicit date range.
+        course_type = title
+        if re.search(r"happiness", title, re.I):
+            course_type = "Happiness Program"
+        elif re.search(r"sahaj", title, re.I):
+            course_type = "Sahaj Samadhi"
+        elif re.search(r"advanced meditation|\\bamp\\b", title, re.I):
+            course_type = "Advance Meditation Program"
+        elif re.search(r"\\bdsn\\b|dynamism", title, re.I):
+            course_type = "DSN"
+        elif re.search(r"sri sri yoga|\\bssy\\b", title, re.I):
+            course_type = "Sri Sri Yoga"
+        elif re.search(r"blessings", title, re.I):
+            course_type = "Blessings Program"
+        elif re.search(r"medha", title, re.I):
+            course_type = "Medha"
+        elif re.search(r"utkarsh", title, re.I):
+            course_type = "Utkarsh"
+        elif re.search(r"praj", title, re.I):
+            course_type = "Intuition Process"
+
+        def field(pattern):
+            m = re.search(pattern + r"\s*:?\s*([^\r\n]+)", page_text, re.I)
+            return " ".join(m.group(1).split()) if m else ""
+
+        teacher = field(r"(?:Teacher|Instructor|Facilitator)")
+        timing = field(r"(?:Time|Timings)")
+        venue = field(r"(?:Venue|Location|Address)") or "Manonmani Mantap, Gyan Kshetra Ashram, Siliguri, West Bengal"
+        contact = field(r"(?:Contact|Phone|Mobile)")
+        stable = "|".join([course_type.casefold(), start_date.isoformat(), end_date.isoformat(), url])
+        event_id = "manonmani-" + sha1(stable.encode("utf-8")).hexdigest()[:12]
+        if event_id in seen_events:
+            continue
+        seen_events.add(event_id)
+
+        refreshed.append({
+            "record_id": f"manonmani:siliguri:{event_id}",
+            "event_id": event_id,
+            "ashram_id": "manonmani:siliguri",
+            "ashram_name": "Siliguri Ashram, Siliguri, West Bengal",
+            "ashram_slug": "siliguri",
+            "city": "Siliguri",
+            "state": "West Bengal",
+            "address": venue,
+            "course_name": title,
+            "title": title,
+            "course_type": course_type,
+            "program": course_type,
+            "teacher_name": teacher,
+            "start_date": start_date.isoformat(),
+            "end_date": end_date.isoformat(),
+            "course_dates": {"start": f"{start_date.isoformat()} 00:00", "end": f"{end_date.isoformat()} 23:59"},
+            "event_start": f"{start_date.isoformat()} 00:00",
+            "event_end": f"{end_date.isoformat()} 23:59",
+            "workflow_status": "approved",
+            "visibility": "public",
+            "registration_status": "active",
+            "registration_link": url,
+            "registration_url": url,
+            "source_url": hub_url,
+            "ashram_page_url": hub_url,
+            "category": course_type,
+            "mode": "in-person",
+            "weekday_timings": timing,
+            "contact": contact,
+            "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        })
+
+    if not refreshed:
+        raise ValueError(
+            "No upcoming dated in-person programme links found on Manonmani PMS hub; "
+            "existing Siliguri records preserved"
+        )
+    return refreshed
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ashram", action="append", dest="ashrams")
@@ -465,6 +635,34 @@ def main():
 
     for target in targets:
         name, page_url = target["name"], target["programs_url"]
+        if "manonmani.org/pms/links" in page_url.casefold():
+            try:
+                refreshed = scrape_siliguri_manonmani(session, target, now)
+                existing = [
+                    record for record in existing
+                    if not str(record.get("record_id", "")).startswith("manonmani:siliguri:")
+                ]
+                existing.extend(refreshed)
+                statuses[name] = {
+                    "status": "success",
+                    "source_url": page_url,
+                    "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "upcoming_public_approved_records": len(refreshed),
+                    "adapter": "manonmani_pms_links",
+                }
+                successes += 1
+                print(f"OK {name}: {len(refreshed)} upcoming in-person programmes")
+            except Exception as exc:
+                failures += 1
+                statuses[name] = {
+                    "status": "failed_preserved_previous",
+                    "source_url": page_url,
+                    "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "error": str(exc),
+                }
+                print(f"FAIL {name}; previous records retained: {exc}", file=sys.stderr)
+            continue
+
         if "artoflivingarunachal.in" in page_url.casefold():
             try:
                 refreshed = scrape_arunachal_programmes(session, target, now)
