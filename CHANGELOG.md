@@ -3035,3 +3035,9 @@
 - Single-token prefixes of known teacher-name words (minimum three characters) also resolve to the canonical teacher, supporting searches such as `kum`.
 - Full-name, teacher-alias, course, city and other smart-search paths remain in place. Root and `website/` HTML copies are synchronized; service-worker cache advanced to v70.
 - Code-path checks completed for the new prefix matcher. Live browser/data verification remains pending; production untouched.
+ 
+
+### Lonavala city autocomplete — 21 December 2026
+- Added Lonavala as a recognised Maharashtra city suggestion even when the current course feed has no exact Lonavala city-field record.
+- Added Lonavala's geographic centre so the existing nearby-course fallback can work for this destination when exact city matches are absent.
+- Root and `website/` HTML copies synchronized; service-worker cache advanced to v71. Production untouched.
