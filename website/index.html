@@ -3175,7 +3175,7 @@
               if (!voiceSessionActive) return;
               voiceSessionActive = false;
               try { voiceRecognition.stop(); } catch (error) { /* already stopped */ }
-            }, 8000);
+            }, 2500);
           };
           const applyVoiceTranscript = () => {
             if (voiceSilenceTimer) window.clearTimeout(voiceSilenceTimer);
