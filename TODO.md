@@ -386,3 +386,10 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify `Hassan Tafti` returns the same Tafti events.
 - [ ] Verify `Swami Kaushik` still returns the co-taught event 4799 and other matching programmes.
 - [ ] Verify `Yogi Umesh` and `Rishi Vidhyadhar` searches remain correct.
+
+
+## Ashram audit follow-ups — 21 December 2026
+- [ ] Verify source dates for event 5442 (start 29 Jan 2027; currently stored end 3 Jan 2027) before correcting.
+- [ ] Review 224 public Ashram records with blank teacher fields and no explicit "with" title pattern; infer only when a teacher can be matched unambiguously against known teacher names/aliases.
+- [ ] Confirm 12 Rishikesh Swarg Dham events now appear in the optimization preview.
+- [ ] Decide whether contact-less Kailash Ashram listings should show the existing Linktree/details action only.
