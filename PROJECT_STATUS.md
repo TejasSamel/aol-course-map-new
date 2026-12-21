@@ -518,3 +518,10 @@ Use the user's exact instruction:
 - Extractor now splits "&" and "and", removes parenthetical aliases and honorifics per name, and canonicalizes Hasan Tafti → Hassan Tafti. Yogi Umesh → Umesh Pradhan remains.
 - Ashram event IDs 5092, 5293, 4799, and 5301 contain Tafti in their titles. Preview should now return all four for "Tafti".
 - HTML copies synchronized; cache v75. Live preview verification pending. Production untouched.
+
+
+## Ashram data audit — 21 December 2026
+- Fixed 12 public Rishikesh Swarg Dham records not appearing because their source venue label was not mapped to the existing Rishikesh location. They now resolve to "Ved Niketan Rishikesh".
+- Validation: all 586 public approved/pushed Ashram records now map to a registered location; no duplicate Ashram event IDs; no duplicate regular course IDs; root/website HTML and service-worker copies identical.
+- Data exception requiring source verification: event 5442 has start `2027-01-29 06:00` and end `2027-01-03 17:00` (end precedes start). Not changed because intended end date cannot be safely inferred.
+- 224 records have no structured teacher and no "with" phrase in the title; these require cautious name extraction or source data, not blind inference. 18 records lack contact details (mostly Kailash Ashram listings); registration links are present.
