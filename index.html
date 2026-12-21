@@ -1563,8 +1563,8 @@
       const forgivingPrefixMatches = citySuggestionIndex.filter(item => {
         const city = item.city.toLocaleLowerCase();
         const cityConsonants = consonantKey(city);
-        return !city.startsWith(term) && typedConsonants.length >= 3 &&
-          cityConsonants.startsWith(typedConsonants);
+        return !city.startsWith(term) && typedConsonants.length >= 2 &&
+          cityConsonants.includes(typedConsonants);
       });
       const containsMatches = citySuggestionIndex.filter(item => {
         const city = item.city.toLocaleLowerCase();
@@ -2969,7 +2969,20 @@
         }, 105);
 		citySearchInput.addEventListener("input", () => {
           clearTimeout(searchDebounceTimer);
+          const typedCity = clean(citySearchInput.value).toLocaleLowerCase();
           renderCitySuggestions(citySearchInput.value);
+          const exactCity = citySuggestionIndex.some(item => item.city.toLocaleLowerCase() === typedCity);
+          const typedConsonants = typedCity.replace(/[^a-z]/g, "").replace(/[aeiou]/g, "");
+          const hasCitySuggestion = typedCity.length >= 2 && citySuggestionIndex.some(item => {
+            const city = item.city.toLocaleLowerCase();
+            const cityConsonants = city.replace(/[^a-z]/g, "").replace(/[aeiou]/g, "");
+            return city.startsWith(typedCity) ||
+              (typedConsonants.length >= 2 && cityConsonants.includes(typedConsonants)) ||
+              city.includes(typedCity);
+          });
+          // Keep the map unchanged while a city is only partially typed.
+          // Selecting a suggestion or entering the exact city applies the search.
+          if (hasCitySuggestion && !exactCity) return;
           searchDebounceTimer = setTimeout(renderMarkers, 350);
         });
         citySearchInput.addEventListener("keydown", handleCitySearchKeydown);
