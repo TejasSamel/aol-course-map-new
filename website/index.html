@@ -690,26 +690,20 @@
       overflow: visible;
     }
     .ashram-map-marker-stack {
-      width: 116px; display: flex; flex-direction: column;
-      align-items: center; justify-content: flex-start; gap: 4px;
+      min-width: 150px; max-width: 176px; padding: 7px 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      border: 1px solid rgba(31, 66, 82, .10); border-left: 4px solid #236b75;
+      border-radius: 12px; background: rgba(255,255,255,.97);
+      color: #203f52; box-shadow: 0 3px 11px rgba(18,47,63,.20);
+      line-height: 1.15; white-space: nowrap; text-align: center;
       pointer-events: none;
     }
-    .ashram-map-marker {
-      box-sizing: border-box; width: 38px; height: 38px; flex: 0 0 38px;
-      border-radius: 50%; display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(145deg, #17465c 0%, #287b7b 100%);
-      color: #f6d98a; border: 3px solid #fff;
-      box-shadow: 0 3px 10px rgba(18, 47, 63, .32);
-    }
-    .ashram-map-marker-symbol {
-      display: block; color: #f6d98a; font-size: 19px; line-height: 1;
+    .ashram-map-marker-name {
+      max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+      font-size: 11px; font-weight: 800;
     }
     .ashram-map-marker-count {
-      max-width: 108px; padding: 4px 8px; border: 1px solid rgba(31, 66, 82, .10);
-      border-radius: 999px; background: rgba(255,255,255,.97);
-      color: #244354; box-shadow: 0 2px 7px rgba(18,47,63,.18);
-      font-size: 10px; line-height: 1.1; font-weight: 750;
-      white-space: nowrap; text-align: center;
+      color: #647783; font-size: 10px; font-weight: 650;
     }
     .ashram-programme-popup .leaflet-popup-content { margin: 0; width: min(350px, calc(100vw - 70px)) !important; }
     .ashram-panel { font-family: inherit; color: #263746; background: #fff; }
@@ -2006,15 +2000,16 @@
         '<div class="ashram-panel-list">' + groupHtml + '</div></div>';
     }
 
-    function getAshramMarkerIcon(count) {
-      const programmeLabel = count === 1 ? "1 programme" : count + " programmes";
+    function getAshramMarkerIcon(ashramName, count) {
+      const programmeLabel = count === 1 ? "1 course" : count + " courses";
+      const label = clean(ashramName) || "Ashram";
       return L.divIcon({
         className: "ashram-map-marker-wrap",
         html: '<span class="ashram-map-marker-stack">' +
-          '<span class="ashram-map-marker" aria-label="Open Ashram programmes"><span class="ashram-map-marker-symbol">✦</span></span>' +
+          '<span class="ashram-map-marker-name">' + escapeHtml(label) + '</span>' +
           '<span class="ashram-map-marker-count">' + escapeHtml(programmeLabel) + '</span></span>',
-        iconSize: [116, 70],
-        iconAnchor: [58, 21]
+        iconSize: [176, 52],
+        iconAnchor: [88, 26]
       });
     }
 
@@ -2023,7 +2018,7 @@
       if (!marker) {
         const first = entries[0];
         marker = L.marker([first.lat, first.lng], {
-          icon: getAshramMarkerIcon(entries.length),
+          icon: getAshramMarkerIcon(ashramName, entries.length),
           zIndexOffset: 300
         });
         marker.bindPopup(() => createAshramProgrammePanel(ashramName, marker.ashramEntries || []), {
@@ -2045,7 +2040,7 @@
         ashramMarkerCache.set(key, marker);
       }
       marker.ashramEntries = entries;
-      marker.setIcon(getAshramMarkerIcon(entries.length));
+      marker.setIcon(getAshramMarkerIcon(ashramName, entries.length));
       return marker;
     }
 
