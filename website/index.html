@@ -2057,14 +2057,8 @@
         const lng = parseFloat(course.final_map_longitude);
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 
-        // Ashram records remain separate searchable course records. Their map
-        // representation is one campus marker, assembled from current matches
-        // inside renderMarkers(), rather than one marker per event.
-        if (course.is_ashram_programme) {
-          courseMarkerEntries.push({ course, marker: null, lat, lng });
-          return;
-        }
-
+        // Ashram programmes use the same individual course marker and label
+        // as regular courses. Their coordinates point to the registered Ashram.
         const markerColor = getCourseMarkerColor(course);
         const markerIcon = L.divIcon({
           className: "",
@@ -3253,18 +3247,10 @@
         resultEntries = baseCandidates;
       }
 
-      const ashramGroups = new Map();
       resultEntries.forEach(entry => {
         shown++;
         visibleLatLngs.push([entry.lat, entry.lng]);
-        if (entry.course.is_ashram_programme) {
-          const name = clean(entry.course.ashram_registry_name || entry.course.ashram_name) || "Ashram";
-          const key = name.toLowerCase();
-          if (!ashramGroups.has(key)) ashramGroups.set(key, { name, entries: [] });
-          ashramGroups.get(key).entries.push(entry);
-        } else if (entry.marker) {
-          visibleMarkers.push(entry.marker);
-        }
+        if (entry.marker) visibleMarkers.push(entry.marker);
       });
 
       const nextMarkerSet = new Set(visibleMarkers);
@@ -3279,17 +3265,6 @@
       if (markersToRemove.length) markerCluster.removeLayers(markersToRemove);
       if (markersToAdd.length) markerCluster.addLayers(markersToAdd);
       activeMapMarkers = nextMarkerSet;
-
-      const nextAshramMarkers = new Set();
-      ashramGroups.forEach((group, key) => {
-        const marker = getOrCreateAshramMarker(key, group.name, group.entries);
-        nextAshramMarkers.add(marker);
-      });
-      const ashramMarkersToRemove = [...activeAshramMapMarkers].filter(marker => !nextAshramMarkers.has(marker));
-      const ashramMarkersToAdd = [...nextAshramMarkers].filter(marker => !activeAshramMapMarkers.has(marker));
-      if (ashramMarkersToRemove.length) markerCluster.removeLayers(ashramMarkersToRemove);
-      if (ashramMarkersToAdd.length) markerCluster.addLayers(ashramMarkersToAdd);
-      activeAshramMapMarkers = nextAshramMarkers;
 
       scheduleCourseLabelLayout();
       document.getElementById("stats").textContent = usedNearbyFallback
