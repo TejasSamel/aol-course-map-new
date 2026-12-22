@@ -2713,23 +2713,19 @@
     }
 
     function courseMatchesSearchLocation(course, location) {
-      // Match the dedicated Ved Niketan campus independently of the broader
-      // Rishikesh city, and keep it separate from Rishikesh Ashram.
+      // Tehri Ashram records use Faigul as their source locality, so a
+      // plain "Tehri" city search must explicitly include that campus.
       const compactLocation = clean(location).toLowerCase().replace(/[^a-z0-9]/g, "");
       const campusText = [course.ashram_name, course.ashram, course.address, course.venue, course.center_name]
         .map(value => clean(value).toLowerCase()).join(" ");
-      if (/^vednik|^rishikeshswargdham|^(?:nikethan|niketan)$/.test(compactLocation)) {
-        return course.is_ashram_programme && /ved\s+nik(?:ethan|etan)|rishikesh\s+swarg\s+dham/i.test(campusText);
-      }
-      if (/^rishikeshashram$/.test(compactLocation)) {
-        return course.is_ashram_programme && /\brishikesh\s+ashram\b/i.test(campusText) &&
-          !/ved\s+nik(?:ethan|etan)|swarg\s+dham/i.test(campusText);
-      }
       if (/^tehri$/.test(compactLocation)) {
         return course.is_ashram_programme
           ? /\btehri\s+ashram\b/i.test(campusText)
           : /\btehri\b/i.test(clean(course.city).toLowerCase());
       }
+      // Campus-specific Ashram queries are resolved centrally by
+      // parseSmartCourseSearch and the canonical registry filter above.
+      // This function handles city/locality matching only.
       // Treat the Ashram's public names as aliases for its city, even if a
       // caller passes the full display name rather than the parsed city alias.
       const rawLocationKey = clean(location).toLowerCase().replace(/\\s+ashram$/i, "");
