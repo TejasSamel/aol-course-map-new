@@ -2038,7 +2038,7 @@
       const groupHtml = [...groups.entries()].map(([date, courses]) => {
         const items = courses.map(course => {
           const title = escapeHtml(course.title || getCourseType(course));
-          const time = escapeHtml(course.weekday_timings || "");
+          // Ashram programmes are full-day; do not display time-of-day.
           // End dates are intentionally omitted from Ashram cards; start date is the useful schedule cue.
           const teachers = clean(course.teachers)
             ? '<div class="ashram-course-meta">Teacher: ' + escapeHtml(course.teachers) + '</div>' : "";
@@ -2056,7 +2056,7 @@
           const courseId = escapeHtml(course.course_id || course.event_id || "");
           return '<article class="ashram-course-item">' +
             '<div class="ashram-course-title">' + title + '</div>' +
-            (time ? '<div class="ashram-course-meta">Time: ' + time + '</div>' : '') +
+
 
             teachers + languages +
             '<div class="ashram-course-footer"><span class="ashram-course-id">' + courseId + '</span>' + action + '</div>' +
