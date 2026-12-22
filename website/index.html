@@ -2075,7 +2075,7 @@
           const action = actionUrl
             ? '<a class="ashram-course-action" href="' + escapeHtml(actionUrl) + '" target="_blank" rel="noopener noreferrer">' + actionLabel + '</a>'
             : '<span class="ashram-course-action disabled">Details unavailable</span>';
-          const courseId = escapeHtml(course.course_id || course.event_id || "");
+          // Internal Ashram event IDs are not useful in the public programme card.
           return '<article class="ashram-course-item">' +
             '<div class="ashram-course-title">' + title + '</div>' +
             '<div class="ashram-course-meta ashram-course-date-range">' +
@@ -2083,7 +2083,7 @@
 
 
             teachers + languages +
-            '<div class="ashram-course-footer"><span class="ashram-course-id">' + courseId + '</span>' + action + '</div>' +
+            '<div class="ashram-course-footer">' + action + '</div>' +
             '</article>';
         }).join("");
         return '<section class="ashram-date-group"><h4>' +
