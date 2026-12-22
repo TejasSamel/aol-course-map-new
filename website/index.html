@@ -2676,7 +2676,7 @@
         });
       const location = locations.length ? locations.join(" or ") : "";
 
-      if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !state && !pincode && !isNearMe) return null;
+      if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !state && !pincode && !isNearMe && !ashramCampus) return null;
       return { category, subtype, courseLabel, vacationOnly, isAshramSearch, ashramCampus, isNearMe, isUpcoming, location, locations, state, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, teacherAny, language, dateRange, dateStartOnly };
     }
 
@@ -2942,7 +2942,7 @@
       const smartSearch = parseSmartCourseSearch(rawSearch);
       if (smartSearch?.isNearMe && !userLocationMarker && !nearMeLocationRequested) { nearMeLocationRequested = true; startLiveLocation(); }
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.pincode, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.state, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.ashramCampus, smartSearch.pincode, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.state, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
@@ -2965,10 +2965,16 @@
         : [];
 
       const baseCandidates = courseMarkerEntries.filter(entry => {
+        // A named Ashram campus is an authoritative search. Do not let city,
+        // course-title, teacher, or ordinary course-category matching discard
+        // its Ashram programme records. The campus identity and date filter
+        // are the only search constraints for this explicit query.
         if (smartSearch?.ashramCampus) {
           if (!entry.course.is_ashram_programme) return false;
           const canonicalCampus = clean(entry.course.ashram_registry_name || entry.course.ashram_name);
           if (canonicalCampus.toLowerCase() !== smartSearch.ashramCampus.toLowerCase()) return false;
+          if (!dateFilterMatches(entry.course)) return false;
+          return !!getCoursePresentation(entry.course);
         }
         if (smartSearch?.isAshramSearch) {
           const ashramVenueText = [
