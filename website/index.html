@@ -739,24 +739,29 @@
       border-radius: 18px; overflow: hidden;
     }
     .ashram-panel-heading {
-      display: flex; align-items: flex-start; justify-content: space-between;
-      gap: 10px; padding: 20px 17px 18px;
-      background: linear-gradient(120deg, #f6a85f 0%, #ee8f86 52%, #d98bb5 100%);
-      color: #542747;
+      position: relative; isolation: isolate; overflow: hidden;
+      min-height: 142px; display: flex; align-items: center;
+      justify-content: space-between; gap: 10px; padding: 22px 17px;
+      color: #fff; background: linear-gradient(115deg,#f5b36d 0%,#dc8294 55%,#8b6a9f 100%);
+      background-size: cover; background-position: center 44%;
+    }
+    .ashram-panel-heading::before {
+      content: ""; position: absolute; inset: 0; z-index: -1;
+      background: linear-gradient(90deg,rgba(28,38,57,.82) 0%,rgba(39,43,62,.57) 48%,rgba(31,39,57,.08) 100%);
     }
     .ashram-panel-heading h3 {
-      margin: 0; color: #542747; font-size: 21px; line-height: 1.22;
-      letter-spacing: -.015em; font-weight: 900;
+      margin: 0; max-width: 70%; color: #fff; font-size: 22px; line-height: 1.16;
+      letter-spacing: -.02em; font-weight: 900; text-shadow: 0 2px 10px rgba(0,0,0,.22);
     }
     .ashram-panel-location {
-      color: #633d55; font-size: 14px; line-height: 1.4;
-      margin-top: 7px; font-weight: 600;
+      color: rgba(255,255,255,.94); font-size: 14px; line-height: 1.35;
+      margin-top: 7px; font-weight: 650; text-shadow: 0 1px 7px rgba(0,0,0,.24);
     }
     .ashram-programme-count {
-      flex: 0 0 auto; padding: 8px 11px; border-radius: 999px;
-      background: #fff4d6; color: #8b3c31; font-size: 13px;
-      font-weight: 900; border: 1px solid rgba(255,255,255,.85);
-      box-shadow: 0 3px 9px rgba(139,64,69,.13);
+      flex: 0 0 auto; align-self: flex-start; padding: 8px 11px; border-radius: 999px;
+      background: #fff0c7; color: #62415b; font-size: 13px;
+      font-weight: 900; border: 1px solid rgba(255,255,255,.9);
+      box-shadow: 0 3px 10px rgba(28,35,49,.18);
     }
     .ashram-panel-list {
       max-height: min(58vh, 430px);
@@ -2040,6 +2045,19 @@
         " to " + endPart;
     }
 
+    function getAshramCoverImage(course) {
+      const slug = clean(course.ashram_slug).toLowerCase();
+      const covers = {
+        bangalore: "https://www.artofliving.org/sites/www.artofliving.org/files/image-grid-gallery/Bangalore-ashram-1.jpg",
+        triveni: "https://www.artofliving.org/in-en/app/uploads/bis-images/22138/2023/09/Pune-Ashram-2-285x267-f50_50.jpg",
+        rishikesh: "https://www.artofliving.org/in-en/app/uploads/bis-images/22140/2023/09/Rishikesh-Uttarakhand-Ashram-285x340-f50_50.jpg",
+        vasad: "https://www.artofliving.org/in-en/app/uploads/bis-images/22142/2023/09/Vasad-Gujarat-ashram-1-285x340-f50_50.jpg",
+        omkareshwar: "https://www.artofliving.org/in-en/app/uploads/bis-images/22143/2023/09/Omkareshwar-ashram-285x267-f50_50.jpg",
+        guwahati: "https://www.artofliving.org/in-en/app/uploads/bis-images/22144/2023/09/Guwahati-ashram-285x627-f50_50.jpg"
+      };
+      return covers[slug] || "";
+    }
+
     function createAshramProgrammePanel(ashramName, entries) {
       const sorted = [...entries].sort((a, b) => {
         const da = parseCourseDate(a.course.start_date)?.getTime() || Number.MAX_SAFE_INTEGER;
@@ -2086,8 +2104,10 @@
         return '<section class="ashram-date-group"><h4>' +
           escapeHtml(formatAshramDate(date)) + ' <span>' + courses.length + '</span></h4>' + items + '</section>';
       }).join("");
+      const coverImage = getAshramCoverImage(first);
+      const coverStyle = coverImage ? ' style="background-image:linear-gradient(90deg,rgba(28,38,57,.82),rgba(39,43,62,.20)),url(&quot;' + escapeHtml(coverImage) + '&quot;)"' : '';
       return '<div class="ashram-panel">' +
-        '<div class="ashram-panel-heading"><div><h3>' + escapeHtml(ashramName) + '</h3>' +
+        '<div class="ashram-panel-heading"' + coverStyle + '><div><h3>' + escapeHtml(ashramName) + '</h3>' +
         '<div class="ashram-panel-location">' + escapeHtml(location) + '</div></div>' +
         '<span class="ashram-programme-count">' + sorted.length + (sorted.length === 1 ? ' course' : ' courses') + '</span></div>' +
         '<div class="ashram-panel-list">' + groupHtml + '</div></div>';
