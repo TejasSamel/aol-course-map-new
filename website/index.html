@@ -1839,10 +1839,10 @@
       ].filter(Boolean);
 
       return venues.some(venue => {
-        if (/\\binternational cent(?:re|er)\\b/i.test(venue)) return true;
-        if (!/\\bashram(?:am)?\\b/i.test(venue)) return false;
-        if (/\\b(near|next\\s+to|beside|opposite|behind|in front of)\\b.*\\bashram/i.test(venue)) return false;
-        if (/\\b(?:ashram|ashramam)\\s+(?:road|chowk|para)\\s*$/i.test(venue)) return false;
+        if (/\binternational cent(?:re|er)\\b/i.test(venue)) return true;
+        if (!/\bashram(?:am)?\\b/i.test(venue)) return false;
+        if (/\b(near|next\\s+to|beside|opposite|behind|in front of)\\b.*\\bashram/i.test(venue)) return false;
+        if (/\b(?:ashram|ashramam)\\s+(?:road|chowk|para)\\s*$/i.test(venue)) return false;
         return true;
       });
     }
@@ -2435,7 +2435,14 @@
           }
           // Voice recognition can omit/add a letter in a teacher name.
           // Resolve only when every token of a known full name is represented.
-          const partialSingleWordTeachers = !partialNameMatch && remainingWords.length === 1
+          const singleRemainingWord = remainingWords[0] || "";
+          const isKnownPlaceWord = remainingWords.length === 1 && (
+            Object.prototype.hasOwnProperty.call(SEARCH_CITY_CENTRES, singleRemainingWord) ||
+            citySuggestionIndex.some(item =>
+              canonicalCityName(item.city).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() === singleRemainingWord
+            )
+          );
+          const partialSingleWordTeachers = !partialNameMatch && remainingWords.length === 1 && !isKnownPlaceWord
             ? knownTeacherSearchNames.filter(name =>
                 name.split(/\s+/).some(nameWord =>
                   remainingWords[0].length >= 3 && nameWord.startsWith(remainingWords[0])
@@ -2507,7 +2514,7 @@
 
       // Holi 2027 falls on 22 March. "After Holi week" means courses
       // starting after the following seven-day celebration window (from 28 March).
-      const holiWeekMatch = remaining.match(/\\b(?:after|post)\\s+holi(?:\\s+week)?\\b/);
+      const holiWeekMatch = remaining.match(/\b(?:after|post)\\s+holi(?:\\s+week)?\\b/);
       if (holiWeekMatch) {
         const holiWeekEnd = new Date(2027, 2, 27);
         const firstDayAfterHoliWeek = addDays(holiWeekEnd, 1);
@@ -2728,17 +2735,17 @@
       // This function handles city/locality matching only.
       // Treat the Ashram's public names as aliases for its city, even if a
       // caller passes the full display name rather than the parsed city alias.
-      const rawLocationKey = clean(location).toLowerCase().replace(/\\s+ashram$/i, "");
+      const rawLocationKey = clean(location).toLowerCase().replace(/\s+ashram$/i, "");
       const locationKey = ["bangalore", "bengalore", "bengaluru"].includes(rawLocationKey) ? "bengaluru"
         : rawLocationKey === "mysuru" ? "mysore"
         : rawLocationKey === "kailash" ? "dharamshala"
         : rawLocationKey === "waked" ? "wakad" : rawLocationKey;
-      const cityText = canonicalCityName(course.city).toLowerCase().replace(/\\b(?:bangalore|bengalore)\\b/g, "bengaluru");
+      const cityText = canonicalCityName(course.city).toLowerCase().replace(/\b(?:bangalore|bengalore)\\b/g, "bengaluru");
       const addressText = [course.address, course.venue, course.location, course.center_name, course.ashram_name, course.ashram]
         .map(value => clean(value).toLowerCase()).join(" ")
         // Do not treat a district reference (for example "Indapur, Dist Pune")
         // as if the course were located in Pune city.
-        .replace(/\\bdist(?:rict)?\\s+pune\\b/g, " ");
+        .replace(/\bdist(?:rict)?\\s+pune\\b/g, " ");
 
       // VVKI Art of Living Yoga and Meditation Centre is the Dharamshala
       // Ashram venue, although its source city field says Gujrehra/Gopalpur/
@@ -3459,34 +3466,34 @@
           if (hasKnownCity) {
             // Speech engines often hear the spoken initials "D-S-N" as
             // DSL, DSM or BSNL. Treat these as DSN in a course + city query.
-            text = text.replace(/\\b(?:dsl|dsm|bsnl|dsn)\\b/gi, "DSN");
+            text = text.replace(/\b(?:dsl|dsm|bsnl|dsn)\\b/gi, "DSN");
           }
           // Course-name vocabulary: convert spoken long forms and common
           // programme aliases to the catalogue's canonical search terms.
           const courseAliases = [
-            [/\\bdynamism\\s+for\\s+self\\s+and\\s+nation\\b/gi, "DSN"],
-            [/\\badvance\\s+meditation\\s+(?:program|programme|course)\\b/gi, "AMP"],
-            [/\\badvance\\s+course\\b/gi, "AMP"],
-            [/\\bsahaj\\s+samadhi\\s+dhyan\\s+yoga\\b/gi, "Sahaj"],
-            [/\\bsahaj\\s+samadhi\\b/gi, "Sahaj"],
-            [/\\bmantra\\s+meditation\\b/gi, "Sahaj"],
-            [/\\bsri\\s+sri\\s+yoga\\b/gi, "SSY"],
-            [/\\bsri\\s+sri\\s+sanskar\\s+kendra\\b/gi, "SSSK"],
-            [/\\bsanskar\\s+kendra\\b/gi, "SSSK"],
-            [/\\bhappiness\\s+program\\b/gi, "HP"],
-            [/\\bbreath\\s+meditation\\s+workshop\\b/gi, "HP"],
-            [/\\bpart\\s*1\\s+course\\b/gi, "HP"],
-            [/\\bbasic\\s+course\\b/gi, "HP"],
-            [/\\butkarsh\\s+yoga\\b/gi, "UY"],
-            [/\\bmedh(?:a|)\\s+yoga\\b/gi, "MY"],
-            [/\\bintuition\\s+(?:program|programme|course|process)\\b/gi, "IP"],
-            [/\\bprajna\\s+yoga\\b/gi, "IP"]
+            [/\bdynamism\\s+for\\s+self\\s+and\\s+nation\\b/gi, "DSN"],
+            [/\badvance\\s+meditation\\s+(?:program|programme|course)\\b/gi, "AMP"],
+            [/\badvance\\s+course\\b/gi, "AMP"],
+            [/\bsahaj\\s+samadhi\\s+dhyan\\s+yoga\\b/gi, "Sahaj"],
+            [/\bsahaj\\s+samadhi\\b/gi, "Sahaj"],
+            [/\bmantra\\s+meditation\\b/gi, "Sahaj"],
+            [/\bsri\\s+sri\\s+yoga\\b/gi, "SSY"],
+            [/\bsri\\s+sri\\s+sanskar\\s+kendra\\b/gi, "SSSK"],
+            [/\bsanskar\\s+kendra\\b/gi, "SSSK"],
+            [/\bhappiness\\s+program\\b/gi, "HP"],
+            [/\bbreath\\s+meditation\\s+workshop\\b/gi, "HP"],
+            [/\bpart\\s*1\\s+course\\b/gi, "HP"],
+            [/\bbasic\\s+course\\b/gi, "HP"],
+            [/\butkarsh\\s+yoga\\b/gi, "UY"],
+            [/\bmedh(?:a|)\\s+yoga\\b/gi, "MY"],
+            [/\bintuition\\s+(?:program|programme|course|process)\\b/gi, "IP"],
+            [/\bprajna\\s+yoga\\b/gi, "IP"]
           ];
           courseAliases.forEach(([pattern, canonical]) => { text = text.replace(pattern, canonical); });
           return text;
         };
         const scoreVoiceHypothesis = transcript => {
-          const text = normalizeVoiceCourseWords(transcript).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\\s+/g, " ").trim();
+          const text = normalizeVoiceCourseWords(transcript).toLowerCase().replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
           if (!text) return -1000;
           let score = 0;
           const words = text.split(" ").filter(Boolean);
@@ -3513,14 +3520,14 @@
             ...Object.keys(SEARCH_CITY_CENTRES)
           ];
           phraseSources.forEach(phrase => {
-            const phraseWords = phrase.split(/\\s+/);
+            const phraseWords = phrase.split(/\s+/);
             if (phraseWords.length > 1 && phraseWords.every(word =>
               words.some(candidate => candidate === word ||
                 (Math.min(candidate.length, word.length) >= 5 && fuzzyWordMatch(candidate, word)))
             )) score += phraseWords.length >= 2 ? 7 : 3;
           });
-          if (/\\b(?:amp|mp|dsn|sahaj|happiness|blessings|intution|intuition|ip|sssk|vtp)\\b/.test(text)) score += 8;
-          if (/\\b(?:in|near|nearby|around|at|upcoming|tomorrow|today|this week|next week|with|by)\\b/.test(text)) score += 2;
+          if (/\b(?:amp|mp|dsn|sahaj|happiness|blessings|intution|intuition|ip|sssk|vtp)\\b/.test(text)) score += 8;
+          if (/\b(?:in|near|nearby|around|at|upcoming|tomorrow|today|this week|next week|with|by)\\b/.test(text)) score += 2;
           score += Math.min(words.length, 8) * 0.1;
           return score;
         };
@@ -3545,12 +3552,12 @@
             const text = clean(transcript).toLowerCase();
             const hasCourse = knownCourseSearchTerms.some(item => {
               const term = clean(item.term).toLowerCase();
-              return term && (text.includes(term) || (term === "advance meditation program" && /\\bamp\\b/.test(text)));
-            }) || /\\b(?:amp|mp|dsn|sahaj|happiness|blessings|ip|sssk|vtp)\\b/.test(text);
+              return term && (text.includes(term) || (term === "advance meditation program" && /\bamp\\b/.test(text)));
+            }) || /\b(?:amp|mp|dsn|sahaj|happiness|blessings|ip|sssk|vtp)\\b/.test(text);
             const hasPlace = Object.keys(SEARCH_CITY_CENTRES).some(city =>
               text.includes(clean(city).toLowerCase())
             );
-            const hasLocationConnector = /\\b(?:in|near|around|at)\\b/.test(text);
+            const hasLocationConnector = /\b(?:in|near|around|at)\\b/.test(text);
             return hasCourse && hasPlace && hasLocationConnector;
           };
           const applyVoiceTranscript = () => {
