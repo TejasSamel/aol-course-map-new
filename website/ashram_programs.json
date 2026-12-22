@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2",
   "source": "Ashram_Programme_List_Dec_2026.xlsx plus retained current VVMVP and Kailash Linktree records",
-  "record_count": 604,
+  "record_count": 606,
   "registration_link_note": "Workbook event URLs use the VVMVP /events/{event_id}/ pattern. Individual destinations have not been independently validated.",
   "records": [
     {
@@ -9877,6 +9877,73 @@
       "source_url": "https://programs.vvmvp.org/ashrams/guwahati/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/guwahati/",
       "fetched_at": "2026-12-20T19:28:53+00:00"
+    },
+    {
+      "record_id": "arunachal:itanagar:amp-2026-12-24",
+      "event_id": "itanagar-amp-2026-12-24",
+      "ashram_id": "arunachal:itanagar",
+      "ashram_name": "Itanagar Ashram",
+      "ashram_slug": "itanagar",
+      "city": "Itanagar",
+      "state": "Arunachal Pradesh",
+      "address": "Art of Living Retreat Center, Jollang, Itanagar, Arunachal Pradesh, India",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "AMP",
+      "teacher_name": "",
+      "course_dates": {
+        "start": "2026-12-24 00:00",
+        "end": "2026-12-27 23:59"
+      },
+      "start_date": "2026-12-24",
+      "end_date": "2026-12-27",
+      "event_start": "2026-12-24 00:00:00",
+      "event_end": "2026-12-27 23:59:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "category": "Advanced Programs",
+      "mode": "residential",
+      "source_url": "https://artoflivingarunachal.in/Our-Ashram.aspx",
+      "ashram_page_url": "https://artoflivingarunachal.in/Our-Ashram.aspx",
+      "fetched_at": "2026-12-22T11:10:00+05:30",
+      "source_note": "Manually added from previously verified Itanagar Ashram official programme listing. Online listings excluded."
+    },
+    {
+      "record_id": "arunachal:itanagar:happiness-2027-01-03",
+      "event_id": "itanagar-happiness-2027-01-03",
+      "ashram_id": "arunachal:itanagar",
+      "ashram_name": "Itanagar Ashram",
+      "ashram_slug": "itanagar",
+      "city": "Itanagar",
+      "state": "Arunachal Pradesh",
+      "address": "Art of Living Retreat Center, Jollang, Itanagar, Arunachal Pradesh, India",
+      "course_name": "Happiness Program",
+      "title": "Happiness Program",
+      "course_type": "Happiness Program",
+      "program": "HP",
+      "teacher_name": "Dopi Ji; Puranjaye Ji",
+      "course_dates": {
+        "start": "2027-01-03 18:00",
+        "end": "2027-01-06 20:00"
+      },
+      "start_date": "2027-01-03",
+      "end_date": "2027-01-06",
+      "event_start": "2027-01-03 18:00:00",
+      "event_end": "2027-01-06 20:00:00",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "category": "Happiness Program",
+      "mode": "in-person",
+      "weekday_timings": "6 PM–8 PM",
+      "contribution": "INR 2000",
+      "contact": "9211322303, 8415990077",
+      "source_url": "https://artoflivingarunachal.in/Our-Ashram.aspx",
+      "ashram_page_url": "https://artoflivingarunachal.in/Our-Ashram.aspx",
+      "fetched_at": "2026-12-22T11:10:00+05:30",
+      "source_note": "Manually added from user-provided screenshot of official Itanagar listing. Non-residential in-person event; online courses excluded."
     },
     {
       "ashram_name": "Jaipur Ashram, Jaipur, Rajasthan",
@@ -27122,10 +27189,12 @@
       "adapter": "manonmani_pms_links"
     },
     "Itanagar Ashram": {
-      "status": "failed_preserved_previous",
-      "source_url": "https://artoflivingarunachal.in/Program-Registration.aspx?ID=list",
-      "checked_at": "2026-12-21T15:30:32+00:00",
-      "error": "No programme cards found; HTTP 200, page title=Register - Art of Living, HTML bytes=113306"
+      "status": "manual_verified_records_added",
+      "source_url": "https://artoflivingarunachal.in/Our-Ashram.aspx",
+      "checked_at": "2026-12-22T11:10:00+05:30",
+      "upcoming_public_approved_records": 2,
+      "adapter": "manual_verified_until_source_adapter_fixed",
+      "note": "Two previously verified in-person programmes added; online Sahaj listings excluded. Automated scraper still requires repair."
     },
     "Sri Sri University": {
       "status": "no_events_in_source_preserved_previous",
@@ -27152,7 +27221,7 @@
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     }
   },
-  "updated_at": "2026-12-21T15:30:32+00:00",
+  "updated_at": "2026-12-22T05:41:20.605Z",
   "source_snapshot": {
     "workbook": "Ashram_Programme_List_Dec_2026.xlsx",
     "workbook_public_records": 564,
