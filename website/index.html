@@ -2039,8 +2039,7 @@
         const items = courses.map(course => {
           const title = escapeHtml(course.title || getCourseType(course));
           const time = escapeHtml(course.weekday_timings || "");
-          const endDate = clean(course.end_date) && clean(course.end_date) !== clean(course.start_date)
-            ? escapeHtml(formatAshramDate(course.end_date)) : "";
+          // End dates are intentionally omitted from Ashram cards; start date is the useful schedule cue.
           const teachers = clean(course.teachers)
             ? '<div class="ashram-course-meta">Teacher: ' + escapeHtml(course.teachers) + '</div>' : "";
           const languages = clean(course.language)
@@ -2058,7 +2057,7 @@
           return '<article class="ashram-course-item">' +
             '<div class="ashram-course-title">' + title + '</div>' +
             (time ? '<div class="ashram-course-meta">Time: ' + time + '</div>' : '') +
-            (endDate ? '<div class="ashram-course-meta">Last day: ' + endDate + '</div>' : '') +
+
             teachers + languages +
             '<div class="ashram-course-footer"><span class="ashram-course-id">' + courseId + '</span>' + action + '</div>' +
             '</article>';
