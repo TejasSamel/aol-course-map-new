@@ -3285,6 +3285,9 @@
             ? ["Rishikesh Ashram", "Ved Niketan Rishikesh"].includes(canonicalCampus)
             : canonicalCampus.toLowerCase() === smartSearch.ashramCampus.toLowerCase();
           if (!campusMatches) return false;
+          // Campus identity narrows the Ashram, but must not override any
+          // course/teacher filters in a combined query such as "DSN Bangalore Ashram".
+          if (!courseMatches(entry.course, searchTerm, smartSearch, true)) return false;
           if (!dateFilterMatches(entry.course)) return false;
           return !!getCoursePresentation(entry.course);
         }
