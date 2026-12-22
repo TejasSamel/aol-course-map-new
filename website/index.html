@@ -2972,7 +2972,13 @@
         if (smartSearch?.ashramCampus) {
           if (!entry.course.is_ashram_programme) return false;
           const canonicalCampus = clean(entry.course.ashram_registry_name || entry.course.ashram_name);
-          if (canonicalCampus.toLowerCase() !== smartSearch.ashramCampus.toLowerCase()) return false;
+          // "Rishikesh Ashram" is the umbrella search for both Rishikesh
+          // campuses. Keep Ved Niketan separately searchable by its own name,
+          // but include it whenever the broader Rishikesh Ashram is requested.
+          const campusMatches = smartSearch.ashramCampus === "Rishikesh Ashram"
+            ? ["Rishikesh Ashram", "Ved Niketan Rishikesh"].includes(canonicalCampus)
+            : canonicalCampus.toLowerCase() === smartSearch.ashramCampus.toLowerCase();
+          if (!campusMatches) return false;
           if (!dateFilterMatches(entry.course)) return false;
           return !!getCoursePresentation(entry.course);
         }
