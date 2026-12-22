@@ -3203,7 +3203,7 @@
           if (start < today) return false;
         }
         if (!ignoreLocation && searchLocations.length && !searchLocations.some(location => courseMatchesSearchLocation(course, location))) return false;
-        if (smartSearch.category || smartSearch.teacher || smartSearch.language || smartSearch.dateRange || smartSearch.durationDays || smartSearch.sanyamOnly || smartSearch.pincode || searchLocations.length || smartSearch.isNearMe) return true;
+        if (smartSearch.category || smartSearch.teacher || smartSearch.language || smartSearch.dateRange || smartSearch.durationDays || smartSearch.sanyamOnly || smartSearch.pincode || searchLocations.length || smartSearch.isNearMe || smartSearch.isAshramSearch) return true;
       }
       if (!searchTerm) return true;
       return (courseSearchTextCache.get(course) || "").includes(searchTerm) || matchesFuzzySearch(course, searchTerm);
