@@ -2734,6 +2734,7 @@
       // caller passes the full display name rather than the parsed city alias.
       const rawLocationKey = clean(location).toLowerCase().replace(/\\s+ashram$/i, "");
       const locationKey = ["bangalore", "bengalore", "bengaluru"].includes(rawLocationKey) ? "bengaluru"
+        : rawLocationKey === "mysuru" ? "mysore"
         : rawLocationKey === "kailash" ? "dharamshala"
         : rawLocationKey === "waked" ? "wakad" : rawLocationKey;
       const cityText = canonicalCityName(course.city).toLowerCase().replace(/\\b(?:bangalore|bengalore)\\b/g, "bengaluru");
