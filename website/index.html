@@ -2611,6 +2611,7 @@
         ["Jaipur Ashram", ["jaipur ashram","jaipur aol ashram"]],
         ["Kosi Ashram", ["kosi ashram"]],
         ["Trivandrum Ashram", ["trivandrum ashram","thiruvananthapuram ashram","trivandrum aol"]],
+        ["Kerala Ashram", ["kerala ashram"]],
         ["Kalady Ashram", ["kalady ashram","kaladi ashram"]],
         ["Moodadi Ashram", ["moodadi ashram","moodadi aol ashram"]],
         ["Kollam Ashram", ["kollam ashram","quilon ashram"]],
@@ -2977,7 +2978,9 @@
           // but include it whenever the broader Rishikesh Ashram is requested.
           const campusMatches = smartSearch.ashramCampus === "Rishikesh Ashram"
             ? ["Rishikesh Ashram", "Ved Niketan Rishikesh"].includes(canonicalCampus)
-            : canonicalCampus.toLowerCase() === smartSearch.ashramCampus.toLowerCase();
+            : smartSearch.ashramCampus === "Kerala Ashram"
+              ? ["Kalady Ashram", "Kollam Ashram", "Moodadi Ashram", "Trivandrum Ashram"].includes(canonicalCampus)
+              : canonicalCampus.toLowerCase() === smartSearch.ashramCampus.toLowerCase();
           if (!campusMatches) return false;
           if (!dateFilterMatches(entry.course)) return false;
           return !!getCoursePresentation(entry.course);
