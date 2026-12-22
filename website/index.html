@@ -2593,10 +2593,43 @@
       // partial-name variants for Ved Niketan without collapsing it into the
       // separate Rishikesh Ashram campus.
       const compactRaw = raw.replace(/[^a-z0-9]/g, "");
-      const ashramCampus = /vednik|rishikeshswargdham|nikethanashram|niketanashram/.test(compactRaw)
-        ? "ved-niketan"
-        : /rishikeshashram/.test(compactRaw) ? "rishikesh-ashram"
-        : /tehriashram/.test(compactRaw) ? "tehri-ashram" : "";
+      // Canonical Ashram registry search: match campus identity, not the
+      // source locality (which can differ, e.g. Tehri Ashram records in Faigul).
+      const ashramSearchCatalog = [
+        ["Bangalore Ashram", ["bangalore ashram","bengaluru ashram","bangalore"]],
+        ["Pune Ashram", ["pune ashram","triveni ashram","triveni"]],
+        ["Rishikesh Ashram", ["rishikesh ashram"]],
+        ["Ved Niketan Rishikesh", ["ved niketan","ved nikethan","ved nike","rishikesh swarg dham"]],
+        ["Nagpur Ashram", ["nagpur ashram","vidarbha ashram"]],
+        ["Vasad Ashram", ["vasad ashram"]],
+        ["Kailash Ashram", ["kailash ashram","dharamshala ashram"]],
+        ["Manasa Ganga Ashram", ["manasa ganga ashram"]],
+        ["Omkareshwar Ashram", ["omkareshwar ashram"]],
+        ["Bodhgaya Ashram", ["bodhgaya ashram","bodh gaya ashram"]],
+        ["Tehri Ashram", ["tehri ashram"]],
+        ["Mysore Ashram", ["mysore ashram"]],
+        ["Jaipur Ashram", ["jaipur ashram"]],
+        ["Kosi Ashram", ["kosi ashram"]],
+        ["Trivandrum Ashram", ["trivandrum ashram"]],
+        ["Kalady Ashram", ["kalady ashram"]],
+        ["Moodadi Ashram", ["moodadi ashram"]],
+        ["Kollam Ashram", ["kollam ashram"]],
+        ["Guwahati Ashram", ["guwahati ashram"]],
+        ["Diphu Ashram", ["diphu ashram"]],
+        ["Bengal Ashram", ["bengal ashram","andal ashram"]],
+        ["Siliguri Ashram", ["siliguri ashram"]],
+        ["Itanagar Ashram", ["itanagar ashram"]],
+        ["Farrukhabad Gurukul Ashram", ["farrukhabad ashram","farrukhabad gurukul"]],
+        ["Amravati Ashram", ["amravati ashram"]]
+      ];
+      const ashramCampus = isAshramSearch
+        ? (ashramSearchCatalog.find(([name, aliases]) =>
+            [name, ...aliases].some(alias => {
+              const key = alias.replace(/[^a-z0-9]/gi, "").toLowerCase();
+              return key.length >= 5 && compactRaw.includes(key);
+            })
+          ) || [])[0] || ""
+        : "";
       const isNearMe = /\bnear\s+me\b/i.test(raw);
       const isUpcoming = /\b(?:upcoming|future)\b/i.test(raw);
       if (isUpcoming) remaining = remaining.replace(/\b(?:upcoming|future)\b/gi, " ");
@@ -2934,15 +2967,9 @@
 
       const baseCandidates = courseMarkerEntries.filter(entry => {
         if (smartSearch?.ashramCampus) {
-          const campusText = [entry.course.ashram_name, entry.course.ashram, entry.course.address,
-            entry.course.venue, entry.course.center_name].map(clean).join(" ");
           if (!entry.course.is_ashram_programme) return false;
-          if (smartSearch.ashramCampus === "ved-niketan" &&
-              !/ved\s+nik(?:ethan|etan)|rishikesh\s+swarg\s+dham/i.test(campusText)) return false;
-          if (smartSearch.ashramCampus === "rishikesh-ashram" &&
-              (!/\brishikesh\s+ashram\b/i.test(campusText) || /ved\s+nik(?:ethan|etan)|swarg\s+dham/i.test(campusText))) return false;
-          if (smartSearch.ashramCampus === "tehri-ashram" &&
-              !/\btehri\s+ashram\b/i.test(campusText)) return false;
+          const canonicalCampus = clean(entry.course.ashram_registry_name || entry.course.ashram_name);
+          if (canonicalCampus.toLowerCase() !== smartSearch.ashramCampus.toLowerCase()) return false;
         }
         if (smartSearch?.isAshramSearch) {
           const ashramVenueText = [
@@ -2963,7 +2990,10 @@
       });
 
       let resultEntries = [];
-      if (searchLocations.length) {
+      if (smartSearch?.ashramCampus) {
+        // A named campus search is exact; do not re-expand it by city proximity.
+        resultEntries = baseCandidates;
+      } else if (searchLocations.length) {
         const included = new Set();
         searchLocations.forEach(location => {
           const exact = baseCandidates.filter(entry => courseMatchesSearchLocation(entry.course, location));
@@ -3238,6 +3268,7 @@
           currency: "INR",
           is_ashram_programme: true,
           ashram_name: clean(record.ashram_name),
+          ashram_registry_name: clean(ashram.name),
           event_id: record.event_id
         }];
       });
