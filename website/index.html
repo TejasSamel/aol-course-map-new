@@ -2622,14 +2622,12 @@
         ["Farrukhabad Gurukul Ashram", ["farrukhabad ashram","farrukhabad gurukul"]],
         ["Amravati Ashram", ["amravati ashram"]]
       ];
-      const ashramCampus = isAshramSearch
-        ? (ashramSearchCatalog.find(([name, aliases]) =>
-            [name, ...aliases].some(alias => {
-              const key = alias.replace(/[^a-z0-9]/gi, "").toLowerCase();
-              return key.length >= 5 && compactRaw.includes(key);
-            })
-          ) || [])[0] || ""
-        : "";
+      const ashramCampus = (ashramSearchCatalog.find(([name, aliases]) =>
+        [name, ...aliases].some(alias => {
+          const key = alias.replace(/[^a-z0-9]/gi, "").toLowerCase();
+          return key.length >= 5 && compactRaw.includes(key);
+        })
+      ) || [])[0] || "";
       const isNearMe = /\bnear\s+me\b/i.test(raw);
       const isUpcoming = /\b(?:upcoming|future)\b/i.test(raw);
       if (isUpcoming) remaining = remaining.replace(/\b(?:upcoming|future)\b/gi, " ");
