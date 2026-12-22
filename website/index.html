@@ -2918,7 +2918,7 @@
         if (!dateFilterMatches(entry.course)) return false;
         const presentation = getCoursePresentation(entry.course);
         if (!presentation) return false;
-        if (!smartSearch?.category && selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return false;
+        // Explicit Ashram searches must include the Ashram Programmes category even though it is intentionally not part of the ordinary course selector.\n        if (!smartSearch?.category && !(smartSearch?.isAshramSearch && entry.course.is_ashram_programme) && selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return false;
         return true;
       });
 
