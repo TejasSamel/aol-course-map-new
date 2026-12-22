@@ -739,27 +739,34 @@
       border-radius: 18px; overflow: hidden;
     }
     .ashram-panel-heading {
-      position: relative; display: flex; align-items: flex-start;
-      justify-content: space-between; gap: 10px; padding: 19px 17px 17px;
+      position: relative; isolation: isolate; overflow: hidden;
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 10px; padding: 20px 17px 18px;
       background:
-        radial-gradient(circle at 92% 12%, rgba(255,255,255,.24) 0 3px, transparent 4px),
-        radial-gradient(circle at 84% 28%, rgba(255,235,207,.22) 0 17px, transparent 18px),
-        linear-gradient(135deg, #2d6870 0%, #4b8b83 55%, #78a99a 100%);
-      color: #fff;
+        radial-gradient(circle at 91% 18%, rgba(255,255,255,.62) 0 5px, transparent 6px),
+        radial-gradient(circle at 84% 78%, rgba(255,255,255,.22) 0 34px, transparent 35px),
+        radial-gradient(circle at 12% 110%, rgba(255,192,112,.45) 0 54px, transparent 55px),
+        linear-gradient(118deg, #ffe0a3 0%, #ffb28f 48%, #f49ac0 100%);
+      color: #55234f;
+    }
+    .ashram-panel-heading::after {
+      content: ""; position: absolute; z-index: -1; right: 20%; bottom: -43px;
+      width: 120px; height: 80px; border-radius: 50%;
+      background: rgba(255,255,255,.20); transform: rotate(-18deg);
     }
     .ashram-panel-heading h3 {
-      margin: 0; color: #fff; font-size: 21px; line-height: 1.22;
-      letter-spacing: -.015em; font-weight: 850;
-      text-shadow: 0 1px 1px rgba(20,55,60,.12);
+      margin: 0; color: #55234f; font-size: 21px; line-height: 1.22;
+      letter-spacing: -.015em; font-weight: 900;
     }
     .ashram-panel-location {
-      color: #f3fbf7; font-size: 14px; line-height: 1.4;
-      margin-top: 7px; opacity: .96;
+      color: #693e58; font-size: 14px; line-height: 1.4;
+      margin-top: 7px; font-weight: 600;
     }
     .ashram-programme-count {
       flex: 0 0 auto; padding: 8px 11px; border-radius: 999px;
-      background: #ffe7b0; color: #365b58; font-size: 13px;
-      font-weight: 850; box-shadow: 0 2px 7px rgba(35,65,60,.12);
+      background: #fff8dc; color: #a33e24; font-size: 13px;
+      font-weight: 900; border: 1px solid rgba(255,255,255,.8);
+      box-shadow: 0 3px 9px rgba(139,64,69,.16);
     }
     .ashram-panel-list {
       max-height: min(58vh, 430px);
