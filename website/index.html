@@ -2021,6 +2021,28 @@
       });
     }
 
+    function formatAshramDateRange(startValue, endValue) {
+      const start = parseCourseDate(startValue);
+      const end = parseCourseDate(endValue);
+      if (!start) return clean(startValue) || "Date to be announced";
+      if (!end || end.getTime() === start.getTime()) {
+        return start.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+      }
+      const sameMonth = start.getMonth() === end.getMonth() && start.getFullYear() === end.getFullYear();
+      const sameYear = start.getFullYear() === end.getFullYear();
+      const startDay = start.toLocaleDateString("en-IN", { day: "numeric" });
+      const endPart = end.toLocaleDateString("en-IN", {
+        day: "numeric", month: "short", year: "numeric"
+      });
+      if (sameMonth) return startDay + " to " + endPart;
+      if (sameYear) {
+        return start.toLocaleDateString("en-IN", { day: "numeric", month: "short" }) +
+          " to " + endPart;
+      }
+      return start.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) +
+        " to " + endPart;
+    }
+
     function createAshramProgrammePanel(ashramName, entries) {
       const sorted = [...entries].sort((a, b) => {
         const da = parseCourseDate(a.course.start_date)?.getTime() || Number.MAX_SAFE_INTEGER;
@@ -2056,6 +2078,8 @@
           const courseId = escapeHtml(course.course_id || course.event_id || "");
           return '<article class="ashram-course-item">' +
             '<div class="ashram-course-title">' + title + '</div>' +
+            '<div class="ashram-course-meta ashram-course-date-range">' +
+              escapeHtml(formatAshramDateRange(course.start_date, course.end_date)) + '</div>' +
 
 
             teachers + languages +
