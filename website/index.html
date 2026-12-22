@@ -681,6 +681,33 @@
       box-shadow: none;
     }
 
+    .ashram-map-marker-wrap { background: transparent; border: 0; }
+    .ashram-map-marker {
+      width: 54px; height: 54px; border-radius: 50%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: #173f55; color: #fff; border: 3px solid #fff;
+      box-shadow: 0 3px 12px rgba(16, 35, 50, .35);
+      font-weight: 800; line-height: 1;
+    }
+    .ashram-map-marker-count { font-size: 17px; }
+    .ashram-map-marker-label { font-size: 7px; letter-spacing: .08em; margin-top: 3px; }
+    .ashram-programme-popup .leaflet-popup-content { margin: 0; width: min(350px, calc(100vw - 70px)) !important; }
+    .ashram-panel { font-family: inherit; color: #263746; }
+    .ashram-panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; padding: 15px 15px 12px; background: #173f55; color: white; }
+    .ashram-panel-heading h3 { margin: 0; color: white; font-size: 17px; line-height: 1.2; }
+    .ashram-panel-location { color: #d4e3eb; font-size: 11px; margin-top: 4px; }
+    .ashram-programme-count { flex: 0 0 auto; padding: 5px 8px; border-radius: 999px; background: rgba(255,255,255,.16); font-size: 10px; font-weight: 800; }
+    .ashram-panel-list { max-height: 390px; overflow-y: auto; padding: 10px 13px 13px; }
+    .ashram-date-group h4 { display: flex; align-items: center; justify-content: space-between; margin: 7px 0 6px; color: #536779; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+    .ashram-date-group h4 span { border-radius: 99px; padding: 2px 7px; background: #edf2f6; color: #43576a; }
+    .ashram-course-item { padding: 10px 0; border-top: 1px solid #e8edf1; }
+    .ashram-course-title { font-size: 13px; font-weight: 800; line-height: 1.3; color: #1e3b50; }
+    .ashram-course-meta { margin-top: 3px; font-size: 11px; line-height: 1.3; color: #687987; }
+    .ashram-course-footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 7px; }
+    .ashram-course-id { font-size: 9px; color: #98a4ae; }
+    .ashram-course-action { display: inline-block; padding: 6px 10px; border-radius: 8px; background: #16845b; color: white !important; font-size: 11px; font-weight: 800; text-decoration: none !important; }
+    .ashram-course-action.disabled { background: #e9edf0; color: #75818b !important; }
+
     .marker-cluster-small,
     .marker-cluster-medium,
     .marker-cluster-large {
@@ -1094,6 +1121,8 @@
     // Keep the currently displayed marker set so searches only add/remove
     // changed markers instead of clearing and rebuilding the whole cluster.
     let activeMapMarkers = new Set();
+    let activeAshramMapMarkers = new Set();
+    const ashramMarkerCache = new Map();
     let lastRenderedSearchTerm = null;
 	let searchTrackTimer = null;
 	let lastTrackedSearch = "";
@@ -1879,14 +1908,122 @@
       return `hsl(${hue}, 72%, 38%)`;
     }
 
+    function formatAshramDate(value) {
+      const date = parseCourseDate(value);
+      if (!date) return clean(value) || "Date to be announced";
+      return date.toLocaleDateString("en-IN", {
+        day: "numeric", month: "long", year: "numeric"
+      });
+    }
+
+    function createAshramProgrammePanel(ashramName, entries) {
+      const sorted = [...entries].sort((a, b) => {
+        const da = parseCourseDate(a.course.start_date)?.getTime() || Number.MAX_SAFE_INTEGER;
+        const db = parseCourseDate(b.course.start_date)?.getTime() || Number.MAX_SAFE_INTEGER;
+        return da - db || clean(a.course.title).localeCompare(clean(b.course.title));
+      });
+      const groups = new Map();
+      sorted.forEach(entry => {
+        const key = clean(entry.course.start_date) || "Date to be announced";
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(entry.course);
+      });
+      const first = sorted[0]?.course || {};
+      const location = [clean(first.city), clean(first.state)].filter(Boolean).join(", ");
+      const groupHtml = [...groups.entries()].map(([date, courses]) => {
+        const items = courses.map(course => {
+          const title = escapeHtml(course.title || getCourseType(course));
+          const time = escapeHtml(course.weekday_timings || "");
+          const endDate = clean(course.end_date) && clean(course.end_date) !== clean(course.start_date)
+            ? " – " + escapeHtml(formatAshramDate(course.end_date)) : "";
+          const teachers = clean(course.teachers)
+            ? '<div class="ashram-course-meta">Teacher: ' + escapeHtml(course.teachers) + '</div>' : "";
+          const languages = clean(course.language)
+            ? '<div class="ashram-course-meta">Language: ' + escapeHtml(course.language) + '</div>' : "";
+          const register = clean(course.register_url);
+          const isDharamshala = /kailash|dharamshala|vvki|gujrehra|gopalpur/i.test([
+            course.ashram_name, course.address, course.city
+          ].map(clean).join(" "));
+          const actionUrl = isDharamshala ? "https://linktr.ee/KailashAshram" : register;
+          const actionLabel = isDharamshala ? "More details" : "Register";
+          const action = actionUrl
+            ? '<a class="ashram-course-action" href="' + escapeHtml(actionUrl) + '" target="_blank" rel="noopener noreferrer">' + actionLabel + '</a>'
+            : '<span class="ashram-course-action disabled">Details unavailable</span>';
+          const courseId = escapeHtml(course.course_id || course.event_id || "");
+          return '<article class="ashram-course-item">' +
+            '<div class="ashram-course-title">' + title + '</div>' +
+            (time ? '<div class="ashram-course-meta">Time: ' + time + '</div>' : '') +
+            (endDate ? '<div class="ashram-course-meta">Ends: ' + endDate + '</div>' : '') +
+            teachers + languages +
+            '<div class="ashram-course-footer"><span class="ashram-course-id">' + courseId + '</span>' + action + '</div>' +
+            '</article>';
+        }).join("");
+        return '<section class="ashram-date-group"><h4>' +
+          escapeHtml(formatAshramDate(date)) + ' <span>' + courses.length + '</span></h4>' + items + '</section>';
+      }).join("");
+      return '<div class="ashram-panel">' +
+        '<div class="ashram-panel-heading"><div><h3>' + escapeHtml(ashramName) + '</h3>' +
+        '<div class="ashram-panel-location">' + escapeHtml(location) + '</div></div>' +
+        '<span class="ashram-programme-count">' + sorted.length + ' programmes</span></div>' +
+        '<div class="ashram-panel-list">' + groupHtml + '</div></div>';
+    }
+
+    function getAshramMarkerIcon(count) {
+      return L.divIcon({
+        className: "ashram-map-marker-wrap",
+        html: '<span class="ashram-map-marker"><span class="ashram-map-marker-count">' +
+          escapeHtml(count) + '</span><span class="ashram-map-marker-label">ASHRAM</span></span>',
+        iconSize: [54, 54],
+        iconAnchor: [27, 27]
+      });
+    }
+
+    function getOrCreateAshramMarker(key, ashramName, entries) {
+      let marker = ashramMarkerCache.get(key);
+      if (!marker) {
+        const first = entries[0];
+        marker = L.marker([first.lat, first.lng], {
+          icon: getAshramMarkerIcon(entries.length),
+          zIndexOffset: 300
+        });
+        marker.bindPopup(() => createAshramProgrammePanel(ashramName, marker.ashramEntries || []), {
+          autoPan: true,
+          keepInView: true,
+          autoPanPaddingTopLeft: [18, 24],
+          autoPanPaddingBottomRight: [
+            18,
+            window.matchMedia("(max-width: 700px)").matches ? 250 : 24
+          ],
+          maxWidth: 390,
+          maxHeight: 460,
+          className: "ashram-programme-popup"
+        });
+        marker.on("popupopen", () => trackEvent("ashram_programmes_open", {
+          ashram_name: ashramName,
+          programme_count: (marker.ashramEntries || []).length
+        }));
+        ashramMarkerCache.set(key, marker);
+      }
+      marker.ashramEntries = entries;
+      marker.setIcon(getAshramMarkerIcon(entries.length));
+      return marker;
+    }
+
     function buildMarkerCache() {
       courseMarkerEntries = [];
 
       allCourses.forEach(course => {
         const lat = parseFloat(course.final_map_latitude);
         const lng = parseFloat(course.final_map_longitude);
-
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+        // Ashram records remain separate searchable course records. Their map
+        // representation is one campus marker, assembled from current matches
+        // inside renderMarkers(), rather than one marker per event.
+        if (course.is_ashram_programme) {
+          courseMarkerEntries.push({ course, marker: null, lat, lng });
+          return;
+        }
 
         const markerColor = getCourseMarkerColor(course);
         const markerIcon = L.divIcon({
@@ -1896,13 +2033,7 @@
           iconAnchor: [8, 8]
         });
         const marker = L.marker([lat, lng], { icon: markerIcon });
-        // Build popup HTML only when a visitor opens this marker. Most of the
-        // thousands of map markers are never opened, so eager popup creation
-        // needlessly increases initial CPU time and memory use.
         marker.bindPopup(() => createPopup(course), {
-          // Keep the complete course card inside the visible map area. On
-          // phones, reserve space at the bottom for the floating Search,
-          // Course and Dates controls so the popup is not hidden behind them.
           autoPan: true,
           keepInView: true,
           autoPanPaddingTopLeft: [18, 24],
@@ -1912,7 +2043,6 @@
           ],
           maxHeight: 360
         });
-
         marker.on("popupopen", () => {
           trackEvent("course_view", {
             course_id: clean(course.course_id || course.id || course.sao_id),
@@ -1930,7 +2060,6 @@
             (dateText ? '<span class="pin-date-label">' + escapeHtml(dateText) + '</span>' : "") +
             '</span>';
           marker.bindTooltip(tooltipHtml, {
-            // Keep course name/date labels visible at all times.
             permanent: true,
             direction: "top",
             offset: [0, -10],
@@ -1958,7 +2087,6 @@
             });
           });
         }
-
         courseMarkerEntries.push({ course, marker, lat, lng });
       });
     }
@@ -2008,6 +2136,7 @@
       const mapSize = map.getSize();
       const items = courseMarkerEntries
         .filter(entry =>
+          entry.marker &&
           markerCluster.hasLayer(entry.marker) &&
           markerCluster.getVisibleParent(entry.marker) === entry.marker &&
           entry.marker.getTooltip()
@@ -3082,10 +3211,18 @@
         resultEntries = baseCandidates;
       }
 
+      const ashramGroups = new Map();
       resultEntries.forEach(entry => {
-        visibleMarkers.push(entry.marker);
-        visibleLatLngs.push([entry.lat, entry.lng]);
         shown++;
+        visibleLatLngs.push([entry.lat, entry.lng]);
+        if (entry.course.is_ashram_programme) {
+          const name = clean(entry.course.ashram_registry_name || entry.course.ashram_name) || "Ashram";
+          const key = name.toLowerCase();
+          if (!ashramGroups.has(key)) ashramGroups.set(key, { name, entries: [] });
+          ashramGroups.get(key).entries.push(entry);
+        } else if (entry.marker) {
+          visibleMarkers.push(entry.marker);
+        }
       });
 
       const nextMarkerSet = new Set(visibleMarkers);
@@ -3100,6 +3237,17 @@
       if (markersToRemove.length) markerCluster.removeLayers(markersToRemove);
       if (markersToAdd.length) markerCluster.addLayers(markersToAdd);
       activeMapMarkers = nextMarkerSet;
+
+      const nextAshramMarkers = new Set();
+      ashramGroups.forEach((group, key) => {
+        const marker = getOrCreateAshramMarker(key, group.name, group.entries);
+        nextAshramMarkers.add(marker);
+      });
+      const ashramMarkersToRemove = [...activeAshramMapMarkers].filter(marker => !nextAshramMarkers.has(marker));
+      const ashramMarkersToAdd = [...nextAshramMarkers].filter(marker => !activeAshramMapMarkers.has(marker));
+      if (ashramMarkersToRemove.length) markerCluster.removeLayers(ashramMarkersToRemove);
+      if (ashramMarkersToAdd.length) markerCluster.addLayers(ashramMarkersToAdd);
+      activeAshramMapMarkers = nextAshramMarkers;
 
       scheduleCourseLabelLayout();
       document.getElementById("stats").textContent = usedNearbyFallback
