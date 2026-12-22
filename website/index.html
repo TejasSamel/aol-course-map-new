@@ -3186,12 +3186,20 @@
           if (!durationPattern.test(clean(course.title))) return false;
         }
         if (smartSearch.teacherAll && smartSearch.teacherAll.length) {
-          const courseTeachers = clean(course.teachers).toLowerCase();
+          // Ashram JSON stores instructor names in teacher_name and sometimes
+          // only in the programme title (e.g. "with Bawa & Dinesh Ghodke").
+          const courseTeachers = [
+            course.teachers, course.teacher_name, course.title, course.course_name
+          ].map(value => clean(value).toLowerCase()).join(" ");
+          const teacherSearchText = courseTeachers +
+            (smartSearch.teacherAll.includes("khurshed batliwala") ? " bawa " : "");
           const teacherMatched = smartSearch.teacherAny
-            ? smartSearch.teacherAll.some(name => courseTeachers.includes(name))
-            : smartSearch.teacherAll.every(name => courseTeachers.includes(name));
+            ? smartSearch.teacherAll.some(name => teacherSearchText.includes(name))
+            : smartSearch.teacherAll.every(name => teacherSearchText.includes(name));
           if (!teacherMatched) return false;
-        } else if (smartSearch.teacher && !clean(course.teachers).toLowerCase().includes(smartSearch.teacher)) return false;
+        } else if (smartSearch.teacher &&
+          ![course.teachers, course.teacher_name, course.title, course.course_name]
+            .map(value => clean(value).toLowerCase()).join(" ").includes(smartSearch.teacher)) return false;
         if (smartSearch.language) {
           const languages = clean(course.language).toLowerCase().split(/[,\s]+/).filter(Boolean);
           if (!languages.includes(smartSearch.language)) return false;
