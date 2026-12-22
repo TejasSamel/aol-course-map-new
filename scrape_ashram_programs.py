@@ -253,47 +253,29 @@ def scrape_arunachal_programmes(session, target, now):
         r"\b(\d{1,2})\s+([A-Za-z]{3,9})\s*[-–]\s*"
         r"(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})\b", re.I
     )
+    # Parse each numbered programme independently from the rendered page text.
+    # Ancestor-based card detection is unreliable on this site's nested layout:
+    # it can group several programmes together, so one online listing then causes
+    # valid in-person programmes in the same wrapper to be discarded.
+    text = "\\n".join(
+        line.strip()
+        for line in soup.get_text("\\n").splitlines()
+        if line.strip()
+    )
+    headings = list(re.finditer(r"(?m)^\\s*\\d+\\.\\s*", text))
     cards = []
-    seen_blocks = set()
-
-    # The listing is rendered as nested HTML cards. Find each date node and
-    # walk up only as far as the smallest ancestor containing the event fields.
-    for date_node in soup.find_all(string=date_pattern):
-        node = date_node.parent
-        card = None
-        for _ in range(7):
-            if node is None:
-                break
-            block_text = node.get_text("\n", strip=True)
-            if (date_pattern.search(block_text)
-                    and re.search(r"Instructor\s*\(s\)", block_text, re.I)
-                    and re.search(r"Program\s+Type", block_text, re.I)
-                    and re.search(r"Address", block_text, re.I)):
-                card = node
-                break
-            node = node.parent
-
-        if card is None:
-            continue
-        block = card.get_text("\n", strip=True)
-        normalized_block = re.sub(r"\s+", " ", block).strip()
-        if normalized_block not in seen_blocks:
-            seen_blocks.add(normalized_block)
-            cards.append((card, block))
-
-    if not cards:
-        # Fallback for markup where event fields are not inside one common
-        # card element. Split on numbered programme headings anywhere in text.
-        text = "\n".join(line.strip() for line in soup.get_text("\n").splitlines() if line.strip())
-        headings = list(re.finditer(r"(?m)(?:^|\n)\s*\d+\.\s*", text))
-        for index, heading in enumerate(headings):
-            block = text[heading.end():headings[index + 1].start() if index + 1 < len(headings) else len(text)]
-            if date_pattern.search(block) and re.search(r"Program\s+Type", block, re.I):
-                cards.append((None, block))
+    for index, heading in enumerate(headings):
+        block_end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
+        block = text[heading.end():block_end].strip()
+        if (date_pattern.search(block)
+                and re.search(r"Instructor\\s*\\(s\\)", block, re.I)
+                and re.search(r"Program\\s+Type", block, re.I)
+                and re.search(r"Address", block, re.I)):
+            cards.append((None, block))
 
     if not cards:
         raise ValueError(
-            f"No programme cards found; HTTP {response.status_code}, "
+            f"No independently parsed programme blocks found; HTTP {response.status_code}, "
             f"page title={soup.title.get_text(' ', strip=True) if soup.title else 'unknown'}, "
             f"HTML bytes={len(response.content)}"
         )
