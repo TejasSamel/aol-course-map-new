@@ -3274,6 +3274,9 @@
           const courseState = clean(entry.course.state || getCourseState(entry.course)).toLowerCase()
             .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
           if (courseState !== smartSearch.ashramState) return false;
+          // Apply the requested course/teacher/language filters within the state,
+          // rather than returning every Ashram programme in that state.
+          if (!courseMatches(entry.course, searchTerm, smartSearch, true)) return false;
           if (!dateFilterMatches(entry.course)) return false;
           return !!getCoursePresentation(entry.course);
         }
