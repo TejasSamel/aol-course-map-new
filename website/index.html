@@ -3201,8 +3201,10 @@
             }
           }
           chosen.forEach(entry => {
-            if (!included.has(entry.marker)) {
-              included.add(entry.marker);
+            // Deduplicate course records, not marker references: multiple
+            // Ashram courses intentionally share one campus marker (null here).
+            if (!included.has(entry)) {
+              included.add(entry);
               resultEntries.push(entry);
             }
           });
