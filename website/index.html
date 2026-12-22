@@ -681,7 +681,14 @@
       box-shadow: none;
     }
 
-    .ashram-map-marker-wrap { background: transparent; border: 0; }
+    .ashram-map-marker-wrap {
+      background: transparent !important;
+      border: 0 !important;
+      display: flex !important;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+    }
     .ashram-map-marker {
       position: relative; box-sizing: border-box; min-width: 78px; max-width: 184px;
       height: 40px; padding: 0 9px 0 11px; border-radius: 22px;
