@@ -3214,6 +3214,22 @@
         }
 
         const fetchedCourses = await response.json();
+
+        // Verified venue correction: these two VVMVP events are hosted at
+        // The Art of Living – Rishikesh Ashram, not Ved Niketan/Swarg Dham.
+        // Keep this guard as a display-side safety net; the same IDs also
+        // have persistent overrides in manual_location_fixes.csv.
+        const verifiedAshramLocations = {
+          "0G10423": [30.1114226, 78.3081555],
+          "0G10689": [30.1114226, 78.3081555]
+        };
+        for (const course of fetchedCourses) {
+          const verifiedLocation = verifiedAshramLocations[clean(course.course_id)];
+          if (!verifiedLocation) continue;
+          course.final_map_latitude = verifiedLocation[0];
+          course.final_map_longitude = verifiedLocation[1];
+        }
+
         const fetchedAshramProgrammes = await loadAshramProgrammes();
 
         // The map is India-only. Validate plotted coordinates against the
