@@ -142,9 +142,11 @@
   {
     "name": "Bengal Ashram",
     "city": "Andal",
-    "latitude": 23.738099550968947,
-    "longitude": 87.5874386967757,
-    "programs_url": "https://www.facebook.com/srisribengalashram.kajora"
+    "latitude": 23.5829537,
+    "longitude": 87.1722037,
+    "programs_url": "https://www.facebook.com/srisribengalashram.kajora",
+    "address": "Plot No. 7789 bearing No. 3401, Andal, Rajhat, Paschim Bardhaman, West Bengal, India, 713321",
+    "location_verified_from": "Art of Living registration event 1045943"
   },
   {
     "name": "Siliguri Ashram",
