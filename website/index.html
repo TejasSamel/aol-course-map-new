@@ -1623,7 +1623,7 @@
         bangalore: "Bengaluru", bengalore: "Bengaluru", bangaluru: "Bengaluru",
         banglore: "Bengaluru", bengaluru: "Bengaluru",
         dombivali: "Dombivali", dombivli: "Dombivali", dombivi: "Dombivali",
-        pune: "Pune", punecity: "Pune", puneci: "Pune",
+        pune: "Pune", punecity: "Pune", puneci: "Pune", mysuru: "Mysore", mysore: "Mysore",
         ahmedabad: "Ahmedabad", ahmadabad: "Ahmedabad", ahemdabad: "Ahmedabad",
         palava: "Palava", palavacity: "Palava",
         gurgaon: "Gurugram", gurugram: "Gurugram",
@@ -2589,6 +2589,17 @@
       // An explicit Ashram query means the Ashram itself, not every course
       // in the surrounding city. Keep this intent for the marker filter below.
       const isAshramSearch = /\b(?:ashram|ashramam)\b/i.test(raw);
+      const ashramStateNames = [
+        "andhra pradesh","arunachal pradesh","assam","bihar","chhattisgarh",
+        "goa","gujarat","haryana","himachal pradesh","jharkhand","karnataka",
+        "kerala","madhya pradesh","maharashtra","manipur","meghalaya","mizoram",
+        "nagaland","odisha","punjab","rajasthan","sikkim","tamil nadu",
+        "telangana","tripura","uttar pradesh","uttarakhand","west bengal",
+        "andaman and nicobar islands","chandigarh","dadra and nagar haveli and daman and diu",
+        "delhi","jammu and kashmir","ladakh","lakshadweep","puducherry"
+      ];
+      const normalizedAshramQuery = raw.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+      const ashramState = ashramStateNames.find(state => normalizedAshramQuery.includes(state + " ashram")) || "";
       // Keep the two Rishikesh campuses distinct. Accept common spelling and
       // partial-name variants for Ved Niketan without collapsing it into the
       // separate Rishikesh Ashram campus.
@@ -2634,7 +2645,7 @@
       const isUpcoming = /\b(?:upcoming|future)\b/i.test(raw);
       if (isUpcoming) remaining = remaining.replace(/\b(?:upcoming|future)\b/gi, " ");
       // Recognise Indian state / UT searches separately from city searches.
-      const stateAliases = ["arunachal pradesh","andhra pradesh","madhya pradesh","uttar pradesh","west bengal","himachal pradesh","tamil nadu","jammu and kashmir","dadra and nagar haveli and daman and diu"];
+      const stateAliases = ashramStateNames;
       const normalizedForState = remaining.replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
       const matchedState = stateAliases.sort((a, b) => b.length - a.length)
         .find(name => (" " + normalizedForState + " ").includes(" " + name + " "));
@@ -2677,8 +2688,8 @@
         });
       const location = locations.length ? locations.join(" or ") : "";
 
-      if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !state && !pincode && !isNearMe && !ashramCampus) return null;
-      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, ashramCampus, isNearMe, isUpcoming, location, locations, state, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, teacherAny, language, dateRange, dateStartOnly };
+      if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !state && !pincode && !isNearMe && !ashramCampus && !ashramState) return null;
+      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, ashramCampus, ashramState, isNearMe, isUpcoming, location, locations, state, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, teacherAny, language, dateRange, dateStartOnly };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -2943,7 +2954,7 @@
       const smartSearch = parseSmartCourseSearch(rawSearch);
       if (smartSearch?.isNearMe && !userLocationMarker && !nearMeLocationRequested) { nearMeLocationRequested = true; startLiveLocation(); }
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
-      const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.ashramCampus, smartSearch.pincode, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.state, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
+      const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.ashramCampus, smartSearch.ashramState, smartSearch.pincode, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.state, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
 
       if (searchTerm.length >= 3 && searchTerm !== lastTrackedSearch) {
         clearTimeout(searchTrackTimer);
@@ -2970,17 +2981,21 @@
         // course-title, teacher, or ordinary course-category matching discard
         // its Ashram programme records. The campus identity and date filter
         // are the only search constraints for this explicit query.
+        if (smartSearch?.ashramState) {
+          if (!entry.course.is_ashram_programme) return false;
+          const courseState = clean(entry.course.state || getCourseState(entry.course)).toLowerCase()
+            .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+          if (courseState !== smartSearch.ashramState) return false;
+          if (!dateFilterMatches(entry.course)) return false;
+          return !!getCoursePresentation(entry.course);
+        }
         if (smartSearch?.ashramCampus) {
           if (!entry.course.is_ashram_programme) return false;
           const canonicalCampus = clean(entry.course.ashram_registry_name || entry.course.ashram_name);
-          // "Rishikesh Ashram" is the umbrella search for both Rishikesh
-          // campuses. Keep Ved Niketan separately searchable by its own name,
-          // but include it whenever the broader Rishikesh Ashram is requested.
+          // Rishikesh Ashram is the umbrella search for both Rishikesh campuses.
           const campusMatches = smartSearch.ashramCampus === "Rishikesh Ashram"
             ? ["Rishikesh Ashram", "Ved Niketan Rishikesh"].includes(canonicalCampus)
-            : smartSearch.ashramCampus === "Kerala Ashram"
-              ? ["Kalady Ashram", "Kollam Ashram", "Moodadi Ashram", "Trivandrum Ashram"].includes(canonicalCampus)
-              : canonicalCampus.toLowerCase() === smartSearch.ashramCampus.toLowerCase();
+            : canonicalCampus.toLowerCase() === smartSearch.ashramCampus.toLowerCase();
           if (!campusMatches) return false;
           if (!dateFilterMatches(entry.course)) return false;
           return !!getCoursePresentation(entry.course);
@@ -2999,7 +3014,7 @@
         const presentation = getCoursePresentation(entry.course);
         if (!presentation) return false;
         // Explicit Ashram searches must include the Ashram Programmes category even though it is intentionally not part of the ordinary course selector.
-        if (!smartSearch?.category && !(smartSearch?.isAshramSearch && entry.course.is_ashram_programme) && selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return false;
+        if (!smartSearch?.category && !(entry.course.is_ashram_programme && (smartSearch?.isAshramSearch || searchLocations.length || smartSearch?.state)) && selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return false;
         return true;
       });
 
@@ -3250,6 +3265,7 @@
           address_short: clean(record.ashram_name),
           center_name: clean(record.ashram_name),
           city: clean(ashram.city),
+          state: clean(record.state || ""),
           // Some Ashram listings publish the instructor only in the programme
           // title ("AMP with Rishi Vidhyadhar Ji") and leave teacher_name blank.
           // Extract that trailing name so these approved events participate in
