@@ -2009,7 +2009,7 @@
     }
 
     function getAshramMarkerIcon(ashramName, count) {
-      const label = clean(ashramName).replace(/\\s+Ashram$/i, "") || "Ashram";
+      const label = clean(ashramName).replace(/\s+Ashram$/i, "") || "Ashram";
       return L.divIcon({
         className: "ashram-map-marker-wrap",
         html: '<span class="ashram-map-marker"><span class="ashram-map-marker-symbol">✦</span>' +
