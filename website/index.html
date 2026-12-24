@@ -2094,8 +2094,19 @@
         const course = entry.course;
         const title = escapeHtml(course.title || getCourseType(course));
         // Ashram programmes are full-day; show the complete date range without times.
-        const teachers = clean(course.teachers)
-          ? '<div class="ashram-course-meta">Teacher: ' + escapeHtml(course.teachers) + '</div>' : "";
+        const titleForTeacherMatch = clean(course.title || getCourseType(course))
+          .toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+        const listedTeachers = clean(course.teachers)
+          .split(/[,;&]+|\\s+and\\s+/i)
+          .map(name => clean(name))
+          .filter(Boolean);
+        const visibleTeachers = listedTeachers.filter(name => {
+          const normalizedName = name.toLocaleLowerCase()
+            .replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
+          return normalizedName && !titleForTeacherMatch.includes(normalizedName);
+        });
+        const teachers = visibleTeachers.length
+          ? '<div class="ashram-course-meta">Teacher: ' + escapeHtml(visibleTeachers.join(", ")) + '</div>' : "";
         const languages = clean(course.language)
           ? '<div class="ashram-course-meta">Language: ' + escapeHtml(course.language) + '</div>' : "";
         const register = clean(course.register_url);
