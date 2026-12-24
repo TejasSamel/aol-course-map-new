@@ -734,7 +734,7 @@
       position: absolute; width: 5px; height: 5px; left: 4px; top: 4px;
       border-radius: 50%; background: #f6d98a;
     }
-    .ashram-programme-popup .leaflet-popup-content { margin: 0; width: min(350px, calc(100vw - 70px)) !important; }
+    .ashram-programme-popup .leaflet-popup-content { margin: 0; width: min(640px, calc(100vw - 48px)) !important; }
     .ashram-panel {
       font-family: inherit; color: #354956; background: #fffaf7;
       border-radius: 18px; overflow: hidden;
@@ -776,9 +776,27 @@
       max-height: none !important;
       overflow: visible !important;
       margin: 0;
-      width: min(350px, calc(100vw - 70px)) !important;
+      width: min(640px, calc(100vw - 48px)) !important;
     }
-    .ashram-date-group { margin: 0 0 15px; }
+    .ashram-date-group {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px; margin: 0 0 15px;
+    }
+    .ashram-date-group h4 { grid-column: 1 / -1; margin-bottom: 1px; }
+    .ashram-course-item { min-width: 0; margin: 0; padding: 11px 10px 10px; border-radius: 12px; }
+    .ashram-course-title { font-size: 13px; line-height: 1.3; overflow-wrap: anywhere; }
+    .ashram-course-meta { font-size: 11px; line-height: 1.35; margin-top: 5px; overflow-wrap: anywhere; }
+    .ashram-course-footer { align-items: flex-start; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .ashram-course-action { padding: 7px 10px; font-size: 11px; }
+    @media (max-width: 700px) {
+      .ashram-programme-popup .leaflet-popup-content { width: min(520px, calc(100vw - 36px)) !important; }
+      .ashram-date-group { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .ashram-course-title { font-size: 12px; }
+      .ashram-course-meta { font-size: 11px; }
+    }
+    @media (min-width: 701px) and (max-width: 1050px) {
+      .ashram-date-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     .ashram-date-group h4 {
       display: flex; align-items: center; justify-content: space-between;
       margin: 0 0 9px; padding: 0 3px; color: #7a6258;
@@ -2147,7 +2165,7 @@
             18,
             window.matchMedia("(max-width: 700px)").matches ? 250 : 24
           ],
-          maxWidth: 390,
+          maxWidth: 660,
           className: "ashram-programme-popup"
         });
         marker.on("popupopen", () => trackEvent("ashram_programmes_open", {
