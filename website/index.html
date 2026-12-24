@@ -765,12 +765,14 @@
       box-shadow: 0 3px 10px rgba(28,35,49,.18);
     }
     .ashram-panel-list {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
       max-height: min(58vh, 430px);
       overflow-y: auto; overflow-x: hidden;
       -webkit-overflow-scrolling: touch;
       overscroll-behavior-y: contain; touch-action: pan-y;
       padding: 14px 13px 17px;
       background: linear-gradient(180deg, #fffaf7 0%, #fff7f1 100%);
+      align-content: start;
     }
     .ashram-programme-popup .leaflet-popup-content {
       max-height: none !important;
@@ -790,12 +792,12 @@
     .ashram-course-action { padding: 7px 10px; font-size: 11px; }
     @media (max-width: 700px) {
       .ashram-programme-popup .leaflet-popup-content { width: min(520px, calc(100vw - 36px)) !important; }
-      .ashram-date-group { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .ashram-panel-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       .ashram-course-title { font-size: 12px; }
       .ashram-course-meta { font-size: 11px; }
     }
     @media (min-width: 701px) and (max-width: 1050px) {
-      .ashram-date-group { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .ashram-panel-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .ashram-date-group h4 {
       display: flex; align-items: center; justify-content: space-between;
@@ -2086,45 +2088,32 @@
         const db = parseCourseDate(b.course.start_date)?.getTime() || Number.MAX_SAFE_INTEGER;
         return da - db || clean(a.course.title).localeCompare(clean(b.course.title));
       });
-      const groups = new Map();
-      sorted.forEach(entry => {
-        const key = clean(entry.course.start_date) || "Date to be announced";
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(entry.course);
-      });
       const first = sorted[0]?.course || {};
       const location = [clean(first.city), clean(first.state)].filter(Boolean).join(", ");
-      const groupHtml = [...groups.entries()].map(([date, courses]) => {
-        const items = courses.map(course => {
-          const title = escapeHtml(course.title || getCourseType(course));
-          // Ashram programmes are full-day; do not display time-of-day.
-          // End dates are intentionally omitted from Ashram cards; start date is the useful schedule cue.
-          const teachers = clean(course.teachers)
-            ? '<div class="ashram-course-meta">Teacher: ' + escapeHtml(course.teachers) + '</div>' : "";
-          const languages = clean(course.language)
-            ? '<div class="ashram-course-meta">Language: ' + escapeHtml(course.language) + '</div>' : "";
-          const register = clean(course.register_url);
-          const isDharamshala = /kailash|dharamshala|vvki|gujrehra|gopalpur/i.test([
-            course.ashram_name, course.address, course.city
-          ].map(clean).join(" "));
-          const actionUrl = isDharamshala ? "https://linktr.ee/KailashAshram" : register;
-          const actionLabel = isDharamshala ? "More details" : "Register";
-          const action = actionUrl
-            ? '<a class="ashram-course-action" href="' + escapeHtml(actionUrl) + '" target="_blank" rel="noopener noreferrer">' + actionLabel + '</a>'
-            : '<span class="ashram-course-action disabled">Details unavailable</span>';
-          // Internal Ashram event IDs are not useful in the public programme card.
-          return '<article class="ashram-course-item">' +
-            '<div class="ashram-course-title">' + title + '</div>' +
-            '<div class="ashram-course-meta ashram-course-date-range">' +
-              escapeHtml(formatAshramDateRange(course.start_date, course.end_date)) + '</div>' +
-
-
-            teachers + languages +
-            '<div class="ashram-course-footer">' + action + '</div>' +
-            '</article>';
-        }).join("");
-        return '<section class="ashram-date-group"><h4>' +
-          escapeHtml(formatAshramDate(date)) + ' <span>' + courses.length + '</span></h4>' + items + '</section>';
+      const groupHtml = sorted.map(entry => {
+        const course = entry.course;
+        const title = escapeHtml(course.title || getCourseType(course));
+        // Ashram programmes are full-day; show the complete date range without times.
+        const teachers = clean(course.teachers)
+          ? '<div class="ashram-course-meta">Teacher: ' + escapeHtml(course.teachers) + '</div>' : "";
+        const languages = clean(course.language)
+          ? '<div class="ashram-course-meta">Language: ' + escapeHtml(course.language) + '</div>' : "";
+        const register = clean(course.register_url);
+        const isDharamshala = /kailash|dharamshala|vvki|gujrehra|gopalpur/i.test([
+          course.ashram_name, course.address, course.city
+        ].map(clean).join(" "));
+        const actionUrl = isDharamshala ? "https://linktr.ee/KailashAshram" : register;
+        const actionLabel = isDharamshala ? "More details" : "Register";
+        const action = actionUrl
+          ? '<a class="ashram-course-action" href="' + escapeHtml(actionUrl) + '" target="_blank" rel="noopener noreferrer">' + actionLabel + '</a>'
+          : '<span class="ashram-course-action disabled">Details unavailable</span>';
+        return '<article class="ashram-course-item">' +
+          '<div class="ashram-course-title">' + title + '</div>' +
+          '<div class="ashram-course-meta ashram-course-date-range">' +
+            escapeHtml(formatAshramDateRange(course.start_date, course.end_date)) + '</div>' +
+          teachers + languages +
+          '<div class="ashram-course-footer">' + action + '</div>' +
+          '</article>';
       }).join("");
       const coverImage = getAshramCoverImage(first);
       const coverStyle = coverImage ? ' style="background-image:linear-gradient(90deg,rgba(28,38,57,.82),rgba(39,43,62,.20)),url(&quot;' + escapeHtml(coverImage) + '&quot;)"' : '';
