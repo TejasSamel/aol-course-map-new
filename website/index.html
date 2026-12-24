@@ -2176,6 +2176,11 @@
       }
       marker.ashramEntries = entries;
       marker.setIcon(getAshramMarkerIcon(ashramName, entries.length));
+      // If a course filter changes while this Ashram popup is open, refresh
+      // its content immediately instead of leaving the previous unfiltered list visible.
+      if (marker.isPopupOpen()) {
+        marker.setPopupContent(createAshramProgrammePanel(ashramName, entries));
+      }
       return marker;
     }
 
