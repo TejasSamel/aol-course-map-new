@@ -3311,9 +3311,13 @@
           if (!entry.course.is_ashram_programme) return false;
           const canonicalCampus = clean(entry.course.ashram_registry_name || entry.course.ashram_name);
           // Rishikesh Ashram is the umbrella search for both Rishikesh campuses.
-          const campusMatches = smartSearch.ashramCampus === "Rishikesh Ashram"
-            ? ["Rishikesh Ashram", "Ved Niketan Rishikesh"].includes(canonicalCampus)
-            : canonicalCampus.toLowerCase() === smartSearch.ashramCampus.toLowerCase();
+          const normalizedCampus = canonicalCampus.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+          const requestedCampus = clean(smartSearch.ashramCampus).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+          const campusMatches = requestedCampus === "rishikesh ashram"
+            ? ["rishikesh ashram", "ved niketan rishikesh"].includes(normalizedCampus)
+            : requestedCampus === "pune ashram"
+              ? ["pune ashram", "triveni ashram"].includes(normalizedCampus)
+              : normalizedCampus === requestedCampus;
           if (!campusMatches) return false;
           // Campus identity narrows the Ashram, but must not override any
           // course/teacher filters in a combined query such as "DSN Bangalore Ashram".
