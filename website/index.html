@@ -251,8 +251,9 @@
 	  border: 1px solid rgba(255,255,255,0.75);
 	}
 	 
-  .course-filter-card { position: relative; overflow: visible; }
-  .search-combo { grid-area:search; display:flex; align-items:stretch; min-width:0; width:100%; height:50px; overflow:visible; position:relative; pointer-events:auto; border-radius:999px; background:rgba(255,255,255,.97); border:1px solid #cfe0f1; box-shadow:0 7px 22px rgba(31,75,112,.18); }
+  .search-section { grid-area:search; display:flex; flex-direction:column; gap:5px; min-width:0; width:100%; pointer-events:auto; }
+  .search-label { align-self:flex-start; padding:3px 10px; border-radius:7px; background:#fff; color:#31516d; font-size:11px; line-height:1.25; font-weight:700; letter-spacing:.15px; box-shadow:0 2px 7px rgba(31,75,112,.10); }
+  .search-combo { display:flex; align-items:stretch; min-width:0; width:100%; height:50px; overflow:visible; position:relative; pointer-events:auto; border-radius:999px; background:rgba(255,255,255,.97); border:1px solid #cfe0f1; box-shadow:0 7px 22px rgba(31,75,112,.18); }
   .search-combo .search-card { flex:7 1 70%; min-width:0; height:100%; border:0; border-radius:999px 0 0 999px; box-shadow:none; background:transparent; }
   .search-combo .search-card:focus-within { box-shadow:none; }
   .search-combo .course-filter-card { display:block !important; flex:3 1 30%; width:30%; min-width:0; border-left:1px solid #d9e5f1; border-radius:0 999px 999px 0; }
@@ -1175,7 +1176,9 @@
 
 
 	  <div class="top-panel">
-      <div class="search-combo">
+      <div class="search-section">
+        <div class="search-label">Search City / Teacher / Pin code</div>
+        <div class="search-combo">
         <div class="search-card">
           <div class="search-row">
             <span class="search-icon">🔍</span>
@@ -1188,6 +1191,7 @@
         <div class="course-filter-card" id="courseFilterCard">
           <button id="courseFilterTrigger" class="course-filter-trigger" type="button" aria-label="Course Type" aria-expanded="false" aria-controls="courseFilterMenu">Course Type</button>
           <div id="courseFilterMenu" class="course-filter-menu" role="group" aria-label="Course filters"><div id="courseFilterOptions"></div></div>
+        </div>
         </div>
       </div>
       <div class="map-actions">
@@ -3690,7 +3694,7 @@
         let lastDetectedTeacherSearch = "";
 
         const citySearchInput = document.getElementById("searchInput");
-        const cityPlaceholderNames = ["Mumbai", "Pune", "Bengaluru", "Delhi", "Hyderabad", "Chennai", "Jaipur", "Ahmedabad"];
+        const cityPlaceholderNames = ["Chirag Patil", "Virat Chirania", "Yogi Umesh", "Rishi Vidhyadhar", "Mumbai", "Pune", "Bengaluru"];
         let cityPlaceholderIndex = 0;
         let cityPlaceholderLength = 0;
         let cityPlaceholderPause = 0;
