@@ -3699,8 +3699,7 @@
         let cityPlaceholderLength = 0;
         let cityPlaceholderPause = 0;
         const cityPlaceholderTimer = setInterval(() => {
-          if (citySearchInput.value || document.activeElement === citySearchInput) {
-            citySearchInput.placeholder = "City";
+          if (citySearchInput.value) {
             cityPlaceholderLength = 0;
             cityPlaceholderPause = 0;
             return;
