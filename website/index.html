@@ -394,6 +394,14 @@
       font: inherit;
       cursor: pointer;
     }
+    .map-action-shortcut[data-active="true"] .map-action-btn {
+      border: 2px solid #236b75;
+      background: #e4f2ed;
+    }
+    .map-action-shortcut[data-active="true"] .map-action-label {
+      background: #236b75;
+      color: #fff;
+    }
     .map-action-shortcut:focus-visible {
       outline: 2px solid #236b75;
       outline-offset: 4px;
@@ -1264,7 +1272,7 @@
 		  <div class="map-action-label">Near Me</div>
 		</div>
         <button id="ashramCoursesBtn" class="map-action map-action-shortcut" type="button"
-          onclick="showAshramCourses()" title="Show all Ashram courses">
+          onclick="showAshramCourses()" data-active="false" title="Show only Ashram courses">
           <span class="map-action-btn" aria-hidden="true"><span class="ashram-map-marker-pin"></span></span>
           <span class="map-action-label">Only Ashram Courses</span>
         </button>
@@ -3453,6 +3461,16 @@
       const rawSearch = clean(searchInput.dataset.resolvedCity || searchInput.value);
       const searchTerm = rawSearch.toLowerCase();
       const smartSearch = parseSmartCourseSearch(rawSearch);
+      const ashramOnly = !!smartSearch?.isAshramSearch &&
+        !smartSearch.ashramCampus && !smartSearch.ashramState && !smartSearch.state &&
+        !smartSearch.pincode && !smartSearch.isNearMe &&
+        !smartSearch.location && !smartSearch.locations?.length;
+      const ashramShortcut = document.getElementById("ashramCoursesBtn");
+      if (ashramShortcut) {
+        ashramShortcut.dataset.active = String(ashramOnly);
+        ashramShortcut.querySelector(".map-action-label").textContent = ashramOnly ? "Show All Courses" : "Only Ashram Courses";
+        ashramShortcut.title = ashramOnly ? "Return to all courses" : "Show only Ashram courses";
+      }
       if (smartSearch?.isNearMe && !userLocationMarker && !nearMeLocationRequested) { nearMeLocationRequested = true; startLiveLocation(); }
       const selectedCategoriesKey = [...selectedCourseCategories].sort().join("||");
       const filterKey = (activeDateFilter ? activeDateFilter.preset + ":" + activeDateFilter.from.getTime() + ":" + activeDateFilter.to.getTime() : "all-dates") + "|" + searchTerm + "|" + (smartSearch ? [smartSearch.category, smartSearch.subtype, smartSearch.courseLabel, smartSearch.vacationOnly, smartSearch.isAshramSearch, smartSearch.ashramCampus, smartSearch.ashramState, smartSearch.pincode, smartSearch.sanyamOnly, smartSearch.sanyamLevel, (smartSearch.locations || [smartSearch.location]).join(" OR "), smartSearch.teacher, (smartSearch.teacherAll || []).join("+"), smartSearch.durationDays, smartSearch.language, smartSearch.state, smartSearch.dateRange ? smartSearch.dateRange.from.getTime() + ":" + smartSearch.dateRange.to.getTime() : ""].join("@") : "") + "|" + selectedCategoriesKey;
@@ -3769,11 +3787,12 @@
     }
 
     function showAshramCourses() {
-      trackEvent("ashram_courses_click");
+      const active = document.getElementById("ashramCoursesBtn").dataset.active === "true";
+      trackEvent("ashram_courses_click", { enabled: !active });
       document.getElementById("searchInput").blur();
       map.closePopup();
       lastRenderedSearchTerm = null;
-      resetFilters("Ashram");
+      resetFilters(active ? "" : "Ashram");
     }
 
     function resetFilters(search = "") {
