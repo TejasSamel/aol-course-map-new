@@ -2865,7 +2865,7 @@
         { category: "Intuition Process", terms: ["intuition process junior", "intuition process kids", "intuition process teens", "intuition process", "intution process", "intuition program", "intuition", "utkarsh yoga", "utkarsh", "ip junior", "ip kids", "ip teens", "ip2", "ip 2", "ip"] },
         { category: "Kids Programs", terms: ["kids programs"] },
         { category: "Intuition Process", terms: ["medha yoga", "medha"] },
-        { category: "Sri Sri Yoga Courses", terms: ["sri sri yoga", "yoga ttc", "ssy"] },
+        { category: "Sri Sri Yoga Courses", terms: ["sri sri yoga deep dive", "ssy yoga deep dive", "ssy deep dive", "yoga deep dive", "deep dive", "sri sri yoga", "yoga ttc", "ssy"] },
         { category: "SSSK", terms: ["sri sri sanskar", "sssk"] },
         { category: "Blessings Program", terms: ["blessings program", "blessing program", "blessings course", "blessing course", "blessings", "blessing"] },
         { category: "Wellness Program", terms: ["wellness program", "quit tobacco"] },
@@ -2889,6 +2889,9 @@
         if (term) {
           category = alias.category;
           matchedAliasLength = term.length;
+          if (category === "Sri Sri Yoga Courses" && /\bdeep dive\b/.test(term)) {
+            courseLabel = "Yoga Deep Dive";
+          }
           if (category === "Intuition Process") {
             subtype = /(?:ip\s*junior|intuition process junior)$/.test(term) ? "IP Junior"
               : /(?:ip\s*kids|intuition process kids)$/.test(term) ? "IP Kids"
