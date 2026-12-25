@@ -72,6 +72,38 @@
 	  overflow-y: auto;
 	}
 
+    .empty-results {
+      position: fixed; z-index: 900; top: 42%; left: 50%;
+      transform: translate(-50%, -50%); width: min(390px, calc(100vw - 32px));
+      max-height: min(420px, 70dvh); overflow: auto;
+      background: rgba(255,255,255,.98); border: 1px solid #e2e9ed;
+      box-shadow: 0 12px 35px rgba(23,56,76,.18); border-radius: 20px;
+      padding: 20px; color: #203f52;
+    }
+    .empty-results[hidden] { display: none; }
+    .empty-results h2 { font-size: 18px; line-height: 1.35; margin: 0 0 8px; overflow-wrap: anywhere; }
+    .empty-results p { font-size: 13px; color: #647783; margin: 0 0 12px; line-height: 1.45; }
+    .empty-results-options { display: grid; gap: 6px; }
+    .empty-results-option {
+      display: flex; align-items: center; gap: 12px; text-align: left;
+      width: 100%; min-height: 52px; border: 1px solid #e2ebee; border-radius: 12px;
+      background: #f7fbfc; color: #203f52; padding: 10px 12px; cursor: pointer;
+      font: inherit; font-size: 13px; font-weight: 700;
+    }
+    .empty-results-option:hover, .empty-results-option:focus-visible {
+      background: #edf6f4; border-color: #236b75; outline: none;
+    }
+    .empty-results-option-text { flex: 1; min-width: 0; display: grid; gap: 4px; }
+    .empty-results-option-detail { font-size: 11.5px; color: #647783; font-weight: 400; line-height: 1.3; }
+    .empty-results-option-arrow { color: #236b75; font-size: 20px; line-height: 1; }
+    @media (max-width:800px) {
+      .empty-results {
+        top: max(14px, env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+        max-height: max(98px, calc(100dvh - var(--keyboard-inset, 0px) - 165px));
+        padding: 15px;
+      }
+    }
+
     .top-panel {
 	  position: fixed;
 	  left: 14px;
@@ -1279,6 +1311,11 @@
 
 <body>
   <div id="map"></div>
+  <section id="emptyResults" class="empty-results" aria-labelledby="emptyResultsTitle" hidden>
+    <h2 id="emptyResultsTitle" aria-live="polite"></h2>
+    <p>You may also want to explore:</p>
+    <div id="emptyResultsOptions" class="empty-results-options"></div>
+  </section>
 
 
 
@@ -3492,6 +3529,134 @@
       return (courseSearchTextCache.get(course) || "").includes(searchTerm) || matchesFuzzySearch(course, searchTerm);
     }
 
+    // Check alternatives against the current course records, using the same
+    // parser and exact matcher as the main search. No speculative options.
+    function getAlternativeCourseEntries(query) {
+      const term = clean(query).toLowerCase();
+      const smart = parseSmartCourseSearch(query);
+      return courseMarkerEntries.filter(entry => {
+        const course = entry.course;
+        const presentation = getCoursePresentation(course);
+        if (!presentation) return false;
+        if (smart?.isAshramSearch || smart?.ashramCampus || smart?.ashramState) {
+          if (!course.is_ashram_programme) return false;
+          if (smart.ashramCampus) {
+            const campus = clean(course.ashram_registry_name || course.ashram_name).toLowerCase();
+            const requested = smart.ashramCampus.toLowerCase();
+            if (requested === "rishikesh ashram" ? !["rishikesh ashram", "ved niketan rishikesh"].includes(campus)
+              : requested === "pune ashram" ? !["pune ashram", "triveni ashram"].includes(campus)
+              : campus !== requested) return false;
+          }
+          if (smart.ashramState && clean(course.state || getCourseState(course)).toLowerCase() !== smart.ashramState) return false;
+        }
+        if (!smart?.category && !course.is_ashram_programme && !COURSE_CATEGORY_ORDER.includes(presentation.category)) return false;
+        return courseMatches(course, term, smart, !!smart?.ashramCampus);
+      });
+    }
+
+    function renderEmptySearchAlternatives(shown, rawSearch, smart) {
+      const panel = document.getElementById("emptyResults");
+      const title = document.getElementById("emptyResultsTitle");
+      const options = document.getElementById("emptyResultsOptions");
+      panel.hidden = true;
+      options.replaceChildren();
+      // Do not obscure the location-permission message or the loading state.
+      if (shown || !rawSearch || !allCourses.length || (smart?.isNearMe && !userLocationMarker)) return;
+
+      const locations = smart?.locations?.length ? smart.locations : smart?.location ? [smart.location] : [];
+      const location = locations.length === 1 && !smart?.ashramCampus ? locations[0] : "";
+      const cityName = location ? canonicalCityName(location) : "";
+      const knownCity = !!cityName && (!!getSearchCityCentre(location) ||
+        citySuggestionIndex.some(item => item.city.toLowerCase() === cityName.toLowerCase()));
+      const campus = clean(smart?.ashramCampus);
+      const ashramScope = !!(smart?.isAshramSearch || campus || smart?.ashramState);
+      const courseType = smart?.courseLabel || smart?.subtype ||
+        (smart?.category === "Sri Sri Yoga Courses" ? "Sri Sri Yoga" : smart?.category) ||
+        (smart?.sanyamOnly ? ("Sanyam " + (smart.sanyamLevel || "")).trim() : "");
+      const courseName = smart?.courseLabel || smart?.subtype || COURSE_CATEGORY_LABELS[smart?.category] || courseType;
+      const place = campus || (knownCity ? cityName : "");
+      title.textContent = courseName && place
+        ? `No ${courseName} programmes found in ${place}`
+        : `No programmes found for “${rawSearch}”`;
+
+      const added = new Set();
+      const memo = new Map();
+      const matches = query => {
+        if (!memo.has(query)) memo.set(query, getAlternativeCourseEntries(query));
+        return memo.get(query);
+      };
+      const add = (label, query, detail = "", check = true) => {
+        if (added.has(query) || (check && (!query || !matches(query).length))) return false;
+        added.add(query);
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "empty-results-option";
+        const body = document.createElement("span");
+        body.className = "empty-results-option-text";
+        const name = document.createElement("span");
+        name.textContent = label;
+        body.appendChild(name);
+        if (detail) {
+          const sub = document.createElement("span");
+          sub.className = "empty-results-option-detail";
+          sub.textContent = detail;
+          body.appendChild(sub);
+        }
+        const arrow = document.createElement("span");
+        arrow.className = "empty-results-option-arrow";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = "›";
+        button.append(body, arrow);
+        button.addEventListener("click", () => {
+          trackEvent("empty_search_alternative", { search_term: query });
+          document.getElementById("searchInput").blur();
+          map.closePopup();
+          lastRenderedSearchTerm = null;
+          resetFilters(query);
+        });
+        options.appendChild(button);
+        return true;
+      };
+
+      const nationalQuery = courseType ? courseType + (ashramScope ? " Ashram" : "") : "";
+      // The ordinary matcher already tries within 50 km; offer the next
+      // nearest cities (up to 200 km straight-line), only if they have courses.
+      const centre = knownCity && (getSearchCityCentre(location) || getSearchCityCentre(cityName));
+      if (courseType && centre && !ashramScope) {
+        const ranked = new Map();
+        for (const entry of matches(nationalQuery)) {
+          if (courseMatchesSearchLocation(entry.course, location)) continue;
+          const city = canonicalCityName(entry.course.city);
+          if (!city || isAreaLikeCityLabel(city) || city.toLowerCase() === cityName.toLowerCase()) continue;
+          const km = distanceBetweenCoordinatesKm(centre[0], centre[1], entry.lat, entry.lng);
+          if (!Number.isFinite(km) || km > 200) continue;
+          const previous = ranked.get(city);
+          if (previous == null || km < previous) ranked.set(city, km);
+        }
+        const nearby = [];
+        for (const [city] of [...ranked].sort((a,b) => a[1] - b[1])) {
+          if (matches(courseType + " in " + city).length > 0) nearby.push(city);
+          if (nearby.length >= 3) break;
+        }
+        if (nearby.length) {
+          add(courseName + " programmes in nearby cities",
+            courseType + " in " + nearby.join(" or "), nearby.join(" · "));
+        }
+      }
+      if (place) {
+        const localQuery = campus ? "upcoming " + campus : "upcoming in " + cityName + (ashramScope ? " Ashram" : "");
+        if (!add("Other upcoming programmes in " + place, localQuery)) {
+          add("Other programmes in " + place, campus || cityName + (ashramScope ? " Ashram" : ""));
+        }
+      }
+      if (nationalQuery) add(courseName + " programmes " + (ashramScope ? "at Ashrams across India" : "across India"), nationalQuery);
+      if (ashramScope) add("All Ashram courses across India", "Ashram");
+      if (!options.childElementCount) {
+        add("Show all courses", "", "Clear the search and filters", false);
+      }
+      panel.hidden = false;
+    }
+
     function renderMarkers() {
       const searchInput = document.getElementById("searchInput");
       const clearBtn = document.getElementById("clearSearchBtn");
@@ -3730,6 +3895,7 @@
       document.getElementById("stats").textContent = usedNearbyFallback
         ? `${shown} courses (including nearby, within ${clean(searchLocations[0]).toLowerCase() === "dharamshala" ? 50 : ["turbhe","ghansoli","vashi","koparkhairane","airoli","sanpada","nerul","belapur","seawoods","juinagar"].includes(clean(searchLocations[0]).toLowerCase()) ? 10 : 50} km)`
         : `${shown} of ${selectableCourseCount} programmes`;
+      renderEmptySearchAlternatives(shown, rawSearch, smartSearch);
       if (smartSearch?.ashramCampus && visibleLatLngs.length === 1) {
         map.setView(visibleLatLngs[0], 14, { animate: false });
       } else if ((searchTerm || smartSearch) && visibleLatLngs.length > 1) {
