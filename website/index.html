@@ -2196,14 +2196,9 @@
       }
       marker.ashramEntries = entries;
       marker.setIcon(getAshramMarkerIcon(ashramName, entries.length));
-      // If a course filter changes while this Ashram popup is open, refresh
-      // its content immediately instead of leaving the previous unfiltered list visible.
-      if (key === "bangalore ashram") {
-        // Keep the popup tied to the latest filtered entries, even when closed.
-        marker.setPopupContent(() => createAshramProgrammePanel(ashramName, marker.ashramEntries || []));
-      } else if (marker.isPopupOpen()) {
-        marker.setPopupContent(createAshramProgrammePanel(ashramName, entries));
-      }
+      // Always retain a live popup callback, including after dropdown changes
+      // or a search while the popup is closed.
+      marker.setPopupContent(() => createAshramProgrammePanel(ashramName, marker.ashramEntries || []));
       return marker;
     }
 
@@ -3326,11 +3321,26 @@
         ? (smartSearch.locations?.length ? smartSearch.locations : [smartSearch.location])
         : [];
 
+      // All includes every registered Ashram programme, even those without
+      // a matching dropdown category. A focused selection must filter them.
+      const allCourseTypesSelected = COURSE_CATEGORY_ORDER.every(category =>
+        selectedCourseCategories.has(category) ||
+        !allCourses.some(course => getCoursePresentation(course)?.category === category)
+      );
+      const matchesCourseTypeSelection = course => {
+        const presentation = getCoursePresentation(course);
+        if (!presentation) return false;
+        // Preserve the existing priority of an explicitly typed course name.
+        if (smartSearch?.category || !selectedCourseCategories.size) return true;
+        if (course.is_ashram_programme && allCourseTypesSelected &&
+            (smartSearch?.isAshramSearch || smartSearch?.ashramCampus ||
+             smartSearch?.ashramState || searchLocations.length || smartSearch?.state)) return true;
+        return selectedCourseCategories.has(presentation.category);
+      };
+
       const baseCandidates = courseMarkerEntries.filter(entry => {
-        // A named Ashram campus is an authoritative search. Do not let city,
-        // course-title, teacher, or ordinary course-category matching discard
-        // its Ashram programme records. The campus identity and date filter
-        // are the only search constraints for this explicit query.
+        // Campus/state identity narrows the location, but course-type,
+        // teacher and date filters must still apply.
         if (smartSearch?.ashramState) {
           if (!entry.course.is_ashram_programme) return false;
           const courseState = clean(entry.course.state || getCourseState(entry.course)).toLowerCase()
@@ -3340,7 +3350,7 @@
           // rather than returning every Ashram programme in that state.
           if (!courseMatches(entry.course, searchTerm, smartSearch, true)) return false;
           if (!dateFilterMatches(entry.course)) return false;
-          return !!getCoursePresentation(entry.course);
+          return matchesCourseTypeSelection(entry.course);
         }
         if (smartSearch?.ashramCampus) {
           if (!entry.course.is_ashram_programme) return false;
@@ -3358,7 +3368,7 @@
           // course/teacher filters in a combined query such as "DSN Bangalore Ashram".
           if (!courseMatches(entry.course, searchTerm, smartSearch, true)) return false;
           if (!dateFilterMatches(entry.course)) return false;
-          return !!getCoursePresentation(entry.course);
+          return matchesCourseTypeSelection(entry.course);
         }
         if (smartSearch?.isAshramSearch) {
           const ashramVenueText = [
@@ -3371,11 +3381,7 @@
         }
         if (!courseMatches(entry.course, searchTerm, smartSearch, searchLocations.length > 0)) return false;
         if (!dateFilterMatches(entry.course)) return false;
-        const presentation = getCoursePresentation(entry.course);
-        if (!presentation) return false;
-        // Explicit Ashram searches must include the Ashram Programmes category even though it is intentionally not part of the ordinary course selector.
-        if (!smartSearch?.category && !(entry.course.is_ashram_programme && (smartSearch?.isAshramSearch || searchLocations.length || smartSearch?.state)) && selectedCourseCategories.size && !selectedCourseCategories.has(presentation.category)) return false;
-        return true;
+        return matchesCourseTypeSelection(entry.course);
       });
 
       let resultEntries = [];
