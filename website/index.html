@@ -4106,9 +4106,10 @@
       activeMapMarkers = nextMarkerSet;
 
       const nextAshramMarkers = new Set();
-      // Shorten labels only for nationwide Ashram searches, not a specific
-      // city, state, campus, pincode or nearby search.
-      const compactAshramLabels = !!smartSearch?.isAshramSearch &&
+      // Use compact campus labels for any nationwide multi-campus search,
+      // including course/teacher searches such as Sanyam, not just "Ashram".
+      // Retain full names for city, state, campus, pincode or nearby searches.
+      const compactAshramLabels = !!smartSearch &&
         !smartSearch.ashramCampus && !smartSearch.ashramState && !smartSearch.state &&
         !smartSearch.pincode && !smartSearch.isNearMe && !searchLocations.length &&
         ashramGroups.size > 1;
@@ -4162,7 +4163,7 @@
       } else if ((searchTerm || smartSearch) && visibleLatLngs.length > 1) {
         map.stop();
         map.fitBounds(L.latLngBounds(visibleLatLngs), {
-          ...(mobileAshramOverview ? { paddingTopLeft: [24, 30], paddingBottomRight: [24, 160] } : { padding: [60, 60] }),
+          padding: [60, 60],
           maxZoom: 13,
           animate: false
         });
