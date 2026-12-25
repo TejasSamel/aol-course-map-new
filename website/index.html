@@ -874,12 +874,12 @@
     }
     .ashram-panel-heading {
       position: relative; isolation: isolate; overflow: hidden;
-      display: flex; align-items: center; min-height: 144px; padding: 22px 23px;
+      display: flex; align-items: center; min-height: 112px; padding: 15px 20px;
       background: linear-gradient(120deg, #163b32 0%, #326350 62%, #71917a 100%);
       color: #fff;
     }
     .ashram-panel-heading::after {
-      content: ""; position: absolute; left: 23px; bottom: 0;
+      content: ""; position: absolute; left: 20px; bottom: 0;
       width: 50px; height: 3px; background: #e1bd78; border-radius: 3px 3px 0 0;
     }
     .ashram-panel-photo {
@@ -899,8 +899,8 @@
       margin-top: 6px; font-weight: 500;
     }
     .ashram-programme-count {
-      display: inline-flex; align-items: center; margin-top: 13px;
-      padding: 5px 10px; border-radius: 999px;
+      display: inline-flex; align-items: center; margin-top: 8px;
+      padding: 3px 9px; border-radius: 999px;
       background: #e9d6a6; color: #304c3d; font-size: 11.5px; font-weight: 800;
     }
     .ashram-panel-list {
@@ -918,7 +918,7 @@
     .ashram-month-divider:first-child { margin-top: 0; }
     .ashram-month-divider::after { content: ""; flex: 1; border-top: 1px solid #d5dfd5; }
     .ashram-course-item {
-      min-width: 0; margin: 0; padding: 15px 12px 12px;
+      min-width: 0; margin: 0; padding: 12px 11px 10px;
       display: flex; flex-direction: column; align-items: stretch;
       position: relative; overflow: hidden;
       border: 1px solid #dfe6d9; border-radius: 14px;
@@ -947,7 +947,7 @@
       border: 1.3px solid currentColor; border-top-width: 3px; border-radius: 2px;
     }
     .ashram-course-footer {
-      display: grid; gap: 9px; margin-top: auto; padding-top: 13px;
+      display: grid; gap: 6px; margin-top: auto; padding-top: 8px;
     }
     .ashram-course-id { font-size: 11px; color: #8b7770; }
     .ashram-course-action {
@@ -966,18 +966,38 @@
     .ashram-course-action:focus-visible { outline: 2px solid #b58030; outline-offset: 2px; }
     .ashram-course-action.disabled { background: #e9edf0; color: #52616b !important; box-shadow: none; }
     @media (max-width: 700px) {
-      .ashram-programme-popup .leaflet-popup-content { width: min(520px, calc(100vw - 36px)) !important; }
-      .ashram-panel-heading { padding: 17px 15px; min-height: 125px; }
-      .ashram-panel-heading h3 { font-size: 23px; }
-      .ashram-panel-heading::after { left: 15px; }
-      .ashram-panel-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; max-height: min(45dvh, 360px); }
-      .ashram-course-item { padding: 13px 10px 10px; }
-      .ashram-course-title { font-size: 13px; }
-      .ashram-course-meta { font-size: 11px; }
-      .ashram-course-action { min-height: 44px; }
+      .ashram-programme-popup .leaflet-popup-content {
+        width: min(420px, calc(100vw - 32px)) !important;
+        max-width: min(420px, calc(100vw - 32px)) !important;
+      }
+      .ashram-panel-heading { padding: 12px 14px; min-height: 96px; }
+      .ashram-panel-heading--photo .ashram-panel-copy { max-width: 65%; }
+      .ashram-panel-photo { width: 47%; }
+      .ashram-panel-heading h3 { font-size: 20px; line-height: 1.12; }
+      .ashram-panel-location { font-size: 11px; margin-top: 4px; }
+      .ashram-programme-count { font-size: 10.5px; margin-top: 6px; }
+      .ashram-panel-heading::after { left: 14px; }
+      .ashram-programme-popup a.leaflet-popup-close-button {
+        top: 7px; right: 7px; width: 36px !important; height: 36px !important; line-height: 34px;
+      }
+      .ashram-panel-list {
+        grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 9px 10px 11px;
+        max-height: max(120px, min(49dvh, 400px, calc(100dvh - 250px)));
+      }
+      .ashram-month-divider { margin: 3px 0 0; font-size: 11px; }
+      .ashram-course-item { padding: 10px 10px 9px 13px; border-radius: 11px; }
+      .ashram-course-item::before { top: 10px; bottom: 10px; left: 0; right: auto; height: auto; width: 3px; border-radius: 0 3px 3px 0; }
+      .ashram-course-title { font-size: 13.5px; line-height: 1.32; }
+      .ashram-course-meta { font-size: 11px; margin-top: 3px; }
+      .ashram-course-footer { grid-template-columns: minmax(0, 1fr) minmax(92px, .65fr); align-items: center; gap: 8px; padding-top: 7px; }
+      .ashram-course-date-range { margin: 0; background: none; padding: 3px 0; gap: 5px; font-size: 11.5px; }
+      .ashram-course-action { min-height: 44px; padding: 6px 8px; font-size: 12px; border-radius: 8px; }
+      .ashram-course-item--dual .ashram-course-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      .ashram-course-item--dual .ashram-course-date-range { grid-column: 1 / -1; }
     }
-    @media (max-width: 380px) {
-      .ashram-panel-list { grid-template-columns: minmax(0, 1fr); }
+    @media (max-width: 340px) {
+      .ashram-course-footer { grid-template-columns: minmax(0, 1fr) minmax(82px, .65fr); gap: 5px; }
+      .ashram-course-action.ashram-course-accommodation { font-size: 10.5px; }
     }
 
     .marker-cluster-small,
@@ -2385,6 +2405,26 @@
       return { url: fallback || direct, label: "More details" };
     }
 
+    // Hide a trailing parenthesised date range only when both dates exactly
+    // match the structured programme dates already displayed beneath the title.
+    function compactAshramCourseTitle(course) {
+      const title = clean(course.title || getCourseType(course));
+      const start = parseCourseDate(course.start_date);
+      const end = parseCourseDate(course.end_date);
+      if (!start || !end) return title;
+      const range = title.match(/\s*\(\s*(\d{1,2})(?:\s+([A-Za-z]{3,9}))?(?:\s+(\d{4}))?\s*(?:[-–—]|\bto\b)\s*(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})\s*\)\s*$/i);
+      if (!range) return title;
+      const [, startDay, startMonth, startYear, endDay, endMonth, endYear] = range;
+      const months = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+      const dateMatches = (d, day, month, year) =>
+        d.getDate() === Number(day) &&
+        months[d.getMonth()] === month.slice(0, 3).toLowerCase() &&
+        d.getFullYear() === Number(year);
+      if (!dateMatches(start, startDay, startMonth || endMonth, startYear || endYear) ||
+          !dateMatches(end, endDay, endMonth, endYear)) return title;
+      return title.slice(0, range.index).trim() || title;
+    }
+
     function createAshramProgrammePanel(ashramName, entries) {
       const sorted = [...entries].sort((a, b) => {
         const da = parseCourseDate(a.course.start_date)?.getTime() || Number.MAX_SAFE_INTEGER;
@@ -2400,7 +2440,7 @@
         const month = start ? start.toLocaleDateString("en-IN", { month: "long", year: "numeric" }) : "Dates to be announced";
         const divider = month !== lastMonth ? '<h4 class="ashram-month-divider">' + escapeHtml(month) + '</h4>' : "";
         lastMonth = month;
-        const title = escapeHtml(course.title || getCourseType(course));
+        const title = escapeHtml(compactAshramCourseTitle(course));
         // Ashram programmes are full-day; show the complete date range without times.
         const titleForTeacherMatch = clean(course.title || getCourseType(course))
           .toLocaleLowerCase().replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
@@ -2431,7 +2471,8 @@
             '" target="_blank" rel="noopener noreferrer">Accommodation' + (links.directAccommodation ? '' : ' (Linktree)') + '</a>';
         }
         const accent = getCourseMarkerColor(course);
-        return divider + '<article class="ashram-course-item" style="--ashram-course-accent:' + escapeHtml(accent) + '">' +
+        const dualActionClass = isKailashAshramCourse(course) ? " ashram-course-item--dual" : "";
+        return divider + '<article class="ashram-course-item' + dualActionClass + '" style="--ashram-course-accent:' + escapeHtml(accent) + '">' +
           '<div class="ashram-course-title">' + title + '</div>' +
           teachers + languages +
           '<div class="ashram-course-footer"><div class="ashram-course-meta ashram-course-date-range">' +
