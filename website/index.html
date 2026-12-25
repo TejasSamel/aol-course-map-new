@@ -1318,6 +1318,49 @@
         background:rgba(255,255,255,.82) !important;
       }
     }
+
+    /* Keep all three parts of the filter trigger inside the search capsule. */
+    .search-combo .course-filter-card {
+      flex: 0 0 132px; width:132px; min-width:0;
+    }
+    .search-combo .course-filter-trigger {
+      display:grid; grid-template-columns:22px minmax(0,1fr) 8px;
+      align-items:center; justify-content:initial; column-gap:6px;
+      padding:0 11px; white-space:normal;
+      font-family:inherit; font-weight:700; line-height:1.12;
+    }
+    .search-combo .course-filter-trigger-label {
+      display:block; min-width:0; text-align:left; overflow-wrap:normal;
+    }
+    .search-combo .course-filter-trigger::before {
+      width:22px; height:22px; font-size:16px; margin:0; justify-self:center;
+    }
+    .search-combo .course-filter-trigger::after,
+    .search-combo .course-filter-card.menu-open .course-filter-trigger::after {
+      content:""; display:block; width:7px; height:7px; margin:0;
+      border-right:2px solid #4775ae; border-bottom:2px solid #4775ae;
+      transform:translateY(-2px) rotate(45deg); justify-self:center;
+    }
+    .search-combo .course-filter-card.menu-open .course-filter-trigger::after {
+      transform:translateY(2px) rotate(225deg);
+    }
+    .search-combo .course-filter-trigger:focus-visible {
+      outline:2px solid #4775ae; outline-offset:-3px;
+    }
+    @media (max-width:800px) {
+      .search-combo .course-filter-card {
+        flex:0 0 118px; width:118px; padding:4px 4px 4px 0;
+      }
+      .search-combo .course-filter-trigger {
+        grid-template-columns:21px minmax(0,1fr) 8px;
+        padding:0 8px; column-gap:5px; font-size:12px; min-height:44px;
+      }
+      .search-combo .course-filter-trigger::before { width:21px; height:21px; }
+    }
+    @media (max-width:360px) {
+      .search-combo .course-filter-card { flex-basis:108px; width:108px; }
+      .search-combo .course-filter-trigger { padding:0 7px; column-gap:4px; font-size:11px; }
+    }
 </style>
   <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B3FD80G096"></script>
@@ -1353,7 +1396,7 @@
           </div>
         </div>
         <div class="course-filter-card" id="courseFilterCard">
-          <button id="courseFilterTrigger" class="course-filter-trigger" type="button" aria-label="Course Type" aria-expanded="false" aria-controls="courseFilterMenu">Course Type</button>
+          <button id="courseFilterTrigger" class="course-filter-trigger" type="button" aria-label="Course Type" aria-expanded="false" aria-controls="courseFilterMenu"><span class="course-filter-trigger-label">Course Type</span></button>
           <div id="courseFilterMenu" class="course-filter-menu" role="group" aria-label="Course filters"><div id="courseFilterOptions"></div></div>
         </div>
         </div>
@@ -4077,7 +4120,8 @@
 
     function updateCourseFilterLabel() {
       const trigger = document.getElementById("courseFilterTrigger");
-      if (trigger) trigger.textContent = "Course Type";
+      const label = trigger?.querySelector(".course-filter-trigger-label");
+      if (label) label.textContent = "Course Type";
       const categories = COURSE_CATEGORY_ORDER.filter(category =>
         allCourses.some(course => getCoursePresentation(course)?.category === category)
       );
