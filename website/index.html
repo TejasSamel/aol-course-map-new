@@ -387,6 +387,24 @@
 	  border: 1px solid rgba(255,255,255,0.75);
 	}
 
+	.map-action-shortcut {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
+    }
+    .map-action-shortcut:focus-visible {
+      outline: 2px solid #236b75;
+      outline-offset: 4px;
+      border-radius: 12px;
+    }
+    .map-action-shortcut .ashram-map-marker-pin {
+      display: block;
+      margin: 0;
+      pointer-events: none;
+    }
+
 	.map-action-label {
 	  background: rgba(255,255,255,0.96);
 	  color: #15466f;
@@ -1245,6 +1263,11 @@
 		  </button>
 		  <div class="map-action-label">Near Me</div>
 		</div>
+        <button id="ashramCoursesBtn" class="map-action map-action-shortcut" type="button"
+          onclick="showAshramCourses()" title="Show all Ashram courses">
+          <span class="map-action-btn" aria-hidden="true"><span class="ashram-map-marker-pin"></span></span>
+          <span class="map-action-label">Ashram Courses</span>
+        </button>
 	  </div>
 
 	  <div id="stats" class="count-pill">Loading courses...</div>
@@ -2165,9 +2188,13 @@
     function getAshramMarkerIcon(ashramName, count, compact = false) {
       const programmeLabel = count === 1 ? "1 course" : count + " courses";
       const fullLabel = clean(ashramName) || "Ashram";
+      const displayName = ({
+        "manasa ganga ashram": "Hyderabad Ashram",
+        "farrukhabad gurukul ashram": "Farrukhabad Ashram"
+      })[fullLabel.toLowerCase()] || fullLabel;
       const label = compact
-        ? (fullLabel.replace(/\bashram\b/gi, "").replace(/\s+/g, " ").trim() || fullLabel)
-        : fullLabel;
+        ? (displayName.replace(/\bashram\b/gi, "").replace(/\s+/g, " ").trim() || displayName)
+        : displayName;
       return L.divIcon({
         className: "ashram-map-marker-wrap",
         html: '<span class="ashram-map-marker-stack"><span class="ashram-map-marker-leader" aria-hidden="true"></span>' +
@@ -3741,8 +3768,16 @@
       updateCourseFilterLabel();
     }
 
-    function resetFilters() {
-      document.getElementById("searchInput").value = "";
+    function showAshramCourses() {
+      trackEvent("ashram_courses_click");
+      document.getElementById("searchInput").blur();
+      map.closePopup();
+      lastRenderedSearchTerm = null;
+      resetFilters("Ashram");
+    }
+
+    function resetFilters(search = "") {
+      document.getElementById("searchInput").value = search;
       delete document.getElementById("searchInput").dataset.resolvedCity;
       closeCitySuggestions();
       selectedCourseCategories = new Set(COURSE_CATEGORY_ORDER.filter(category => allCourses.some(course => getCoursePresentation(course)?.category === category)));
@@ -3760,7 +3795,7 @@
       if (menu) menu.querySelectorAll('input[type="checkbox"]').forEach(input => { input.checked = input.value === "__ALL__" || selectedCourseCategories.has(input.value); });
       updateCourseFilterLabel();
       renderMarkers();
-      map.setView([22.9734, 78.6569], getDefaultMapZoom());
+      if (!search) map.setView([22.9734, 78.6569], getDefaultMapZoom());
     }
 
     async function loadAshramProgrammes() {
