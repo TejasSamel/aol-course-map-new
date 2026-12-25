@@ -2604,6 +2604,8 @@
       // Keep "bhaiya" until teacher aliases are checked (e.g. "Kashi Bhaiya").
       const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").replace(/\b(?:ji|didi)\b/g, " ").split(/\s+/).filter(Boolean).join(" ");
       if (!raw) return null;
+      // A bare Ashram query is a campus-wide search, not a teacher name.
+      if (/^ashram(?:am)?s?$/.test(raw)) return { isAshramSearch: true, locations: [], location: "" };
 
       let remaining = " " + raw + " ";
       let durationDays = null;
@@ -2736,6 +2738,8 @@
         const campusPattern = new RegExp("\\b" + matchedAshram.term.trim().split(/\s+/).map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*") + "\\b", "i");
         remaining = remaining.replace(campusPattern, " ");
       }
+      // Reserve the generic Ashram term before teacher-name matching.
+      remaining = remaining.replace(/\bashram(?:am)?s?\b/gi, " ");
 
       let teacher = "";
       let teacherAll = [];
@@ -2967,7 +2971,7 @@
 
       // An explicit Ashram query means the Ashram itself, not every course
       // in the surrounding city. Keep this intent for the marker filter below.
-      const isAshramSearch = /\b(?:ashram|ashramam)\b/i.test(raw);
+      const isAshramSearch = /\bashram(?:am)?s?\b/i.test(raw);
       const ashramStateNames = [
         "andhra pradesh","arunachal pradesh","assam","bihar","chhattisgarh",
         "goa","gujarat","haryana","himachal pradesh","jharkhand","karnataka",
@@ -3029,7 +3033,7 @@
         });
       const location = locations.length ? locations.join(" or ") : "";
 
-      if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !state && !pincode && !isNearMe && !ashramCampus && !ashramState) return null;
+      if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !state && !pincode && !isNearMe && !isAshramSearch && !ashramCampus && !ashramState) return null;
       return { category, subtype, courseLabel, vacationOnly, isAshramSearch, ashramCampus, ashramState, isNearMe, isUpcoming, location, locations, state, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, teacherAny, language, dateRange, dateStartOnly };
     }
 
@@ -3363,7 +3367,7 @@
           ].map(clean).join(" ");
           const isKnownDharamshalaAshramVenue =
             /vvki art of living yoga and meditation centre|village gujrehra|kailash ashram/i.test(ashramVenueText);
-          if (!entry.course.is_ashram_programme && !isKnownDharamshalaAshramVenue) return false;
+          if (!entry.course.is_ashram_programme && (!searchLocations.length || !isKnownDharamshalaAshramVenue)) return false;
         }
         if (!courseMatches(entry.course, searchTerm, smartSearch, searchLocations.length > 0)) return false;
         if (!dateFilterMatches(entry.course)) return false;
@@ -3823,7 +3827,7 @@
           }
           lastDetectedTeacherSearch = teacherSearchKey;
           if (typedCity.length >= 3 && !smartQuery?.category && !smartQuery?.teacher &&
-              !smartQuery?.location && !smartQuery?.locations?.length && !smartQuery?.pincode) {
+              !smartQuery?.location && !smartQuery?.locations?.length && !smartQuery?.pincode && !smartQuery?.isAshramSearch) {
             const prefixMatches = citySuggestionIndex.filter(item =>
               item.city.toLocaleLowerCase().startsWith(typedCity)
             );
