@@ -2187,7 +2187,10 @@
       marker.setIcon(getAshramMarkerIcon(ashramName, entries.length));
       // If a course filter changes while this Ashram popup is open, refresh
       // its content immediately instead of leaving the previous unfiltered list visible.
-      if (marker.isPopupOpen()) {
+      if (key === "bangalore ashram") {
+        // Keep the popup tied to the latest filtered entries, even when closed.
+        marker.setPopupContent(() => createAshramProgrammePanel(ashramName, marker.ashramEntries || []));
+      } else if (marker.isPopupOpen()) {
         marker.setPopupContent(createAshramProgrammePanel(ashramName, entries));
       }
       return marker;
