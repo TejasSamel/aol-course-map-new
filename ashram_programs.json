@@ -43,7 +43,7 @@
       "registration_url": "https://programs.vvmvp.org/events/5371/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-25T17:16:12+00:00"
+      "fetched_at": "2026-12-25T18:53:07+00:00"
     },
     {
       "record_id": "1:4821",
@@ -83,7 +83,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4821/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-25T17:16:12+00:00"
+      "fetched_at": "2026-12-25T18:53:07+00:00"
     },
     {
       "record_id": "1:4823",
@@ -123,7 +123,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4823/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-25T17:16:12+00:00"
+      "fetched_at": "2026-12-25T18:53:07+00:00"
     },
     {
       "record_id": "1:4827",
@@ -163,7 +163,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4827/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-25T17:16:12+00:00"
+      "fetched_at": "2026-12-25T18:53:07+00:00"
     },
     {
       "record_id": "1:4824",
@@ -203,7 +203,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4824/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-25T17:16:12+00:00"
+      "fetched_at": "2026-12-25T18:53:07+00:00"
     },
     {
       "record_id": "1:1520",
@@ -26290,7 +26290,7 @@
       "ashram_id": "1",
       "slug": "bangalore",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "events_seen_for_ashram": 5,
       "incoming_upcoming_public_approved_records": 5,
       "retained_previous_records": 203,
@@ -26303,7 +26303,7 @@
       "ashram_id": "2",
       "slug": "triveni",
       "source_url": "https://programs.vvmvp.org/ashrams/triveni",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 125,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26312,7 +26312,7 @@
       "ashram_id": "5",
       "slug": "rishikesh",
       "source_url": "https://programs.vvmvp.org/ashrams/rishikesh/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 26,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26321,7 +26321,7 @@
       "ashram_id": "23",
       "slug": "swargdham",
       "source_url": "https://programs.vvmvp.org/ashrams/swargdham/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 12,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26330,29 +26330,28 @@
       "ashram_id": "4",
       "slug": "nagpur",
       "source_url": "https://programs.vvmvp.org/ashrams/nagpur/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 8,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
     "Vasad Ashram": {
       "status": "skipped_unsupported_source",
       "source_url": "https://register.vvmvp.org/ekam/index.php/public/campus/index/0102",
-      "checked_at": "2026-12-25T22:46:11+05:30",
+      "checked_at": "2026-12-26T00:23:05+05:30",
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     },
     "Kailash Ashram": {
-      "status": "success",
+      "status": "failed_preserved_previous",
       "source_url": "https://linktr.ee/KailashAshram",
-      "checked_at": "2026-12-25T17:16:12+00:00",
-      "upcoming_public_approved_records": 19,
-      "adapter": "linktree"
+      "checked_at": "2026-12-25T18:53:07+00:00",
+      "error": "406 Client Error: Not Acceptable for url: https://linktr.ee/KailashAshram"
     },
     "Manasa Ganga Ashram": {
       "status": "no_events_in_source_preserved_previous",
       "ashram_id": "9",
       "slug": "manasganga",
       "source_url": "https://programs.vvmvp.org/ashrams/manasganga/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 8,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26361,7 +26360,7 @@
       "ashram_id": "8",
       "slug": "omkareshwar",
       "source_url": "https://programs.vvmvp.org/ashrams/omkareshwar/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 18,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26370,7 +26369,7 @@
       "ashram_id": "3",
       "slug": "bodhgaya",
       "source_url": "https://programs.vvmvp.org/ashrams/bodhgaya/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 9,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26379,7 +26378,7 @@
       "ashram_id": "13",
       "slug": "tehri",
       "source_url": "https://programs.vvmvp.org/ashrams/tehri/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 7,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26388,7 +26387,7 @@
       "ashram_id": "14",
       "slug": "mysore",
       "source_url": "https://programs.vvmvp.org/ashrams/mysore/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 21,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26397,7 +26396,7 @@
       "ashram_id": "7",
       "slug": "jaipur",
       "source_url": "https://programs.vvmvp.org/ashrams/jaipur/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 16,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26406,7 +26405,7 @@
       "ashram_id": "10",
       "slug": "kosi",
       "source_url": "https://programs.vvmvp.org/ashrams/kosi/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 6,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26415,7 +26414,7 @@
       "ashram_id": "22",
       "slug": "trivandrum",
       "source_url": "https://programs.vvmvp.org/ashrams/trivandrum/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 2,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26424,7 +26423,7 @@
       "ashram_id": "17",
       "slug": "kalady",
       "source_url": "https://programs.vvmvp.org/ashrams/kalady/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 19,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26433,7 +26432,7 @@
       "ashram_id": "18",
       "slug": "moodadi",
       "source_url": "https://programs.vvmvp.org/ashrams/moodadi/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 7,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26442,7 +26441,7 @@
       "ashram_id": "16",
       "slug": "kollam",
       "source_url": "https://programs.vvmvp.org/ashrams/kollam/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 14,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26451,7 +26450,7 @@
       "ashram_id": "11",
       "slug": "guwahati",
       "source_url": "https://programs.vvmvp.org/ashrams/guwahati/",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 6,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26460,28 +26459,26 @@
       "ashram_id": "15",
       "slug": "diphu",
       "source_url": "https://programs.vvmvp.org/ashrams/diphu",
-      "checked_at": "2026-12-25T17:16:12+00:00",
+      "checked_at": "2026-12-25T18:53:07+00:00",
       "previous_records_preserved": 2,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
     "Bengal Ashram": {
       "status": "skipped_unsupported_source",
       "source_url": "https://www.facebook.com/srisribengalashram.kajora",
-      "checked_at": "2026-12-25T22:46:11+05:30",
+      "checked_at": "2026-12-26T00:23:05+05:30",
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     },
     "Siliguri Ashram": {
       "status": "failed_preserved_previous",
       "source_url": "https://manonmani.org/pms/links",
-      "checked_at": "2026-12-25T17:16:19+00:00",
-      "upcoming_public_approved_records": 1,
-      "adapter": "manonmani_pms_links",
-      "error": "Removed 17 invalid navigation/enquiry records; retained one previously verified programme. Live registration link not independently verified."
+      "checked_at": "2026-12-25T18:53:09+00:00",
+      "error": "No upcoming dated Siliguri programme cards found on Manonmani homepage; existing verified records preserved"
     },
     "Itanagar Ashram": {
       "status": "failed_preserved_previous",
       "source_url": "https://artoflivingarunachal.in/Program-Registration.aspx?ID=list",
-      "checked_at": "2026-12-25T17:16:20+00:00",
+      "checked_at": "2026-12-25T18:53:09+00:00",
       "error": "No independently parsed programme blocks found; HTTP 200, page title=Register - Art of Living, HTML bytes=112500"
     },
     "Sri Sri University": {
@@ -26489,7 +26486,7 @@
       "ashram_id": "24",
       "slug": "ssugurukul",
       "source_url": "https://programs.vvmvp.org/ashrams/ssugurukul/",
-      "checked_at": "2026-12-25T17:16:20+00:00",
+      "checked_at": "2026-12-25T18:53:09+00:00",
       "previous_records_preserved": 3,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -26498,18 +26495,18 @@
       "ashram_id": "19",
       "slug": "farrukhabad",
       "source_url": "https://programs.vvmvp.org/ashrams/farrukhabad/",
-      "checked_at": "2026-12-25T17:16:20+00:00",
+      "checked_at": "2026-12-25T18:53:09+00:00",
       "previous_records_preserved": 2,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
     "Amravati Ashram": {
       "status": "skipped_unsupported_source",
       "source_url": "https://register.vvmvp.org/ekam/index.php/public/campus/index/0128",
-      "checked_at": "2026-12-25T22:46:11+05:30",
+      "checked_at": "2026-12-26T00:23:05+05:30",
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     }
   },
-  "updated_at": "2026-12-25T17:16:20+00:00",
+  "updated_at": "2026-12-25T18:53:09+00:00",
   "source_snapshot": {
     "workbook": "Ashram_Programme_List_Dec_2026.xlsx",
     "workbook_public_records": 564,
