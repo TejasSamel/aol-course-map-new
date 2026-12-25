@@ -2206,6 +2206,32 @@
       return marker;
     }
 
+    // Keep the two nearby Rishikesh campuses individually clickable at low zoom.
+    // Shift only the displayed badge, never the geographic marker or course data.
+    function layoutRishikeshAshramMarkers() {
+      const rishikesh = ashramMarkerCache.get("rishikesh ashram");
+      const vedNiketan = ashramMarkerCache.get("ved niketan rishikesh");
+      const pair = [rishikesh, vedNiketan].map(marker => {
+        if (!marker || !activeAshramMapMarkers.has(marker)) return null;
+        const stack = marker.getElement()?.querySelector(".ashram-map-marker-stack");
+        if (!stack) return null;
+        stack.style.transform = "";
+        return { stack, point: map.latLngToLayerPoint(marker.getLatLng()) };
+      });
+      if (pair.some(item => !item)) return;
+      const [left, right] = pair.sort((a, b) => a.point.x - b.point.x);
+      if (Math.abs(left.point.y - right.point.y) >= 78) return;
+      const width = item => Math.max(32, item.stack.querySelector(".ashram-map-marker-bubble").offsetWidth);
+      const gap = (width(left) + width(right)) / 2 + 12;
+      const shift = Math.max(0, (gap - (right.point.x - left.point.x)) / 2);
+      if (shift) {
+        left.stack.style.transform = `translateX(${-shift}px)`;
+        right.stack.style.transform = `translateX(${shift}px)`;
+      }
+    }
+
+    map.on("zoomend", layoutRishikeshAshramMarkers);
+
     function buildMarkerCache() {
       courseMarkerEntries = [];
 
@@ -3523,6 +3549,7 @@
       }
       activeAshramMapMarkers = nextAshramMarkers;
       activeAshramMapMarkersAreDirect = showAshramMarkersDirectly;
+      layoutRishikeshAshramMarkers();
 
       scheduleCourseLabelLayout();
       document.getElementById("stats").textContent = usedNearbyFallback
