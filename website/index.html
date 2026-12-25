@@ -696,7 +696,7 @@
       overflow: visible;
     }
     .ashram-map-marker-stack {
-      width: 190px; height: 78px; display: flex; flex-direction: column;
+      width: 190px; height: 78px; display: flex; flex-direction: column; position: relative;
       align-items: center; justify-content: flex-start; gap: 4px;
       pointer-events: none;
     }
@@ -718,6 +718,11 @@
       border-right: 1px solid rgba(31,66,82,.12);
       border-bottom: 1px solid #236b75;
       transform: translateX(-50%) rotate(45deg);
+    }
+    .ashram-map-marker-bubble--offset::after { display: none; }
+    .ashram-map-marker-leader {
+      display: none; position: absolute; height: 1.5px; background: #236b75;
+      transform-origin: left center; pointer-events: none;
     }
     .ashram-map-marker-bubble strong {
       max-width: 164px; overflow: hidden; text-overflow: ellipsis;
@@ -2164,7 +2169,7 @@
         : fullLabel;
       return L.divIcon({
         className: "ashram-map-marker-wrap",
-        html: '<span class="ashram-map-marker-stack">' +
+        html: '<span class="ashram-map-marker-stack"><span class="ashram-map-marker-leader" aria-hidden="true"></span>' +
           '<span class="ashram-map-marker-bubble' + (compact ? ' ashram-map-marker-bubble--compact' : '') +
           '" title="' + escapeHtml(fullLabel + " · " + programmeLabel) + '"><strong>' + escapeHtml(label) + '</strong>' +
           '<small>' + escapeHtml(programmeLabel) + '</small></span>' +
@@ -2207,28 +2212,57 @@
       return marker;
     }
 
-    // Keep the two nearby Rishikesh campuses individually clickable at low zoom.
-    // Shift only the displayed badge, never the geographic marker or course data.
+    // Separate the labels of neighbouring campuses, not their geographic pins.
+    // Leader lines show where each shifted label belongs.
     function layoutRishikeshAshramMarkers() {
-      const rishikesh = ashramMarkerCache.get("rishikesh ashram");
-      const vedNiketan = ashramMarkerCache.get("ved niketan rishikesh");
-      const pair = [rishikesh, vedNiketan].map(marker => {
+      const getItem = key => {
+        const marker = ashramMarkerCache.get(key);
         if (!marker || !activeAshramMapMarkers.has(marker)) return null;
         const stack = marker.getElement()?.querySelector(".ashram-map-marker-stack");
         if (!stack) return null;
+        const bubble = stack.querySelector(".ashram-map-marker-bubble");
+        const pin = stack.querySelector(".ashram-map-marker-pin");
+        const leader = stack.querySelector(".ashram-map-marker-leader");
         stack.style.transform = "";
-        return { stack, point: map.latLngToLayerPoint(marker.getLatLng()) };
-      });
+        bubble.style.transform = "";
+        bubble.classList.remove("ashram-map-marker-bubble--offset");
+        leader.style.display = "";
+        return { bubble, pin, leader, point: map.latLngToLayerPoint(marker.getLatLng()) };
+      };
+      const pair = [getItem("rishikesh ashram"), getItem("ved niketan rishikesh")];
       if (pair.some(item => !item)) return;
       const [left, right] = pair.sort((a, b) => a.point.x - b.point.x);
       if (Math.abs(left.point.y - right.point.y) >= 78) return;
-      const width = item => Math.max(32, item.stack.querySelector(".ashram-map-marker-bubble").offsetWidth);
-      const gap = (width(left) + width(right)) / 2 + 12;
+      const width = item => Math.max(32, item.bubble.offsetWidth);
+      const gap = (width(left) + width(right)) / 2 + 10;
       const shift = Math.max(0, (gap - (right.point.x - left.point.x)) / 2);
-      if (shift) {
-        left.stack.style.transform = `translateX(${-shift}px)`;
-        right.stack.style.transform = `translateX(${shift}px)`;
+      if (!shift) return;
+      let leftShift = -shift, rightShift = shift;
+      // If Tehri is directly between the nearby labels, leave room for its
+      // original label as well, while keeping every photo at its true point.
+      const tehri = getItem("tehri ashram");
+      if (tehri && Math.abs(tehri.point.y - left.point.y) < 44 &&
+          Math.abs(tehri.point.y - right.point.y) < 44 &&
+          tehri.point.x >= left.point.x - 36 && tehri.point.x <= right.point.x + 36) {
+        leftShift = Math.min(leftShift, tehri.point.x - left.point.x - (width(tehri) + width(left)) / 2 - 8);
+        rightShift = Math.max(rightShift, tehri.point.x - right.point.x + (width(tehri) + width(right)) / 2 + 8);
       }
+      const offsetLabel = (item, x) => {
+        item.bubble.style.transform = `translateX(${x}px)`;
+        item.bubble.classList.add("ashram-map-marker-bubble--offset");
+        const startX = item.pin.offsetLeft + item.pin.offsetWidth / 2;
+        const startY = item.pin.offsetTop + item.pin.offsetHeight / 2;
+        const endX = item.bubble.offsetLeft + item.bubble.offsetWidth / 2 + x;
+        const endY = item.bubble.offsetTop + item.bubble.offsetHeight;
+        const dx = endX - startX, dy = endY - startY;
+        Object.assign(item.leader.style, {
+          display: "block", left: startX + "px", top: startY + "px",
+          width: Math.hypot(dx, dy) + "px",
+          transform: `rotate(${Math.atan2(dy, dx)}rad)`
+        });
+      };
+      offsetLabel(left, leftShift);
+      offsetLabel(right, rightShift);
     }
 
     function buildMarkerCache() {
