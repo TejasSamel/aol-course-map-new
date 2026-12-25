@@ -416,7 +416,7 @@ def scrape_arunachal_programmes(session, target, now):
 def scrape_siliguri_manonmani(session, target, now):
     """Extract individual dated programme cards from the Manonmani homepage."""
     from hashlib import sha1
-    from urllib.parse import urljoin, urlparse
+    from urllib.parse import parse_qs, urljoin, urlparse
 
     hub_url = target["programs_url"]
     response = session.get(hub_url, timeout=TIMEOUT)
@@ -430,20 +430,32 @@ def scrape_siliguri_manonmani(session, target, now):
     cards = []
     seen_links = set()
     for anchor in soup.find_all("a", href=True):
-        href = urljoin(hub_url, anchor["href"].strip())
+        # A navigation or language link must never inherit the course title
+        # and dates from a shared page ancestor. Only programme CTAs qualify.
+        cta = " ".join(anchor.get_text(" ", strip=True).split())
+        if not re.search(r"\b(?:register(?:\s+now)?|registration|reserve(?:\s+your)?\s+(?:place|seat|spot)|book(?:\s+your)?\s+(?:place|seat|spot))\b", cta, re.I):
+            continue
+        if anchor.find_parent(["nav", "header", "footer"]):
+            continue
+        raw_href = anchor["href"].strip()
+        if not raw_href or raw_href.startswith("#"):
+            continue
+        href = urljoin(hub_url, raw_href)
         if not href.startswith(("http://", "https://")):
             continue
         parsed = urlparse(href)
+        query = parse_qs(parsed.query)
         if parsed.netloc.casefold() != hub_host or href.rstrip("/") == hub_url.rstrip("/"):
+            continue
+        if parsed.fragment or "lang" in query or "course_interest" in query.get("page", []):
             continue
         if href in seen_links:
             continue
-        seen_links.add(href)
 
         node = anchor
         best_text = ""
-        for _ in range(7):
-            if node is None:
+        for _ in range(5):
+            if node is None or node.name in ("html", "body", "main", "nav", "header", "footer"):
                 break
             text = " ".join(node.get_text(" ", strip=True).split())
             # Prefer the smallest ancestor that contains a dated course title.
@@ -459,6 +471,7 @@ def scrape_siliguri_manonmani(session, target, now):
                 break
             node = node.parent
         if best_text:
+            seen_links.add(href)
             cards.append((href, best_text))
 
     # Parse explicit date ranges in card text. Do not infer dates from unrelated
@@ -665,6 +678,22 @@ def main():
                 existing = [
                     record for record in existing
                     if not str(record.get("record_id", "")).startswith("manonmani:siliguri:")
+                ]
+                # Retain verified records instead of adding another card for
+                # the same programme when the new source has no distinct teacher.
+                def same_verified_programme(candidate, record):
+                    if str(record.get("ashram_name", "")).casefold() != "siliguri ashram":
+                        return False
+                    if not all(str(candidate.get(k, "")).strip().casefold() == str(record.get(k, "")).strip().casefold()
+                               for k in ("course_type", "start_date", "end_date")):
+                        return False
+                    candidate_teacher = str(candidate.get("teacher_name") or "").strip().casefold()
+                    verified_teacher = str(record.get("teacher_name") or "").strip().casefold()
+                    return not candidate_teacher or candidate_teacher == verified_teacher
+
+                refreshed = [
+                    candidate for candidate in refreshed
+                    if not any(same_verified_programme(candidate, record) for record in existing)
                 ]
                 existing.extend(refreshed)
                 statuses[name] = {
