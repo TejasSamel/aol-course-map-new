@@ -1449,7 +1449,6 @@
     let map;
     let courseMarkerEntries = [];
     let ashramProgramRecords = [];
-    let indiaFocusOverlay = null;
     let indiaBoundaryLayer = null;
     let indiaBoundaryFeature = null;
     let indiaBoundaryReady = null;
@@ -1490,48 +1489,6 @@
 	  }
 	}
 
-    function indiaBoundaryPath(width, height) {
-      if (!indiaBoundaryFeature || !map) return "";
-      const geometry = indiaBoundaryFeature.geometry;
-      const polygons = geometry.type === "Polygon" ? [geometry.coordinates] : geometry.coordinates;
-      const commands = [];
-      polygons.forEach(polygon => {
-        polygon.forEach(ring => {
-          ring.forEach((coordinate, index) => {
-            const point = map.latLngToContainerPoint([coordinate[1], coordinate[0]]);
-            commands.push((index === 0 ? "M" : "L") + point.x.toFixed(1) + " " + point.y.toFixed(1));
-          });
-          commands.push("Z");
-        });
-      });
-      return commands.join(" ");
-    }
-
-    function updateIndiaFocusMask() {
-      if (!map || !indiaFocusOverlay || !indiaBoundaryFeature) return;
-      // The Leaflet pane has no inherent viewport dimensions. Size and
-      // anchor the overlay explicitly so it actually covers the visible map.
-      const overview = map.getZoom() <= getDefaultMapZoom() + 1;
-      indiaFocusOverlay.style.display = overview ? "" : "none";
-      if (!overview) return;
-      const size = map.getSize();
-      indiaFocusOverlay.style.width = size.x + "px";
-      indiaFocusOverlay.style.height = size.y + "px";
-      L.DomUtil.setPosition(indiaFocusOverlay, map.containerPointToLayerPoint([0, 0]));
-      const path = indiaBoundaryPath(size.x, size.y);
-      // CSS mask images use the SVG image's alpha channel in Chromium.
-      // Build the outside area as a white even-odd path with India cut out;
-      // an SVG <mask> using black fill alone can remain opaque in alpha mode.
-      const outsidePath = 'M0 0 H' + size.x + ' V' + size.y + ' H0 Z ' + path;
-      const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size.x + '" height="' + size.y + '" viewBox="0 0 ' + size.x + ' ' + size.y + '">' +
-        '<path d="' + outsidePath + '" fill="white" fill-rule="evenodd" clip-rule="evenodd"/></svg>';
-      const maskUrl = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
-      indiaFocusOverlay.style.webkitMaskImage = maskUrl;
-      indiaFocusOverlay.style.maskImage = maskUrl;
-      indiaFocusOverlay.style.webkitMaskSize = "100% 100%";
-      indiaFocusOverlay.style.maskSize = "100% 100%";
-    }
-
     async function initIndiaFocus() {
       try {
         const response = await fetch("india-boundary-simplified.geojson", { cache: "force-cache" });
@@ -1539,23 +1496,10 @@
         const boundaryData = await response.json();
         if (!window.turf || !boundaryData.features?.length) throw new Error("Boundary geometry or Turf library unavailable");
 
-        // Dissolve state/UT polygons so the focus mask follows the national
-        // outline only, without creating blur seams along internal state borders.
+        // Dissolve state/UT polygons for the existing orange national
+        // outline and India-only course location validation; leave every
+        // basemap tile at its normal colour.
         indiaBoundaryFeature = turf.union(turf.featureCollection(boundaryData.features));
-        // Lighten only the area outside the national outline at overview
-        // zooms. No blur, vignette or dimming of India's map tiles.
-        if (!map.getPane("indiaFocusPane")) {
-          map.createPane("indiaFocusPane");
-          map.getPane("indiaFocusPane").style.zIndex = "450";
-          map.getPane("indiaFocusPane").style.pointerEvents = "none";
-        }
-        indiaFocusOverlay = document.createElement("div");
-        indiaFocusOverlay.className = "india-focus-overlay";
-        indiaFocusOverlay.style.cssText = "position:absolute;left:0;top:0;background:rgba(248,250,248,.68);pointer-events:none;";
-        map.getPane("indiaFocusPane").appendChild(indiaFocusOverlay);
-        updateIndiaFocusMask();
-
-        // Keep the national outline above the outside-focus overlay.
         if (!map.getPane("indiaBoundaryPane")) {
           map.createPane("indiaBoundaryPane");
           map.getPane("indiaBoundaryPane").style.zIndex = "460";
@@ -1567,45 +1511,27 @@
           style: { color: "#f28c28", weight: 1.5, opacity: 0.95, fillOpacity: 0 }
         }).addTo(map);
 
-        // Frame the entire country in the usable area above the mobile controls.
-        map.on("moveend zoomend resize", updateIndiaFocusMask);
-        fitIndiaOverview();
-        updateIndiaFocusMask();
       } catch (error) {
         console.error("India focus effect could not be applied:", error);
       }
     }
 
-    function getDefaultMapZoom() {
-      // A portrait phone needs a wider initial view to fit India's west and
-      // east edges; retain the existing closer framing on desktop/tablet.
-      return window.matchMedia("(max-width: 700px)").matches ? 4 : 5;
-    }
+    // Match the established production map's initial centre and zoom.
+    const INDIA_OVERVIEW_CENTER = [22.9734, 78.6569];
+    const INDIA_OVERVIEW_ZOOM = 5;
 
     function fitIndiaOverview() {
-      const mobile = window.matchMedia("(max-width: 700px)").matches;
-      const bounds = indiaBoundaryLayer?.getBounds();
-      if (bounds?.isValid()) {
-        map.fitBounds(bounds, {
-          paddingTopLeft: mobile ? [12, 16] : [28, 28],
-          paddingBottomRight: mobile ? [12, Math.min(150, Math.round(map.getSize().y * .24))] : [28, 28],
-          maxZoom: getDefaultMapZoom(),
-          animate: false
-        });
-      } else {
-        map.setView([mobile ? 17.5 : 22.8, 82.0], getDefaultMapZoom(), { animate: false });
-      }
+      map.setView(INDIA_OVERVIEW_CENTER, INDIA_OVERVIEW_ZOOM, { animate: false });
     }
 
     function initMap() {
-      // Focus the national view on India without cropping the north-east,
-      // Ladakh or islands. Keep normal pan and zoom available.
+      // Use the production-style national framing; pan and zoom remain available.
       map = L.map("map", {
         zoomControl: false,
         tap: true,
         touchZoom: true,
         doubleClickZoom: true
-      }).setView([window.matchMedia("(max-width: 700px)").matches ? 17.5 : 22.8, 82.0], getDefaultMapZoom());
+      }).setView(INDIA_OVERVIEW_CENTER, INDIA_OVERVIEW_ZOOM);
       // Zoom is handled by pinch/touch gestures; omit +/- buttons to keep the map clear.
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
