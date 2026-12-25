@@ -2286,7 +2286,8 @@
     function getAshramCoverImage(course) {
       // Official VVMVP Ashram directory: https://programs.vvmvp.org/ashrams/
       // Match the registered campus name, not the shared programme source slug.
-      // The cover URL is applied only when an individual campus popup opens.
+      // Locally hosted WebP thumbnails load only when an individual campus popup opens.
+      // Guwahati: official Art of Living gallery (VVMVP image temporarily unavailable).
       const campusName = clean(course.ashram_registry_name || course.ashram_name).toLowerCase();
       const campusPhotos = {
         "bangalore ashram": "bangalore",
@@ -2299,19 +2300,55 @@
         "omkareshwar ashram": "omkareshwar",
         "bodhgaya ashram": "bodhgaya",
         "tehri ashram": "tehri",
-        "mysore ashram": "mysore",
         "jaipur ashram": "jaipur",
         "kosi ashram": "kosi",
         "trivandrum ashram": "trivandrum",
         "kalady ashram": "kalady",
-        "moodadi ashram": "payyoli",
-        "kollam ashram": "kollam",
+        "moodadi ashram": "moodadi",
+        "ved niketan rishikesh": "swargdham",
         "guwahati ashram": "guwahati",
         "diphu ashram": "diphu",
         "farrukhabad gurukul ashram": "farrukhabad"
       };
       const image = Object.hasOwn(campusPhotos, campusName) ? campusPhotos[campusName] : "";
-      return image ? "https://programs.vvmvp.org/wp-content/themes/vds/img/ashrams/" + image + ".jpg" : "";
+      return image ? "ashram-covers/v1/" + image + ".webp" : "";
+    }
+
+    // Only accept normal web links. Missing links can use an official campus
+    // programme page, but must never be presented as a direct Register link.
+    function getAshramCourseAction(course) {
+      const safeWebUrl = value => {
+        try {
+          const url = new URL(clean(value));
+          return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password ? url.href : "";
+        } catch { return ""; }
+      };
+      const campus = clean(course.ashram_registry_name || course.ashram_name).toLowerCase();
+      const officialPages = {
+        "itanagar ashram": "https://artoflivingarunachal.in/Programs.aspx",
+        "siliguri ashram": "https://www.artofliving.org/in-en/yoga-meditation-centers/siliguri"
+      };
+      const fallback = safeWebUrl(officialPages[campus] || course.ashram_programs_url);
+      if (/kailash|dharamshala|vvki|gujrehra|gopalpur/i.test([course.ashram_name, course.address, course.city].map(clean).join(" "))) {
+        return { url: "https://linktr.ee/KailashAshram", label: "More details" };
+      }
+      const direct = safeWebUrl(course.register_url);
+      const campusPage = safeWebUrl(course.ashram_programs_url);
+      const samePage = direct && (direct === fallback || direct === campusPage ||
+        (campus === "itanagar ashram" && direct === "https://artoflivingarunachal.in/Our-Ashram.aspx"));
+      if (direct && !samePage) return { url: direct, label: "Register" };
+      // Verified individual Itanagar event pages; match campus and dates so
+      // they cannot accidentally be reused for a different event.
+      if (campus === "itanagar ashram") {
+        const type = clean(course.ctype || course.title).toLowerCase();
+        if (course.start_date === "2026-12-24" && course.end_date === "2026-12-27" && /amp|amc|advanced? meditation/.test(type)) {
+          return { url: "https://artoflivingarunachal.in/Program-Registration.aspx?ID=2005", label: "Register" };
+        }
+        if (course.start_date === "2027-01-03" && course.end_date === "2027-01-06" && /happiness/.test(type)) {
+          return { url: "https://artoflivingarunachal.in/Program-Registration.aspx?ID=2010", label: "Register" };
+        }
+      }
+      return { url: fallback || direct, label: "More details" };
     }
 
     function createAshramProgrammePanel(ashramName, entries) {
@@ -2346,12 +2383,7 @@
           ? '<div class="ashram-course-meta">Teacher: ' + escapeHtml(visibleTeachers.join(", ")) + '</div>' : "";
         const languages = clean(course.language)
           ? '<div class="ashram-course-meta">Language: ' + escapeHtml(course.language) + '</div>' : "";
-        const register = clean(course.register_url);
-        const isDharamshala = /kailash|dharamshala|vvki|gujrehra|gopalpur/i.test([
-          course.ashram_name, course.address, course.city
-        ].map(clean).join(" "));
-        const actionUrl = isDharamshala ? "https://linktr.ee/KailashAshram" : register;
-        const actionLabel = isDharamshala ? "More details" : "Register";
+        const { url: actionUrl, label: actionLabel } = getAshramCourseAction(course);
         const action = actionUrl
           ? '<a class="ashram-course-action" href="' + escapeHtml(actionUrl) + '" target="_blank" rel="noopener noreferrer">' + actionLabel + '</a>'
           : '<span class="ashram-course-action disabled">Details unavailable</span>';
@@ -4307,7 +4339,8 @@
             return titleTeachers.join("; ");
           })()),
           phone: clean(record.contact),
-          register_url: clean(record.registration_link),
+          register_url: clean(record.registration_link || record.registration_url || record.register_url),
+          ashram_programs_url: clean(ashram.programs_url),
           final_map_latitude: ashram.latitude,
           final_map_longitude: ashram.longitude,
           course_fee: "",

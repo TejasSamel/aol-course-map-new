@@ -48,6 +48,21 @@ self.addEventListener("fetch", event => {
   // Do not cache third-party resources such as OpenStreetMap tiles or CDN scripts.
   if (requestUrl.origin !== self.location.origin) return;
 
+  // Versioned, compressed campus photos are cached on demand, never precached.
+  if (/^\/ashram-covers\/v1\/[a-z]+\.webp$/.test(requestUrl.pathname)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(event.request);
+      if (cached) return cached;
+      const response = await fetch(event.request);
+      if (response.ok && response.type !== "opaque") {
+        try { await cache.put(event.request, response.clone()); } catch (_) { /* storage may be full */ }
+      }
+      return response;
+    })());
+    return;
+  }
+
   // Large datasets use stale-while-revalidate: show the last cached copy
   // immediately on repeat visits while refreshing it for the next visit.
   if (DATA_ASSET_PATHS.has(requestUrl.pathname)) {
