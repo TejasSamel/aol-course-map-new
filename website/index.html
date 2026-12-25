@@ -734,6 +734,14 @@
       position: absolute; width: 5px; height: 5px; left: 4px; top: 4px;
       border-radius: 50%; background: #f6d98a;
     }
+    .ashram-map-marker-wrap {
+      pointer-events: none !important;
+    }
+    .ashram-map-marker-bubble,
+    .ashram-map-marker-pin {
+      pointer-events: auto;
+      cursor: pointer;
+    }
     .ashram-programme-popup .leaflet-popup-content { margin: 0; width: min(640px, calc(100vw - 48px)) !important; }
     .ashram-panel {
       font-family: inherit; color: #354956; background: #fffaf7;
