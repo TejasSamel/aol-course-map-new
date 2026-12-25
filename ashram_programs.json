@@ -1,7 +1,7 @@
 {
   "schema_version": "1.2",
   "source": "Ashram_Programme_List_Dec_2026.xlsx plus retained current VVMVP and Kailash Linktree records",
-  "record_count": 606,
+  "record_count": 604,
   "registration_link_note": "Workbook event URLs use the VVMVP /events/{event_id}/ pattern. Individual destinations have not been independently validated.",
   "records": [
     {
@@ -13,8 +13,8 @@
       "city": "Bangalore",
       "state": "Karnataka",
       "address": "21st KM, Kanakapura Road, Udayapura, Bangalore – 560082",
-      "course_name": "Experiential Wisdom With Gurudev (30 Jan. - 1 Feb. 2027)",
-      "title": "Experiential Wisdom With Gurudev (30 Jan. - 1 Feb. 2027)",
+      "course_name": "Experiential Wisdom With Gurudev",
+      "title": "Experiential Wisdom With Gurudev",
       "course_type": "Experiential Wisdom Series",
       "program": "Experiential Wisdom Series",
       "course_dates": {
@@ -43,7 +43,7 @@
       "registration_url": "https://programs.vvmvp.org/events/5371/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "1:4821",
@@ -83,7 +83,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4821/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "1:4823",
@@ -123,7 +123,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4823/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "1:4827",
@@ -163,7 +163,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4827/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "1:4824",
@@ -203,139 +203,7 @@
       "registration_url": "https://programs.vvmvp.org/events/4824/",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
       "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
-    },
-    {
-      "record_id": "1:4941",
-      "event_id": "4941",
-      "ashram_id": "1",
-      "ashram_name": "Bangalore Ashram, Bangalore, Karnataka",
-      "ashram_slug": "bangalore",
-      "city": "Bangalore",
-      "state": "Karnataka",
-      "address": "21st KM, Kanakapura Road, Udayapura, Bangalore – 560082",
-      "course_name": "Happiness Journey Program (21 - 23 December 2026)",
-      "title": "Happiness Journey Program (21 - 23 December 2026)",
-      "course_type": "Happiness Journey Program",
-      "program": "Happiness Journey Program",
-      "course_dates": {
-        "start": "2026-12-21 09:30",
-        "end": "2026-12-23 14:00"
-      },
-      "workflow_status": "approved",
-      "visibility": "public",
-      "registration_link": "https://programs.vvmvp.org/events/4941/",
-      "registration_url": "https://programs.vvmvp.org/events/4941/",
-      "program_code": "",
-      "category": "Beginner Programs",
-      "event_start": "2026-12-21 09:30:00",
-      "event_end": "2026-12-23 14:00:00",
-      "mode": "residential",
-      "languages": [
-        "1",
-        "2"
-      ],
-      "languages_source": "['1', '2']",
-      "min_age": "18",
-      "max_age": "75",
-      "age_min": "18",
-      "age_max": "75",
-      "registration_status": "approved",
-      "contact": "9036005022",
-      "email": "queries@vvmvp.org",
-      "source_event_key": "Ujssm71SJR4obSUT7",
-      "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "ashram_page": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-20T19:28:53+00:00"
-    },
-    {
-      "record_id": "1:4942",
-      "event_id": "4942",
-      "ashram_id": "1",
-      "ashram_name": "Bangalore Ashram, Bangalore, Karnataka",
-      "ashram_slug": "bangalore",
-      "city": "Bangalore",
-      "state": "Karnataka",
-      "address": "21st KM, Kanakapura Road, Udayapura, Bangalore – 560082",
-      "course_name": "Happiness Program - 3 days (4hrs/day) (21-23rd December 2026)",
-      "title": "Happiness Program - 3 days (4hrs/day) (21-23rd December 2026)",
-      "course_type": "Happiness Program",
-      "program": "Happiness Program",
-      "course_dates": {
-        "start": "2026-12-21 09:30",
-        "end": "2026-12-23 14:00"
-      },
-      "workflow_status": "pushed_to_gws",
-      "visibility": "public",
-      "registration_link": "https://programs.vvmvp.org/events/4942/",
-      "registration_url": "https://programs.vvmvp.org/events/4942/",
-      "program_code": "",
-      "category": "Beginner Programs",
-      "event_start": "2026-12-21 09:30:00",
-      "event_end": "2026-12-23 14:00:00",
-      "mode": "residential",
-      "languages": [
-        "1",
-        "2"
-      ],
-      "languages_source": "['1', '2']",
-      "min_age": "18",
-      "max_age": "75",
-      "age_min": "18",
-      "age_max": "75",
-      "registration_status": "pushed_to_gws",
-      "contact": "9036005022",
-      "email": "queries@vvmvp.org",
-      "source_event_key": "Ujssm71SJR4obSUT7",
-      "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "ashram_page": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-20T19:28:53+00:00"
-    },
-    {
-      "record_id": "1:4943",
-      "event_id": "4943",
-      "ashram_id": "1",
-      "ashram_name": "Bangalore Ashram, Bangalore, Karnataka",
-      "ashram_slug": "bangalore",
-      "city": "Bangalore",
-      "state": "Karnataka",
-      "address": "21st KM, Kanakapura Road, Udayapura, Bangalore – 560082",
-      "course_name": "Sahaj Samadhi Dhyan Yoga (21-23rd December 2026)",
-      "title": "Sahaj Samadhi Dhyan Yoga (21-23rd December 2026)",
-      "course_type": "Sahaj Samadhi Dhyan Yoga",
-      "program": "Sahaj Samadhi Dhyan Yoga",
-      "course_dates": {
-        "start": "2026-12-21 17:15",
-        "end": "2026-12-23 09:00"
-      },
-      "workflow_status": "pushed_to_gws",
-      "visibility": "public",
-      "registration_link": "https://programs.vvmvp.org/events/4943/",
-      "registration_url": "https://programs.vvmvp.org/events/4943/",
-      "program_code": "",
-      "category": "Beginner Programs",
-      "event_start": "2026-12-21 17:15:00",
-      "event_end": "2026-12-23 09:00:00",
-      "mode": "residential",
-      "languages": [
-        "1",
-        "2"
-      ],
-      "languages_source": "['1', '2']",
-      "min_age": "16",
-      "max_age": "75",
-      "age_min": "16",
-      "age_max": "75",
-      "registration_status": "pushed_to_gws",
-      "contact": "9036005022",
-      "email": "queries@vvmvp.org",
-      "source_event_key": "Ujssm71SJR4obSUT7",
-      "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "ashram_page_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "ashram_page": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "fetched_at": "2026-12-20T19:28:53+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "1:1520",
@@ -10678,74 +10546,6 @@
       "fetched_at": "2026-12-20T19:28:53+00:00"
     },
     {
-      "record_id": "linktree:kailashashram:1045193",
-      "event_id": "1045193",
-      "ashram_id": "linktree:kailashashram",
-      "ashram_name": "Kailash Ashram, Dharamshala, Himachal Pradesh",
-      "ashram_slug": "kailashashram",
-      "city": "Dharamshala",
-      "state": "Himachal Pradesh",
-      "address": "Village Gujrehra, Gopalpur, Palampur, Himachal Pradesh 176059, India",
-      "course_name": "AMP Sw. Gunatit Ji & Sumeet Ji (24 December 2026 – 27 December 2026)",
-      "title": "AMP Sw. Gunatit Ji & Sumeet Ji (24 December 2026 – 27 December 2026)",
-      "course_type": "Advance Meditation Program",
-      "program": "Advance Meditation Program",
-      "teacher_name": "Sw. Gunatit Ji & Sumeet Ji",
-      "course_dates": {
-        "start": "2026-12-24 00:00",
-        "end": "2026-12-27 23:59"
-      },
-      "event_start": "2026-12-24 00:00",
-      "event_end": "2026-12-27 23:59",
-      "workflow_status": "approved",
-      "visibility": "public",
-      "registration_status": "active",
-      "registration_link": "https://aolt.in/1045193",
-      "registration_url": "https://aolt.in/1045193",
-      "source_url": "https://linktr.ee/KailashAshram",
-      "ashram_page_url": "https://linktr.ee/KailashAshram",
-      "program_code": "AMP",
-      "category": "Advance Meditation Program",
-      "mode": "residential",
-      "languages": [],
-      "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
-    },
-    {
-      "record_id": "linktree:kailashashram:1045275",
-      "event_id": "1045275",
-      "ashram_id": "linktree:kailashashram",
-      "ashram_name": "Kailash Ashram, Dharamshala, Himachal Pradesh",
-      "ashram_slug": "kailashashram",
-      "city": "Dharamshala",
-      "state": "Himachal Pradesh",
-      "address": "Village Gujrehra, Gopalpur, Palampur, Himachal Pradesh 176059, India",
-      "course_name": "AMP Kavita Ji (24 December 2026 – 27 December 2026)",
-      "title": "AMP Kavita Ji (24 December 2026 – 27 December 2026)",
-      "course_type": "Advance Meditation Program",
-      "program": "Advance Meditation Program",
-      "teacher_name": "Kavita Ji",
-      "course_dates": {
-        "start": "2026-12-24 00:00",
-        "end": "2026-12-27 23:59"
-      },
-      "event_start": "2026-12-24 00:00",
-      "event_end": "2026-12-27 23:59",
-      "workflow_status": "approved",
-      "visibility": "public",
-      "registration_status": "active",
-      "registration_link": "https://aolt.in/1045275",
-      "registration_url": "https://aolt.in/1045275",
-      "source_url": "https://linktr.ee/KailashAshram",
-      "ashram_page_url": "https://linktr.ee/KailashAshram",
-      "program_code": "AMP",
-      "category": "Advance Meditation Program",
-      "mode": "residential",
-      "languages": [],
-      "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
-    },
-    {
       "record_id": "linktree:kailashashram:1052999",
       "event_id": "1052999",
       "ashram_id": "linktree:kailashashram",
@@ -10770,6 +10570,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1052999",
       "registration_url": "https://aolt.in/1052999",
+      "accommodation_url": "https://vvki-programs.org/1052999",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -10777,7 +10578,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1054756",
@@ -10804,6 +10605,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1054756",
       "registration_url": "https://aolt.in/1054756",
+      "accommodation_url": "https://vvki-programs.org/1054756",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -10811,7 +10613,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1045278",
@@ -10838,6 +10640,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1045278",
       "registration_url": "https://aolt.in/1045278",
+      "accommodation_url": "https://vvki-programs.org/1045278",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -10845,7 +10648,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1083558",
@@ -10872,6 +10675,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1083558/info",
       "registration_url": "https://aolt.in/1083558/info",
+      "accommodation_url": "https://vvki-programs.org/1083558",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "",
@@ -10879,7 +10683,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1073805",
@@ -10906,6 +10710,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1073805",
       "registration_url": "https://aolt.in/1073805",
+      "accommodation_url": "https://vvki-programs.org/1073805",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -10913,7 +10718,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070303",
@@ -10940,6 +10745,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1070303/info",
       "registration_url": "https://aolt.in/1070303/info",
+      "accommodation_url": "https://vvki-programs.org/1070303",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -10947,7 +10753,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1078844",
@@ -10974,6 +10780,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1078844/info",
       "registration_url": "https://aolt.in/1078844/info",
+      "accommodation_url": "https://vvki-programs.org/1078844",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -10981,7 +10788,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070073",
@@ -11008,6 +10815,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1070073/info",
       "registration_url": "https://aolt.in/1070073/info",
+      "accommodation_url": "https://vvki-programs.org/1070073",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -11015,7 +10823,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070078",
@@ -11042,6 +10850,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1070078/info",
       "registration_url": "https://aolt.in/1070078/info",
+      "accommodation_url": "https://vvki-programs.org/1070078",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -11049,7 +10858,42 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
+    },
+    {
+      "record_id": "linktree:kailashashram:1070084",
+      "event_id": "1070084",
+      "ashram_id": "linktree:kailashashram",
+      "ashram_name": "Kailash Ashram, Dharamshala, Himachal Pradesh",
+      "ashram_slug": "kailashashram",
+      "city": "Dharamshala",
+      "state": "Himachal Pradesh",
+      "address": "Village Gujrehra, Gopalpur, Palampur, Himachal Pradesh 176059, India",
+      "course_name": "Sanyam 2 - Swami Kaushik Ji (18 March 2027 – 21 March 2027)",
+      "title": "Sanyam 2 - Swami Kaushik Ji (18 March 2027 – 21 March 2027)",
+      "course_type": "Sanyam 2",
+      "program": "Sanyam 2",
+      "teacher_name": "Swami Kaushik Ji",
+      "course_dates": {
+        "start": "2027-03-18 00:00",
+        "end": "2027-03-21 23:59"
+      },
+      "event_start": "2027-03-18 00:00",
+      "event_end": "2027-03-21 23:59",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://aolt.in/1070084",
+      "registration_url": "https://aolt.in/1070084",
+      "accommodation_url": "https://vvki-programs.org/1070084",
+      "source_url": "https://linktr.ee/KailashAshram",
+      "ashram_page_url": "https://linktr.ee/KailashAshram",
+      "program_code": "",
+      "category": "Sanyam 2",
+      "mode": "residential",
+      "languages": [],
+      "contact": "",
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070089",
@@ -11076,6 +10920,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1070089/info",
       "registration_url": "https://aolt.in/1070089/info",
+      "accommodation_url": "https://vvki-programs.org/1070089",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -11083,7 +10928,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070086",
@@ -11110,6 +10955,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1070086/info",
       "registration_url": "https://aolt.in/1070086/info",
+      "accommodation_url": "https://vvki-programs.org/1070086",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -11117,7 +10963,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070090",
@@ -11144,6 +10990,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1070090/info",
       "registration_url": "https://aolt.in/1070090/info",
+      "accommodation_url": "https://vvki-programs.org/1070090",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -11151,7 +10998,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1072692",
@@ -11178,6 +11025,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1072692/info",
       "registration_url": "https://aolt.in/1072692/info",
+      "accommodation_url": "https://vvki-programs.org/1072692",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -11185,7 +11033,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070098",
@@ -11212,6 +11060,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1070098/info",
       "registration_url": "https://aolt.in/1070098/info",
+      "accommodation_url": "https://vvki-programs.org/1070098",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -11219,7 +11068,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1070099",
@@ -11246,6 +11095,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1070099",
       "registration_url": "https://aolt.in/1070099",
+      "accommodation_url": "https://vvki-programs.org/1070099",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -11253,7 +11103,7 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "record_id": "linktree:kailashashram:1082760",
@@ -11280,6 +11130,7 @@
       "registration_status": "active",
       "registration_link": "https://aolt.in/1082760/info",
       "registration_url": "https://aolt.in/1082760/info",
+      "accommodation_url": "https://vvki-programs.org/1082760",
       "source_url": "https://linktr.ee/KailashAshram",
       "ashram_page_url": "https://linktr.ee/KailashAshram",
       "program_code": "AMP",
@@ -11287,7 +11138,77 @@
       "mode": "residential",
       "languages": [],
       "contact": "",
-      "fetched_at": "2026-12-22T07:40:31+00:00"
+      "fetched_at": "2026-12-25T17:16:12+00:00"
+    },
+    {
+      "record_id": "linktree:kailashashram:1083219",
+      "event_id": "1083219",
+      "ashram_id": "linktree:kailashashram",
+      "ashram_name": "Kailash Ashram, Dharamshala, Himachal Pradesh",
+      "ashram_slug": "kailashashram",
+      "city": "Dharamshala",
+      "state": "Himachal Pradesh",
+      "address": "Village Gujrehra, Gopalpur, Palampur, Himachal Pradesh 176059, India",
+      "course_name": "AMP Charu Ji & Krishnakumar Ji (22 April 2027 – 25 April 2027)",
+      "title": "AMP Charu Ji & Krishnakumar Ji (22 April 2027 – 25 April 2027)",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "Charu Ji & Krishnakumar Ji",
+      "course_dates": {
+        "start": "2027-04-22 00:00",
+        "end": "2027-04-25 23:59"
+      },
+      "event_start": "2027-04-22 00:00",
+      "event_end": "2027-04-25 23:59",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://aolt.in/1083219/info",
+      "registration_url": "https://aolt.in/1083219/info",
+      "accommodation_url": "https://vvki-programs.org/1083219",
+      "source_url": "https://linktr.ee/KailashAshram",
+      "ashram_page_url": "https://linktr.ee/KailashAshram",
+      "program_code": "AMP",
+      "category": "Advance Meditation Program",
+      "mode": "residential",
+      "languages": [],
+      "contact": "",
+      "fetched_at": "2026-12-25T17:16:12+00:00"
+    },
+    {
+      "record_id": "linktree:kailashashram:1083263",
+      "event_id": "1083263",
+      "ashram_id": "linktree:kailashashram",
+      "ashram_name": "Kailash Ashram, Dharamshala, Himachal Pradesh",
+      "ashram_slug": "kailashashram",
+      "city": "Dharamshala",
+      "state": "Himachal Pradesh",
+      "address": "Village Gujrehra, Gopalpur, Palampur, Himachal Pradesh 176059, India",
+      "course_name": "Intensive AMP Sangeeta Jani Ji (28 April 2027 – 02 May 2027)",
+      "title": "Intensive AMP Sangeeta Jani Ji (28 April 2027 – 02 May 2027)",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "Sangeeta Jani Ji",
+      "course_dates": {
+        "start": "2027-04-28 00:00",
+        "end": "2027-05-02 23:59"
+      },
+      "event_start": "2027-04-28 00:00",
+      "event_end": "2027-05-02 23:59",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://aolt.in/1083263",
+      "registration_url": "https://aolt.in/1083263",
+      "accommodation_url": "https://vvki-programs.org/1083263",
+      "source_url": "https://linktr.ee/KailashAshram",
+      "ashram_page_url": "https://linktr.ee/KailashAshram",
+      "program_code": "AMP",
+      "category": "Advance Meditation Program",
+      "mode": "residential",
+      "languages": [],
+      "contact": "",
+      "fetched_at": "2026-12-25T17:16:12+00:00"
     },
     {
       "ashram_name": "Kalady Ashram, Kalady, Kerala",
@@ -17346,7 +17267,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:37+00:00"
+      "fetched_at": "2026-12-25T17:16:18+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-1c05ca26d848",
@@ -17386,7 +17307,7 @@
         "Nepali"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:36+00:00"
+      "fetched_at": "2026-12-25T17:16:17+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-41849b7b11a7",
@@ -17423,7 +17344,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:33+00:00"
+      "fetched_at": "2026-12-25T17:16:14+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-71aa8e5448aa",
@@ -17460,7 +17381,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:34+00:00"
+      "fetched_at": "2026-12-25T17:16:15+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-7362a2e0274a",
@@ -17497,7 +17418,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:34+00:00"
+      "fetched_at": "2026-12-25T17:16:15+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-74d9a4db7d79",
@@ -17534,7 +17455,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:33+00:00"
+      "fetched_at": "2026-12-25T17:16:14+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-75d1888e207e",
@@ -17571,7 +17492,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:34+00:00"
+      "fetched_at": "2026-12-25T17:16:15+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-7aa15a9c0973",
@@ -17608,7 +17529,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:35+00:00"
+      "fetched_at": "2026-12-25T17:16:16+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-7eed82d81c6d",
@@ -17645,7 +17566,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:39+00:00"
+      "fetched_at": "2026-12-25T17:16:19+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-aae14ce80499",
@@ -17682,7 +17603,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:33+00:00"
+      "fetched_at": "2026-12-25T17:16:15+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-ac65e4fd302e",
@@ -17719,7 +17640,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:38+00:00"
+      "fetched_at": "2026-12-25T17:16:19+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-ae0eeed94d31",
@@ -17756,7 +17677,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:38+00:00"
+      "fetched_at": "2026-12-25T17:16:18+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-afe2dad915aa",
@@ -17793,7 +17714,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:37+00:00"
+      "fetched_at": "2026-12-25T17:16:18+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-d154b0db13d2",
@@ -17830,7 +17751,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:34+00:00"
+      "fetched_at": "2026-12-25T17:16:15+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-db877997bcc1",
@@ -17867,7 +17788,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:35+00:00"
+      "fetched_at": "2026-12-25T17:16:16+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-f4c4521dbec8",
@@ -17904,7 +17825,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:32+00:00"
+      "fetched_at": "2026-12-25T17:16:14+00:00"
     },
     {
       "record_id": "manonmani:siliguri:manonmani-f537ea95a6b6",
@@ -17941,7 +17862,7 @@
         "English"
       ],
       "contribution": "",
-      "fetched_at": "2026-12-22T07:40:35+00:00"
+      "fetched_at": "2026-12-25T17:16:16+00:00"
     },
     {
       "ashram_name": "SSU Gurukul, Cuttack, Odisha",
@@ -27001,11 +26922,11 @@
       "ashram_id": "1",
       "slug": "bangalore",
       "source_url": "https://programs.vvmvp.org/ashrams/bangalore/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "events_seen_for_ashram": 5,
       "incoming_upcoming_public_approved_records": 5,
-      "retained_previous_records": 206,
-      "merged_upcoming_public_approved_records": 206,
+      "retained_previous_records": 203,
+      "merged_upcoming_public_approved_records": 203,
       "page_event_count": 5,
       "page_ashram_count": 30
     },
@@ -27014,7 +26935,7 @@
       "ashram_id": "2",
       "slug": "triveni",
       "source_url": "https://programs.vvmvp.org/ashrams/triveni",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 125,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27023,7 +26944,7 @@
       "ashram_id": "5",
       "slug": "rishikesh",
       "source_url": "https://programs.vvmvp.org/ashrams/rishikesh/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 26,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27032,7 +26953,7 @@
       "ashram_id": "23",
       "slug": "swargdham",
       "source_url": "https://programs.vvmvp.org/ashrams/swargdham/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 12,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27041,21 +26962,21 @@
       "ashram_id": "4",
       "slug": "nagpur",
       "source_url": "https://programs.vvmvp.org/ashrams/nagpur/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 8,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
     "Vasad Ashram": {
       "status": "skipped_unsupported_source",
       "source_url": "https://register.vvmvp.org/ekam/index.php/public/campus/index/0102",
-      "checked_at": "2026-12-22T13:10:30+05:30",
+      "checked_at": "2026-12-25T22:46:11+05:30",
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     },
     "Kailash Ashram": {
       "status": "success",
       "source_url": "https://linktr.ee/KailashAshram",
-      "checked_at": "2026-12-22T07:40:31+00:00",
-      "upcoming_public_approved_records": 18,
+      "checked_at": "2026-12-25T17:16:12+00:00",
+      "upcoming_public_approved_records": 19,
       "adapter": "linktree"
     },
     "Manasa Ganga Ashram": {
@@ -27063,7 +26984,7 @@
       "ashram_id": "9",
       "slug": "manasganga",
       "source_url": "https://programs.vvmvp.org/ashrams/manasganga/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 8,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27072,7 +26993,7 @@
       "ashram_id": "8",
       "slug": "omkareshwar",
       "source_url": "https://programs.vvmvp.org/ashrams/omkareshwar/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 18,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27081,7 +27002,7 @@
       "ashram_id": "3",
       "slug": "bodhgaya",
       "source_url": "https://programs.vvmvp.org/ashrams/bodhgaya/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 9,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27090,7 +27011,7 @@
       "ashram_id": "13",
       "slug": "tehri",
       "source_url": "https://programs.vvmvp.org/ashrams/tehri/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 7,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27099,7 +27020,7 @@
       "ashram_id": "14",
       "slug": "mysore",
       "source_url": "https://programs.vvmvp.org/ashrams/mysore/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 21,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27108,7 +27029,7 @@
       "ashram_id": "7",
       "slug": "jaipur",
       "source_url": "https://programs.vvmvp.org/ashrams/jaipur/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 16,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27117,7 +27038,7 @@
       "ashram_id": "10",
       "slug": "kosi",
       "source_url": "https://programs.vvmvp.org/ashrams/kosi/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 6,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27126,7 +27047,7 @@
       "ashram_id": "22",
       "slug": "trivandrum",
       "source_url": "https://programs.vvmvp.org/ashrams/trivandrum/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 2,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27135,7 +27056,7 @@
       "ashram_id": "17",
       "slug": "kalady",
       "source_url": "https://programs.vvmvp.org/ashrams/kalady/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 19,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27144,7 +27065,7 @@
       "ashram_id": "18",
       "slug": "moodadi",
       "source_url": "https://programs.vvmvp.org/ashrams/moodadi/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 7,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27153,7 +27074,7 @@
       "ashram_id": "16",
       "slug": "kollam",
       "source_url": "https://programs.vvmvp.org/ashrams/kollam/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 14,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27162,7 +27083,7 @@
       "ashram_id": "11",
       "slug": "guwahati",
       "source_url": "https://programs.vvmvp.org/ashrams/guwahati/",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 6,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27171,35 +27092,35 @@
       "ashram_id": "15",
       "slug": "diphu",
       "source_url": "https://programs.vvmvp.org/ashrams/diphu",
-      "checked_at": "2026-12-22T07:40:31+00:00",
+      "checked_at": "2026-12-25T17:16:12+00:00",
       "previous_records_preserved": 2,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
     "Bengal Ashram": {
       "status": "skipped_unsupported_source",
       "source_url": "https://www.facebook.com/srisribengalashram.kajora",
-      "checked_at": "2026-12-22T13:10:30+05:30",
+      "checked_at": "2026-12-25T22:46:11+05:30",
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     },
     "Siliguri Ashram": {
       "status": "success",
       "source_url": "https://manonmani.org/pms/links",
-      "checked_at": "2026-12-22T07:40:39+00:00",
+      "checked_at": "2026-12-25T17:16:19+00:00",
       "upcoming_public_approved_records": 17,
       "adapter": "manonmani_pms_links"
     },
     "Itanagar Ashram": {
       "status": "failed_preserved_previous",
       "source_url": "https://artoflivingarunachal.in/Program-Registration.aspx?ID=list",
-      "checked_at": "2026-12-22T07:40:40+00:00",
-      "error": "No independently parsed programme blocks found; HTTP 200, page title=Register - Art of Living, HTML bytes=113306"
+      "checked_at": "2026-12-25T17:16:20+00:00",
+      "error": "No independently parsed programme blocks found; HTTP 200, page title=Register - Art of Living, HTML bytes=112500"
     },
     "Sri Sri University": {
       "status": "no_events_in_source_preserved_previous",
       "ashram_id": "24",
       "slug": "ssugurukul",
       "source_url": "https://programs.vvmvp.org/ashrams/ssugurukul/",
-      "checked_at": "2026-12-22T07:40:40+00:00",
+      "checked_at": "2026-12-25T17:16:20+00:00",
       "previous_records_preserved": 3,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
@@ -27208,18 +27129,18 @@
       "ashram_id": "19",
       "slug": "farrukhabad",
       "source_url": "https://programs.vvmvp.org/ashrams/farrukhabad/",
-      "checked_at": "2026-12-22T07:40:40+00:00",
+      "checked_at": "2026-12-25T17:16:20+00:00",
       "previous_records_preserved": 2,
       "note": "The current embedded event list did not include this Ashram; existing records were retained."
     },
     "Amravati Ashram": {
       "status": "skipped_unsupported_source",
       "source_url": "https://register.vvmvp.org/ekam/index.php/public/campus/index/0128",
-      "checked_at": "2026-12-22T13:10:30+05:30",
+      "checked_at": "2026-12-25T22:46:11+05:30",
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     }
   },
-  "updated_at": "2026-12-22T07:40:40+00:00",
+  "updated_at": "2026-12-25T17:16:20+00:00",
   "source_snapshot": {
     "workbook": "Ashram_Programme_List_Dec_2026.xlsx",
     "workbook_public_records": 564,
