@@ -1699,12 +1699,12 @@
       if (/eternity process/.test(t)) return { category: "Eternity", label: "Eternity" };
       if (/shakti kriya/.test(t)) return { category: "Shakti Kriya", label: "Shakti Kriya" };
 
-      if (/ssy\s?-|sri sri yoga|yoga ttc|yoga teacher training|hatha yoga|lemurrian yoga|padmasadhana|spine\s?care yoga|face yoga/.test(t)) {
+      if (/\bssy\b|sri sri yoga|yoga ttc|yoga teacher training|hatha yoga|lemur{1,2}ian yoga|yoga deep[- ]dive|padmasadhana|spine\s?care yoga|face yoga/.test(t)) {
         const label = /face yoga/.test(t) ? "Face Yoga"
           : /spine\s?care/.test(t) ? "Spine Care Yoga"
           : /padmasadhana/.test(t) ? "Padmasadhana Training"
-          : /lemurrian/.test(t) ? "Lemurrian Yoga"
-          : /deep dive/.test(t) ? "Yoga Deep Dive"
+          : /lemur{1,2}ian/.test(t) ? "Lemurrian Yoga"
+          : /deep[- ]dive/.test(t) ? "Yoga Deep Dive"
           : /hatha yoga/.test(t) ? "Hatha Yoga"
           : /200h/.test(t) ? "200H Yoga TTC"
           : /300h/.test(t) ? "300H Yoga TTC"
@@ -2826,9 +2826,140 @@
         ? parsed : null;
     }
 
+    // The catalogue is the source of truth for programme names. Full names,
+    // distinctive short names and unique prefixes resolve to the same label.
+    // Prefix resolution is only attempted at the beginning of the query, so
+    // an arbitrary word in a city or teacher's name cannot become a course.
+    function matchCourseName(source, families) {
+      const candidates = new Map();
+      const normalize = value => clean(value).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      const add = (term, category, label = null, family = false) => {
+        term = normalize(term);
+        if (!term || term.length < 2) return;
+        const key = term + "|" + category + "|" + (label || "");
+        if (!candidates.has(key)) candidates.set(key, { term, category, label, family, words: term.split(" ") });
+      };
+      families.forEach(({ category, terms }) => terms.forEach(term => add(term, category, null, true)));
+      // The branded variants are derived systematically from the classified
+      // labels so future catalogue entries are searchable without new rules.
+      knownCourseSearchTerms.forEach(({ term, category, label }) => {
+        if (category === "Ashram Programmes") return;
+        add(term, category, label);
+        if (category === "Sri Sri Yoga Courses" && term !== "sri sri yoga") {
+          const short = term.replace(/^yoga\s+|\s+yoga$/g, "").replace(/\s+training$/, "");
+          const variants = new Set([term, short]);
+          if (/lemur{1,2}ian/.test(term)) {
+            variants.add("lemurian yoga"); variants.add("lemurrian yoga");
+            variants.add("lemurian"); variants.add("lemurrian");
+          }
+          if (/deep dive/.test(term)) variants.add("deep dive");
+          if (/spine care/.test(term)) variants.add("spine care");
+          variants.forEach(variant => {
+            if (!variant || variant === "yoga") return;
+            if (variant.length >= 4) add(variant, category, label);
+            add("sri sri yoga " + variant, category, label);
+            add("ssy " + variant, category, label);
+            if (!variant.startsWith("yoga ")) add("yoga " + variant, category, label);
+          });
+        }
+        if (category === "Advance Meditation Program" && term.endsWith(" amp") && term !== "amp") {
+          const short = term.slice(0, -4);
+          if (short.length >= 4) add(short, category, label);
+          add("amp " + short, category, label);
+          add(short + " advance meditation program", category, label);
+          add("advance meditation program " + short, category, label);
+          add("advance course " + short, category, label);
+          if (short === "busybee") {
+            add("busy bee amp", category, label); add("amp busy bee", category, label); add("busy bee", category, label);
+          }
+        }
+        if (category === "Intuition Process" && term !== "ip") {
+          const short = term.replace(/^ip\s+/, "");
+          add("intuition process " + short, category, label);
+          add("intuition program " + short, category, label);
+          add("intuition " + short, category, label);
+        }
+        if (category === "Happiness Program" && /\bhp\b/.test(term) && term !== "hp") {
+          const short = term.replace(/\bhp\b/g, "").trim();
+          add(short + " happiness program", category, label);
+          add("happiness program " + short, category, label);
+          add("happiness " + short, category, label);
+          add("hp " + short, category, label);
+        }
+        if (category === "DSN" && term === "dsn youth") add("dynamism for self and nation youth", category, label);
+        if (category === "VTP" && term === "rural vtp") add("vtp rural", category, label);
+      });
+      // Common programme aliases whose display labels differ from the text
+      // people normally type.  Keep precise filters even if a variant is
+      // currently absent from the feed.
+      const specifics = [
+        ["Sri Sri Yoga Courses", "Lemurrian Yoga", ["lemurian yoga", "lemurrian yoga", "lemurian", "lemurrian", "sri sri yoga lemurian yoga", "sri sri yoga lemurian", "ssy lemurian", "ssy lemurian yoga"]],
+        ["Sri Sri Yoga Courses", "Yoga Deep Dive", ["deep dive", "yoga deep dive", "sri sri yoga deep dive", "ssy deep dive", "ssy yoga deep dive"]],
+        ["Intuition Process", "IP Junior", ["ip junior", "intuition process junior", "intuition junior"]],
+        ["Intuition Process", "IP Kids", ["ip kids", "intuition process kids", "intuition kids"]],
+        ["Intuition Process", "IP Teens", ["ip teens", "intuition process teens", "intuition teens"]],
+        ["Intuition Process", "IP2", ["ip2", "ip 2", "intuition process 2"]],
+        ["Intuition Process", "Utkarsh", ["utkarsh", "utkarsh yoga", "uy"]],
+        ["Intuition Process", "Medha", ["medha", "medha yoga", "my"]],
+        ["Happiness Program", "Rural HP", ["rural hp", "rural happiness", "rural happiness program"]],
+        ["Wellness Program", "Quit Tobacco", ["quit tobacco", "quit smoking", "tobacco cessation"]]
+      ];
+      specifics.forEach(([category, label, terms]) => terms.forEach(term => add(term, category, label)));
+
+      const words = [...source.matchAll(/[a-z0-9]+/g)].map(m => ({ text: m[0], start: m.index, end: m.index + m[0].length }));
+      if (!words.length) return null;
+      const terms = [...candidates.values()];
+      const span = (term, i, n) => ({ ...term, start: words[i].start, end: words[i+n-1].end, length: words[i+n-1].end - words[i].start });
+      let exact = null;
+      for (const term of terms) {
+        for (let i = 0; i <= words.length - term.words.length; i++) {
+          if (!term.words.every((word,j) => word === words[i+j].text)) continue;
+          const hit = span(term, i, term.words.length);
+          // An exact family alias (AMP, Yoga, Happiness, etc.) should retain
+          // the broad family rather than accidentally becoming one variant.
+          if (!exact || hit.length > exact.length ||
+            (hit.length === exact.length && hit.family && !exact.family)) exact = hit;
+        }
+      }
+
+      const start = /^(?:upcoming|future)$/.test(words[0].text) ? 1 : 0;
+      if (start >= words.length) return exact;
+      const first = words[start].text;
+      const firstIsKnownCity = Object.prototype.hasOwnProperty.call(SEARCH_CITY_CENTRES, first) ||
+        citySuggestionIndex.some(item => item.city.toLowerCase() === first);
+      if (firstIsKnownCity && !exact) return null;
+      const hits = [];
+      for (const term of terms) {
+        let n = 0, abbreviated = false;
+        while (n < term.words.length && start+n < words.length) {
+          const typed = words[start+n].text, expected = term.words[n];
+          if (typed === expected) { n++; continue; }
+          if (typed.length >= (n ? 1 : 3) && expected.startsWith(typed)) {
+            n++; abbreviated = true;
+          }
+          break;
+        }
+        if (!n || (n === term.words.length && !abbreviated)) continue;
+        if (words[start].text.length < 3 && n === 1) continue;
+        const hit = span(term, start, n);
+        if (!exact || hit.length > exact.length) hits.push(hit);
+      }
+      if (!hits.length) return exact;
+      const max = Math.max(...hits.map(hit => hit.length));
+      const longest = hits.filter(hit => hit.length === max);
+      // Never guess between unrelated courses. A shared broad family can
+      // resolve an ambiguous prefix, otherwise wait for another character.
+      const categories = new Set(longest.map(hit => hit.category));
+      if (categories.size !== 1) return exact;
+      const family = longest.find(hit => hit.family);
+      if (family) return family;
+      const targets = new Set(longest.map(hit => hit.label));
+      return targets.size === 1 ? longest[0] : exact;
+    }
+
     function parseSmartCourseSearch(rawQuery) {
       // Keep "bhaiya" until teacher aliases are checked (e.g. "Kashi Bhaiya").
-      const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").replace(/\b(?:ji|didi)\b/g, " ").split(/\s+/).filter(Boolean).join(" ");
+      const raw = clean(rawQuery).toLowerCase().replace(/[,–—-]/g, " ").replace(/\b(?:ji|didi)\b/g, " ").split(/\s+/).filter(Boolean).join(" ");
       if (!raw) return null;
       // Common umbrella phrases mean all campuses, not a city or teacher.
       const isAshramSearch = /\bashram(?:am)?s?\b/i.test(raw);
@@ -2857,68 +2988,27 @@
       }
 
       const aliases = [
-        { category: "Advance Meditation Program", terms: ["advanced meditation program", "advance meditation program", "advanced meditation", "advance meditation", "advanced course", "advance course", "amp", "mp"] },
-        { category: "Happiness Program", terms: ["happiness program", "rural happiness program", "rural happiness", "happiness", "rural hp", "hp"] },
-        { category: "Sahaj Samadhi", terms: ["sahaj samadhi", "dhyana yoga", "sahaj"] },
-        { category: "DSN", terms: ["dsn"] },
+        { category: "Advance Meditation Program", terms: ["advanced meditation program", "advance meditation program", "advanced meditation programme", "advance meditation programme", "advanced meditation course", "advance meditation course", "advanced meditation", "advance meditation", "advanced course", "advance course", "amp", "mp"] },
+        { category: "Happiness Program", terms: ["happiness programme", "happiness program", "breath meditation workshop", "part 1 course", "basic course", "happiness", "bmw", "hp"] },
+        { category: "Sahaj Samadhi", terms: ["sahaj samadhi dhyan yoga", "sahaj samadhi dhyana yoga", "sahaj samadhi", "mantra meditation", "dhyana yoga", "dhyan yoga", "sahaj"] },
+        { category: "DSN", terms: ["dynamism for self and nation", "dsn"] },
         { category: "VTP", terms: ["vtp"] },
-        { category: "Intuition Process", terms: ["intuition process junior", "intuition process kids", "intuition process teens", "intuition process", "intution process", "intuition program", "intuition", "utkarsh yoga", "utkarsh", "ip junior", "ip kids", "ip teens", "ip2", "ip 2", "ip"] },
-        { category: "Kids Programs", terms: ["kids programs"] },
-        { category: "Intuition Process", terms: ["medha yoga", "medha"] },
-        { category: "Sri Sri Yoga Courses", terms: ["sri sri yoga deep dive", "ssy yoga deep dive", "ssy deep dive", "yoga deep dive", "deep dive", "sri sri yoga", "yoga ttc", "ssy"] },
-        { category: "SSSK", terms: ["sri sri sanskar", "sssk"] },
-        { category: "Blessings Program", terms: ["blessings program", "blessing program", "blessings course", "blessing course", "blessings", "blessing"] },
-        { category: "Wellness Program", terms: ["wellness program", "quit tobacco"] },
+        { category: "Intuition Process", terms: ["intuition process", "intution process", "intuition programme", "intuition program", "intuition course", "prajna yoga", "intuition", "ip"] },
+        { category: "Kids Programs", terms: ["kids programmes", "kids programs", "kids courses"] },
+        { category: "Sri Sri Yoga Courses", terms: ["sri sri yoga courses", "sri sri yoga", "yoga teacher training", "yoga ttc", "ssy", "yoga"] },
+        { category: "SSSK", terms: ["sri sri sanskar kendra", "sri sri sanskar", "sanskar kendra", "sssk"] },
+        { category: "Blessings Program", terms: ["blessings programme", "blessing programme", "blessings program", "blessing program", "blessings course", "blessing course", "blessings", "blessing"] },
+        { category: "Wellness Program", terms: ["wellness programme", "wellness program", "wellness"] },
         { category: "Eternity", terms: ["eternity process", "eternity"] },
         { category: "Shakti Kriya", terms: ["shakti kriya"] }
       ];
-
-      let category = null;
+      const selectedCourse = matchCourseName(remaining, aliases);
+      let category = selectedCourse?.category || null;
       let subtype = null;
-      let courseLabel = null;
-
-      // Recognise established multi-word aliases first (e.g. "Sahaj Samadhi").
-      // Then use labels derived from every classified catalogue record for
-      // course names not explicitly listed here (e.g. KYC, KYT, Hatha Yoga).
-      const courseTermSource = remaining;
-      let matchedAliasLength = 0;
-      for (const alias of aliases) {
-        const term = [...alias.terms].sort((x, y) => y.length - x.length).find(item =>
-          (" " + remaining + " ").includes(" " + item + " ")
-        );
-        if (term) {
-          category = alias.category;
-          matchedAliasLength = term.length;
-          if (category === "Sri Sri Yoga Courses" && /\bdeep dive\b/.test(term)) {
-            courseLabel = "Yoga Deep Dive";
-          }
-          if (category === "Intuition Process") {
-            subtype = /(?:ip\s*junior|intuition process junior)$/.test(term) ? "IP Junior"
-              : /(?:ip\s*kids|intuition process kids)$/.test(term) ? "IP Kids"
-              : /(?:ip\s*teens|intuition process teens)$/.test(term) ? "IP Teens"
-              : /^(ip2|ip\s*2)$/.test(term) ? "IP2"
-              : /^(utkarsh yoga|utkarsh)$/.test(term) ? "Utkarsh" : null;
-          }
-          remaining = remaining.replace(" " + term + " ", " ");
-          break;
-        }
-      }
-
-      {
-        const normalizedSource = courseTermSource.toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
-        const matchedCourseTerm = knownCourseSearchTerms.find(item =>
-          (" " + normalizedSource + " ").includes(" " + item.term + " ")
-        );
-        // A specific catalogue label may refine a broad alias only when it
-        // contains more information than the alias itself. Otherwise a generic
-        // query such as "AMP" would be narrowed to the plain "AMP" label and
-        // wrongly exclude variants such as "AMP BusyBee".
-        if (matchedCourseTerm && matchedCourseTerm.term.length > matchedAliasLength) {
-          category = matchedCourseTerm.category;
-          courseLabel = matchedCourseTerm.label;
-          const safeTerm = matchedCourseTerm.term.split(" ").join("\\s+");
-          remaining = courseTermSource.replace(new RegExp("\\b" + safeTerm + "\\b", "i"), " ");
-        }
+      let courseLabel = selectedCourse?.label || null;
+      if (selectedCourse) {
+        remaining = remaining.slice(0, selectedCourse.start) + " " + remaining.slice(selectedCourse.end);
+        remaining = remaining.replace(/\b(?:programmes?|programs?|courses?)\b/gi, " ");
       }
 
       let vacationOnly = false;
