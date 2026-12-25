@@ -854,20 +854,9 @@
     .ashram-campus-cluster-pill { width: 64px; height: 36px; box-sizing: border-box; border: 2px solid white; box-shadow: 0 0 0 1px #236b75, 0 2px 7px #173f4340; border-radius: 18px; background: #236b75; color: #fff; display: flex; align-items: center; justify-content: center; flex-direction: column; font: 700 11px/1.05 system-ui, sans-serif; }
     .ashram-campus-cluster-pill strong { font-size: 15px; }
     .ashram-campus-cluster-pill small { font-size: 9px; margin-top: 2px; }
-    .ashram-cluster-picker-popup .leaflet-popup-content-wrapper { padding: 0; border-radius: 15px; overflow: hidden; }
-    .ashram-cluster-picker-popup .leaflet-popup-content { margin: 0; width: min(310px, calc(100vw - 36px)) !important; max-width: min(310px, calc(100vw - 36px)) !important; max-height: none !important; overflow: visible !important; }
-    .ashram-cluster-picker { background: #f4f5ef; color: #24473c; }
-    .ashram-cluster-picker h3 { margin: 0; padding: 13px 38px 11px 13px; background: #245344; color: #fff; font-size: 15px; }
-    .ashram-cluster-picker-popup a.leaflet-popup-close-button { color: #fff; top: 3px; right: 5px; }
-    .ashram-cluster-picker-list { display: grid; gap: 5px; padding: 8px; max-height: min(43dvh, 350px); overflow-y: auto; overscroll-behavior: contain; }
-    .ashram-cluster-picker-option { width: 100%; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 7px 10px; font: inherit; text-align: left; border: 1px solid #dfe6d9; border-radius: 9px; background: #fff; color: #24473c; cursor: pointer; }
-    .ashram-cluster-picker-option:focus-visible { outline: 2px solid #236b75; outline-offset: -2px; }
-    .ashram-cluster-picker-option .ashram-map-marker-pin { flex: 0 0 25px; width: 25px; height: 25px; margin: 0; border-width: 2px; pointer-events: none; }
-    .ashram-cluster-picker-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-    .ashram-cluster-picker-copy strong, .ashram-cluster-picker-copy small { display: block; line-height: 1.3; }
-    .ashram-cluster-picker-copy strong { font-size: 12.5px; }
-    .ashram-cluster-picker-copy small { font-size: 11px; color: #65766c; }
-    .ashram-cluster-picker-arrow { color: #35745e; font-size: 19px; }
+    .ashram-campus-cluster.ashram-cluster-expanded { opacity: 0 !important; pointer-events: none !important; }
+    .ashram-expanded-campus .ashram-overview-name { max-width: 104px; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+    .ashram-expanded-campus .ashram-overview-count { display: block; }
     .ashram-programme-popup .leaflet-popup-content-wrapper {
       padding: 0; border-radius: 20px; overflow: hidden;
       box-shadow: 0 12px 38px rgba(21,42,37,.22);
@@ -1492,7 +1481,7 @@
     let activeAshramMapMarkers = new Set();
     let activeAshramMapMarkersAreDirect = false;
     let ashramOverviewCluster;
-    let ashramClusterPopup = null;
+    let expandedAshramCluster = null;
     const ashramMarkerCache = new Map();
     let lastRenderedSearchTerm = null;
 	let searchTrackTimer = null;
@@ -1653,6 +1642,8 @@
         spiderfyOnMaxZoom: false,
         zoomToBoundsOnClick: false,
         animate: false,
+        spiderfyShapePositions: getAshramExpansionPositions,
+        spiderLegPolylineOptions: { weight: 1.3, color: "#236b75", opacity: .65 },
         iconCreateFunction: cluster => {
           const count = cluster.getChildCount();
           return L.divIcon({ className: "ashram-campus-cluster",
@@ -1661,7 +1652,20 @@
         }
       });
       map.addLayer(ashramOverviewCluster);
-      ashramOverviewCluster.on("clusterclick", openAshramClusterPicker);
+      ashramOverviewCluster.on("clusterclick", event => {
+        map.closePopup();
+        event.layer.spiderfy();
+      });
+      ashramOverviewCluster.on("spiderfied", event => {
+        expandedAshramCluster = event.cluster;
+        event.cluster.getElement()?.classList.add("ashram-cluster-expanded");
+        event.markers.forEach(marker => marker.getElement()?.classList.add("ashram-expanded-campus"));
+      });
+      ashramOverviewCluster.on("unspiderfied", event => {
+        event.cluster.getElement()?.classList.remove("ashram-cluster-expanded");
+        event.markers.forEach(marker => marker.getElement()?.classList.remove("ashram-expanded-campus"));
+        if (expandedAshramCluster === event.cluster) expandedAshramCluster = null;
+      });
       const updateOverviewDetail = () => map.getContainer().classList.toggle("ashram-overview-detail", map.getZoom() >= 8);
       map.on("zoomend", updateOverviewDetail);
       updateOverviewDetail();
@@ -2529,49 +2533,32 @@
       };
     }
 
-    // Select any campus in the tapped cluster directly, including descendants
-    // of nested clusters. No successive zoom actions or spiderfying required.
-    function openAshramClusterPicker(event) {
-      const cluster = event.layer;
-      const campuses = cluster.getAllChildMarkers()
-        .filter(marker => activeAshramMapMarkers.has(marker) && marker.ashramEntries?.length)
-        .sort((a, b) => getAshramDisplayName(a.ashramName).localeCompare(getAshramDisplayName(b.ashramName)));
-      if (!campuses.length) return;
-      const panel = document.createElement("div");
-      panel.className = "ashram-cluster-picker";
-      const heading = document.createElement("h3");
-      heading.textContent = campuses.length + (campuses.length === 1 ? " Ashram" : " Ashrams");
-      const list = document.createElement("div");
-      list.className = "ashram-cluster-picker-list";
-      campuses.forEach(marker => {
-        const count = marker.ashramEntries.length;
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "ashram-cluster-picker-option";
-        const name = getAshramDisplayName(marker.ashramName);
-        button.innerHTML = '<span class="ashram-map-marker-pin" aria-hidden="true"></span><span class="ashram-cluster-picker-copy"><strong>' +
-          escapeHtml(name) + '</strong><small>' + count + (count === 1 ? ' course' : ' courses') +
-          '</small></span><span class="ashram-cluster-picker-arrow" aria-hidden="true">›</span>';
-        button.addEventListener("click", () => {
-          if (!activeAshramMapMarkers.has(marker) || !marker.ashramEntries?.length) return;
-          map.closePopup(ashramClusterPopup);
-          // Open the existing course panel at the selected campus's real
-          // coordinates even when its marker is still represented by a cluster.
-          ashramClusterPopup = L.popup(getAshramProgrammePopupOptions())
-            .setLatLng(marker.getLatLng())
-            .setContent(createAshramProgrammePanel(marker.ashramName, marker.ashramEntries))
-            .openOn(map);
-          trackEvent("ashram_programmes_open", { ashram_name: marker.ashramName, programme_count: marker.ashramEntries.length });
-        });
-        list.appendChild(button);
+    // Expand all descendants of the tapped cluster into a compact map grid.
+    // Leaflet draws leader lines to their true positions and restores each
+    // marker on map click, zoom or filter change. No nested zooms or list.
+    function getAshramExpansionPositions(count, centre) {
+      const size = map.getSize();
+      const point = map.layerPointToContainerPoint(centre);
+      const panel = document.querySelector(".top-panel");
+      const mapRect = map.getContainer().getBoundingClientRect();
+      const panelTop = panel ? panel.getBoundingClientRect().top - mapRect.top : size.y;
+      const availableBottom = Math.min(size.y, panelTop > 0 ? panelTop : size.y);
+      const dx = 116, dy = 70;
+      const xMargin = 58, yTop = 22, yBottom = Math.max(yTop, availableBottom - 60);
+      const columns = Math.max(1, Math.min(count, 3, 1 + Math.floor((size.x - 2 * xMargin) / dx)));
+      const rows = Math.ceil(count / columns);
+      const fullWidth = (columns - 1) * dx;
+      const height = (rows - 1) * dy;
+      const clamp = (value, min, max) => max < min ? (min + max) / 2 : Math.max(min, Math.min(max, value));
+      const centreX = clamp(point.x, xMargin + fullWidth / 2, size.x - xMargin - fullWidth / 2);
+      const startY = clamp(point.y - height / 2, yTop, yBottom - height);
+      return Array.from({length: count}, (_, i) => {
+        const row = Math.floor(i / columns);
+        const inRow = Math.min(columns, count - row * columns);
+        const x = centreX + (i % columns - (inRow - 1) / 2) * dx;
+        const y = startY + row * dy;
+        return map.containerPointToLayerPoint(L.point(x, y));
       });
-      panel.append(heading, list);
-      L.DomEvent.disableClickPropagation(panel);
-      L.DomEvent.disableScrollPropagation(list);
-      ashramClusterPopup = L.popup({
-        className: "ashram-cluster-picker-popup", maxWidth: 310, autoPan: true,
-        autoPanPaddingTopLeft: [16, 20], autoPanPaddingBottomRight: [16, 180]
-      }).setLatLng(cluster.getLatLng()).setContent(panel).openOn(map);
     }
 
     function getAshramMarkerIcon(ashramName, count, compact = false, overview = false) {
@@ -4085,9 +4072,10 @@
       clearBtn.classList.toggle("show", !!searchTerm);
       if (filterKey === lastRenderedSearchTerm) return;
       lastRenderedSearchTerm = filterKey;
-      if (ashramClusterPopup) {
-        map.closePopup(ashramClusterPopup);
-        ashramClusterPopup = null;
+      if (expandedAshramCluster) {
+        map.closePopup();
+        expandedAshramCluster.unspiderfy();
+        expandedAshramCluster = null;
       }
 
       let shown = 0;
