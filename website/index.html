@@ -1434,6 +1434,7 @@
 
       map.on("zoomend moveend", scheduleCourseLabelLayout);
       map.on("zoomend", layoutRishikeshAshramMarkers);
+      map.on("zoomend", layoutSouthAshramMarkers);
     }
 
     function startLiveLocation() {
@@ -2212,24 +2213,40 @@
       return marker;
     }
 
+    function getAshramBadgeLayoutItem(key) {
+      const marker = ashramMarkerCache.get(key);
+      if (!marker || !activeAshramMapMarkers.has(marker)) return null;
+      const stack = marker.getElement()?.querySelector(".ashram-map-marker-stack");
+      if (!stack) return null;
+      const bubble = stack.querySelector(".ashram-map-marker-bubble");
+      const pin = stack.querySelector(".ashram-map-marker-pin");
+      const leader = stack.querySelector(".ashram-map-marker-leader");
+      stack.style.transform = "";
+      bubble.style.transform = "";
+      bubble.classList.remove("ashram-map-marker-bubble--offset");
+      leader.style.display = "";
+      return { bubble, pin, leader, point: map.latLngToLayerPoint(marker.getLatLng()) };
+    }
+
+    function offsetAshramBadgeLabel(item, x, y = 0, side = "") {
+      item.bubble.style.transform = y ? `translate(${x}px, ${y}px)` : `translateX(${x}px)`;
+      item.bubble.classList.add("ashram-map-marker-bubble--offset");
+      const startX = item.pin.offsetLeft + item.pin.offsetWidth / 2;
+      const startY = item.pin.offsetTop + item.pin.offsetHeight / 2;
+      const endX = item.bubble.offsetLeft + (side === "left" ? item.bubble.offsetWidth : side === "right" ? 0 : item.bubble.offsetWidth / 2) + x;
+      const endY = item.bubble.offsetTop + (side ? item.bubble.offsetHeight / 2 : item.bubble.offsetHeight) + y;
+      const dx = endX - startX, dy = endY - startY;
+      Object.assign(item.leader.style, {
+        display: "block", left: startX + "px", top: startY + "px",
+        width: Math.hypot(dx, dy) + "px",
+        transform: `rotate(${Math.atan2(dy, dx)}rad)`
+      });
+    }
+
     // Separate the labels of neighbouring campuses, not their geographic pins.
     // Leader lines show where each shifted label belongs.
     function layoutRishikeshAshramMarkers() {
-      const getItem = key => {
-        const marker = ashramMarkerCache.get(key);
-        if (!marker || !activeAshramMapMarkers.has(marker)) return null;
-        const stack = marker.getElement()?.querySelector(".ashram-map-marker-stack");
-        if (!stack) return null;
-        const bubble = stack.querySelector(".ashram-map-marker-bubble");
-        const pin = stack.querySelector(".ashram-map-marker-pin");
-        const leader = stack.querySelector(".ashram-map-marker-leader");
-        stack.style.transform = "";
-        bubble.style.transform = "";
-        bubble.classList.remove("ashram-map-marker-bubble--offset");
-        leader.style.display = "";
-        return { bubble, pin, leader, point: map.latLngToLayerPoint(marker.getLatLng()) };
-      };
-      const pair = [getItem("rishikesh ashram"), getItem("ved niketan rishikesh")];
+      const pair = [getAshramBadgeLayoutItem("rishikesh ashram"), getAshramBadgeLayoutItem("ved niketan rishikesh")];
       if (pair.some(item => !item)) return;
       const [left, right] = pair.sort((a, b) => a.point.x - b.point.x);
       if (Math.abs(left.point.y - right.point.y) >= 78) return;
@@ -2240,29 +2257,71 @@
       let leftShift = -shift, rightShift = shift;
       // If Tehri is directly between the nearby labels, leave room for its
       // original label as well, while keeping every photo at its true point.
-      const tehri = getItem("tehri ashram");
+      const tehri = getAshramBadgeLayoutItem("tehri ashram");
       if (tehri && Math.abs(tehri.point.y - left.point.y) < 44 &&
           Math.abs(tehri.point.y - right.point.y) < 44 &&
           tehri.point.x >= left.point.x - 36 && tehri.point.x <= right.point.x + 36) {
         leftShift = Math.min(leftShift, tehri.point.x - left.point.x - (width(tehri) + width(left)) / 2 - 8);
         rightShift = Math.max(rightShift, tehri.point.x - right.point.x + (width(tehri) + width(right)) / 2 + 8);
       }
-      const offsetLabel = (item, x) => {
-        item.bubble.style.transform = `translateX(${x}px)`;
-        item.bubble.classList.add("ashram-map-marker-bubble--offset");
-        const startX = item.pin.offsetLeft + item.pin.offsetWidth / 2;
-        const startY = item.pin.offsetTop + item.pin.offsetHeight / 2;
-        const endX = item.bubble.offsetLeft + item.bubble.offsetWidth / 2 + x;
-        const endY = item.bubble.offsetTop + item.bubble.offsetHeight;
-        const dx = endX - startX, dy = endY - startY;
-        Object.assign(item.leader.style, {
-          display: "block", left: startX + "px", top: startY + "px",
-          width: Math.hypot(dx, dy) + "px",
-          transform: `rotate(${Math.atan2(dy, dx)}rad)`
-        });
+      offsetAshramBadgeLabel(left, leftShift);
+      offsetAshramBadgeLabel(right, rightShift);
+    }
+
+    // At wide zooms, fan out congested southern labels into two aligned
+    // columns over the surrounding sea. Never shift the actual VM pins.
+    function layoutSouthAshramMarkers() {
+      const campuses = [
+        ["bangalore ashram", "right"], ["mysore ashram", "right"],
+        ["moodadi ashram", "left"], ["kalady ashram", "right"],
+        ["kollam ashram", "left"], ["trivandrum ashram", "left"]
+      ];
+      const items = campuses.map(([key, side]) => {
+        const item = getAshramBadgeLayoutItem(key);
+        if (!item) return null;
+        const rect = item.bubble.getBoundingClientRect(), pinRect = item.pin.getBoundingClientRect();
+        return { ...item, side, rect, pinRect,
+          cx: pinRect.left + pinRect.width / 2, cy: pinRect.top + pinRect.height / 2 };
+      }).filter(Boolean);
+      const overlaps = (a, b) => {
+        const w = Math.max(a.rect.width, a.pinRect.width) / 2 + Math.max(b.rect.width, b.pinRect.width) / 2 + 6;
+        return Math.abs(a.cx - b.cx) < w &&
+          a.rect.top < b.pinRect.bottom + 6 && b.rect.top < a.pinRect.bottom + 6;
       };
-      offsetLabel(left, leftShift);
-      offsetLabel(right, rightShift);
+      const remaining = new Set(items);
+      while (remaining.size) {
+        const group = [remaining.values().next().value];
+        remaining.delete(group[0]);
+        for (let i = 0; i < group.length; i++) {
+          for (const item of remaining) {
+            if (overlaps(group[i], item)) { group.push(item); remaining.delete(item); }
+          }
+        }
+        if (group.length < 2) continue;
+        // If a small group has both campuses assigned to one shore, split it.
+        if (group.every(item => item.side === group[0].side)) {
+          group.sort((a, b) => a.cy - b.cy).forEach((item, i) => { item.side = i % 2 ? "right" : "left"; });
+        }
+        const leftEdge = Math.min(...group.map(item => item.pinRect.left)) - 14;
+        const rightEdge = Math.max(...group.map(item => item.pinRect.right)) + 14;
+        for (const side of ["left", "right"]) {
+          const column = group.filter(item => item.side === side).sort((a, b) => a.cy - b.cy);
+          if (!column.length) continue;
+          const tops = [];
+          for (const item of column) {
+            const ideal = item.cy - item.rect.height / 2;
+            const previous = tops.length - 1;
+            tops.push(previous < 0 ? ideal : Math.max(ideal, tops[previous] + column[previous].rect.height + 8));
+          }
+          // Recenter packed labels so they stay close to the original pins.
+          const drift = tops.reduce((sum, top, i) => sum + top - (column[i].cy - column[i].rect.height / 2), 0) / column.length;
+          column.forEach((item, i) => {
+            const x = side === "left" ? leftEdge - item.rect.right : rightEdge - item.rect.left;
+            const y = tops[i] - drift - item.rect.top;
+            offsetAshramBadgeLabel(item, x, y, side);
+          });
+        }
+      }
     }
 
     function buildMarkerCache() {
@@ -3583,6 +3642,7 @@
       activeAshramMapMarkers = nextAshramMarkers;
       activeAshramMapMarkersAreDirect = showAshramMarkersDirectly;
       layoutRishikeshAshramMarkers();
+      layoutSouthAshramMarkers();
 
       scheduleCourseLabelLayout();
       document.getElementById("stats").textContent = usedNearbyFallback
