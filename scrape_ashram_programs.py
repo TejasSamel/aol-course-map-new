@@ -161,13 +161,22 @@ def scrape_kailash_linktree(session, target, now):
     for heading in headings:
         heading_text = " ".join(heading.get_text(" ", strip=True).split())
         registration = None
+        accommodation_url = ""
         for node in heading.find_all_next(["a", "h2", "h3", "h4"]):
             if node.name != "a":
                 break
             label = " ".join(node.get_text(" ", strip=True).split())
-            if "program registration" in label.casefold():
-                registration = (label, node.get("href", "").strip())
-                break
+            href = node.get("href", "").strip()
+            # Pair links only within the same programme heading. Linktree
+            # occasionally contains misspellings of "registration".
+            if re.search(r"\bprogram\s+(?:registration|regsitration|regsitation)\b", label, re.I):
+                if registration is None:
+                    registration = (label, href)
+                else:
+                    break
+            elif registration and not accommodation_url and re.search(r"\baccommodation\b", label, re.I):
+                if re.fullmatch(r"https://(?:www\.)?vvki-programs\.org/\d+(?:/[^\s?#]*)?(?:[?#][^\s]*)?", href, re.I):
+                    accommodation_url = href
         if not registration:
             continue
         label, url = registration
@@ -180,6 +189,11 @@ def scrape_kailash_linktree(session, target, now):
         if not match:
             raise ValueError(f"Could not derive stable registration ID from {url}")
         event_id = match.group(1)
+        # The official booking URLs use the same event ID as registration.
+        # Discard a mispaired accommodation link instead of sending people to
+        # the wrong retreat booking.
+        if accommodation_url and not re.match(r"https://(?:www\.)?vvki-programs\.org/" + re.escape(event_id) + r"(?:[/?#]|$)", accommodation_url, re.I):
+            accommodation_url = ""
         record_id = f"linktree:kailashashram:{event_id}"
         if record_id in seen:
             continue
@@ -225,6 +239,7 @@ def scrape_kailash_linktree(session, target, now):
             "registration_status": "active",
             "registration_link": url,
             "registration_url": url,
+            "accommodation_url": accommodation_url,
             "source_url": target["programs_url"],
             "ashram_page_url": target["programs_url"],
             "program_code": "AMP" if "amp" in lower_title else "",

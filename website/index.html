@@ -958,6 +958,11 @@
       text-align: center; box-shadow: 0 2px 5px rgba(36,91,74,.15);
     }
     .ashram-course-action:not(.disabled):hover { background: #1c4e3e; }
+    .ashram-course-action.ashram-course-accommodation {
+      color: #295b4b !important; background: #f4f1e6; border: 1px solid #c1cdbf;
+      box-shadow: none; font-size: 11.5px;
+    }
+    .ashram-course-action.ashram-course-accommodation:hover { background: #e7eee3; }
     .ashram-course-action:focus-visible { outline: 2px solid #b58030; outline-offset: 2px; }
     .ashram-course-action.disabled { background: #e9edf0; color: #52616b !important; box-shadow: none; }
     @media (max-width: 700px) {
@@ -2316,6 +2321,34 @@
 
     // Only accept normal web links. Missing links can use an official campus
     // programme page, but must never be presented as a direct Register link.
+    function isKailashAshramCourse(course) {
+      return !!course.is_ashram_programme &&
+        clean(course.ashram_registry_name || course.ashram_name).split(",")[0].toLowerCase() === "kailash ashram";
+    }
+
+    // These event IDs had a matched individual Accommodation Link on the
+    // official Kailash Linktree on 25 December 2026. Future refreshes carry
+    // the exact accommodation_url from the same programme heading.
+    const KAILASH_VERIFIED_ACCOMMODATION_IDS = new Set(["1052999","1054756","1045278","1083558","1073805","1070303","1078844","1070073","1070078","1070084","1070089","1070090","1072692","1070086","1070098","1070099","1082760","1083219","1083263"]);
+    function getKailashCourseLinks(course) {
+      const officialPage = "https://linktr.ee/KailashAshram";
+      const eventId = clean(course.event_id);
+      const registration = clean(course.register_url);
+      const registrationMatch = /^https:\/\/(?:www\.)?aolt\.in\/(\d+)(?:\/[^\s?#]*)?(?:[?#][^\s]*)?$/i.exec(registration);
+      const validRegister = registrationMatch && registrationMatch[1] === eventId ? registration : "";
+      const published = clean(course.accommodation_url);
+      const matchAccommodation = /^https:\/\/(?:www\.)?vvki-programs\.org\/(\d+)(?:\/[^\s?#]*)?(?:[?#][^\s]*)?$/i.exec(published);
+      const directAccommodation = matchAccommodation && matchAccommodation[1] === eventId
+        ? published
+        : KAILASH_VERIFIED_ACCOMMODATION_IDS.has(eventId)
+          ? "https://vvki-programs.org/" + eventId : "";
+      return {
+        registration: validRegister,
+        accommodation: directAccommodation || officialPage,
+        directAccommodation: !!directAccommodation
+      };
+    }
+
     function getAshramCourseAction(course) {
       const safeWebUrl = value => {
         try {
@@ -2329,8 +2362,9 @@
         "siliguri ashram": "https://www.artofliving.org/in-en/yoga-meditation-centers/siliguri"
       };
       const fallback = safeWebUrl(officialPages[campus] || course.ashram_programs_url);
-      if (/kailash|dharamshala|vvki|gujrehra|gopalpur/i.test([course.ashram_name, course.address, course.city].map(clean).join(" "))) {
-        return { url: "https://linktr.ee/KailashAshram", label: "More details" };
+      if (isKailashAshramCourse(course)) {
+        const links = getKailashCourseLinks(course);
+        return links.registration ? { url: links.registration, label: "Register" } : { url: "https://linktr.ee/KailashAshram", label: "More details" };
       }
       const direct = safeWebUrl(course.register_url);
       const campusPage = safeWebUrl(course.ashram_programs_url);
@@ -2384,9 +2418,18 @@
         const languages = clean(course.language)
           ? '<div class="ashram-course-meta">Language: ' + escapeHtml(course.language) + '</div>' : "";
         const { url: actionUrl, label: actionLabel } = getAshramCourseAction(course);
-        const action = actionUrl
+        let action = actionUrl
           ? '<a class="ashram-course-action" href="' + escapeHtml(actionUrl) + '" target="_blank" rel="noopener noreferrer">' + actionLabel + '</a>'
           : '<span class="ashram-course-action disabled">Details unavailable</span>';
+        if (isKailashAshramCourse(course)) {
+          const links = getKailashCourseLinks(course);
+          action = (links.registration
+            ? '<a class="ashram-course-action" href="' + escapeHtml(links.registration) + '" target="_blank" rel="noopener noreferrer">Register</a>'
+            : '<span class="ashram-course-action disabled">Register unavailable</span>') +
+            '<a class="ashram-course-action ashram-course-accommodation" href="' + escapeHtml(links.accommodation) +
+            '" title="' + (links.directAccommodation ? 'Open programme accommodation booking' : 'Check current accommodation options on Kailash Ashram Linktree') +
+            '" target="_blank" rel="noopener noreferrer">Accommodation' + (links.directAccommodation ? '' : ' (Linktree)') + '</a>';
+        }
         const accent = getCourseMarkerColor(course);
         return divider + '<article class="ashram-course-item" style="--ashram-course-accent:' + escapeHtml(accent) + '">' +
           '<div class="ashram-course-title">' + title + '</div>' +
@@ -4341,6 +4384,7 @@
           phone: clean(record.contact),
           register_url: clean(record.registration_link || record.registration_url || record.register_url),
           ashram_programs_url: clean(ashram.programs_url),
+          accommodation_url: clean(record.accommodation_url),
           final_map_latitude: ashram.latitude,
           final_map_longitude: ashram.longitude,
           course_fee: "",
