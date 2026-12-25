@@ -4153,7 +4153,11 @@
         ? `${shown} courses (including nearby, within ${clean(searchLocations[0]).toLowerCase() === "dharamshala" ? 50 : ["turbhe","ghansoli","vashi","koparkhairane","airoli","sanpada","nerul","belapur","seawoods","juinagar"].includes(clean(searchLocations[0]).toLowerCase()) ? 10 : 50} km)`
         : `${shown} of ${selectableCourseCount} programmes`;
       renderEmptySearchAlternatives(shown, rawSearch, smartSearch);
-      if (smartSearch?.ashramCampus && visibleLatLngs.length === 1) {
+      if (ashramOnly && visibleLatLngs.length > 1) {
+        // Nationwide Ashram mode uses the same camera as the regular India overview.
+        map.stop();
+        fitIndiaOverview();
+      } else if (smartSearch?.ashramCampus && visibleLatLngs.length === 1) {
         map.setView(visibleLatLngs[0], 14, { animate: false });
       } else if ((searchTerm || smartSearch) && visibleLatLngs.length > 1) {
         map.stop();
