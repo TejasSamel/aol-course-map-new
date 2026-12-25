@@ -709,6 +709,9 @@
       color: #203f52; box-shadow: 0 3px 10px rgba(18,47,63,.20);
       line-height: 1.12; white-space: nowrap; text-align: center;
     }
+    .ashram-map-marker-bubble--compact {
+      min-width: 0; padding: 5px 7px 6px;
+    }
     .ashram-map-marker-bubble::after {
       content: ""; position: absolute; left: 50%; bottom: -6px;
       width: 9px; height: 9px; background: #fff;
@@ -2172,13 +2175,17 @@
         '<div class="ashram-panel-list">' + groupHtml + '</div></div>';
     }
 
-    function getAshramMarkerIcon(ashramName, count) {
+    function getAshramMarkerIcon(ashramName, count, compact = false) {
       const programmeLabel = count === 1 ? "1 course" : count + " courses";
-      const label = clean(ashramName) || "Ashram";
+      const fullLabel = clean(ashramName) || "Ashram";
+      const label = compact
+        ? (fullLabel.replace(/\bashram\b/gi, "").replace(/\s+/g, " ").trim() || fullLabel)
+        : fullLabel;
       return L.divIcon({
         className: "ashram-map-marker-wrap",
         html: '<span class="ashram-map-marker-stack">' +
-          '<span class="ashram-map-marker-bubble"><strong>' + escapeHtml(label) + '</strong>' +
+          '<span class="ashram-map-marker-bubble' + (compact ? ' ashram-map-marker-bubble--compact' : '') +
+          '" title="' + escapeHtml(fullLabel + " · " + programmeLabel) + '"><strong>' + escapeHtml(label) + '</strong>' +
           '<small>' + escapeHtml(programmeLabel) + '</small></span>' +
           '<span class="ashram-map-marker-pin" aria-hidden="true"></span></span>',
         iconSize: [190, 78],
@@ -2186,12 +2193,12 @@
       });
     }
 
-    function getOrCreateAshramMarker(key, ashramName, entries) {
+    function getOrCreateAshramMarker(key, ashramName, entries, compact = false) {
       let marker = ashramMarkerCache.get(key);
       if (!marker) {
         const first = entries[0];
         marker = L.marker([first.lat, first.lng], {
-          icon: getAshramMarkerIcon(ashramName, entries.length),
+          icon: getAshramMarkerIcon(ashramName, entries.length, compact),
           zIndexOffset: 300
         });
         marker.bindPopup(() => createAshramProgrammePanel(ashramName, marker.ashramEntries || []), {
@@ -2212,7 +2219,7 @@
         ashramMarkerCache.set(key, marker);
       }
       marker.ashramEntries = entries;
-      marker.setIcon(getAshramMarkerIcon(ashramName, entries.length));
+      marker.setIcon(getAshramMarkerIcon(ashramName, entries.length, compact));
       // Always retain a live popup callback, including after dropdown changes
       // or a search while the popup is closed.
       marker.setPopupContent(() => createAshramProgrammePanel(ashramName, marker.ashramEntries || []));
@@ -3498,10 +3505,16 @@
       activeMapMarkers = nextMarkerSet;
 
       const nextAshramMarkers = new Set();
+      // Shorten labels only for nationwide Ashram searches, not a specific
+      // city, state, campus, pincode or nearby search.
+      const compactAshramLabels = !!smartSearch?.isAshramSearch &&
+        !smartSearch.ashramCampus && !smartSearch.ashramState && !smartSearch.state &&
+        !smartSearch.pincode && !smartSearch.isNearMe && !searchLocations.length &&
+        ashramGroups.size > 1;
       // Show standalone Ashram markers only during a search.
       if (searchTerm) {
         ashramGroups.forEach((group, key) => {
-          const marker = getOrCreateAshramMarker(key, group.name, group.entries);
+          const marker = getOrCreateAshramMarker(key, group.name, group.entries, compactAshramLabels);
           nextAshramMarkers.add(marker);
         });
       }
