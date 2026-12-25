@@ -726,33 +726,13 @@
     .ashram-map-marker-bubble small {
       color: #647783; font-size: 10px; font-weight: 650;
     }
+    /* Vishalakshi Mantap photograph, Bihar Mahotsav / Art of Living International Center. Source: https://biharmahotsav.com/ */
     .ashram-map-marker-pin {
       box-sizing: border-box; position: relative; margin-top: 1px;
       flex: 0 0 auto; width: 32px; height: 32px;
-      border: 2px solid #fff; border-radius: 50%;
-      background: #215c55;
-      box-shadow: 0 0 0 1.5px #236b75, 0 3px 7px rgba(18,47,63,.32);
-    }
-    /* Small original Vishalakshi Mantap silhouette: lotus-like stepped roof,
-       central finial, gold cornices and an ivory pillared base. */
-    .ashram-map-marker-pin::before {
-      content: ""; position: absolute; width: 24px; height: 24px;
-      left: 2px; top: 2px; pointer-events: none;
-      background: linear-gradient(to bottom,
-        #f7d185 0 17%, #fff6dd 17% 34%, #d5b477 34% 40%,
-        #fff6dd 40% 54%, #d5b477 54% 60%, #fff6dd 60% 73%,
-        #d5b477 73% 79%, #fff6dd 79% 94%, #e8bd70 94% 100%);
-      clip-path: polygon(50% 0, 57% 15%, 62% 20%, 67% 20%, 75% 34%,
-        80% 34%, 87% 54%, 93% 54%, 100% 73%, 94% 73%, 94% 94%,
-        100% 94%, 100% 100%, 0 100%, 0 94%, 6% 94%, 6% 73%,
-        0 73%, 7% 54%, 13% 54%, 20% 34%, 25% 34%, 33% 20%,
-        38% 20%, 43% 15%);
-    }
-    .ashram-map-marker-pin::after {
-      content: ""; position: absolute; left: 5px; right: 5px; bottom: 4px;
-      height: 5px; pointer-events: none;
-      background: repeating-linear-gradient(90deg, #215c55 0 2px,
-        transparent 2px 5px);
+      border: 3px solid #fff; border-radius: 50%;
+      background: #fff url("data:image/jpeg;base64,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") center / cover no-repeat;
+      box-shadow: 0 0 0 1px #236b75, 0 3px 7px rgba(18,47,63,.32);
     }
     .ashram-map-marker-wrap {
       pointer-events: none !important;
