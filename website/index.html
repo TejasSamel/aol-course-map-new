@@ -2616,8 +2616,13 @@
       // Keep "bhaiya" until teacher aliases are checked (e.g. "Kashi Bhaiya").
       const raw = clean(rawQuery).toLowerCase().replace(/[,-]/g, " ").replace(/\b(?:ji|didi)\b/g, " ").split(/\s+/).filter(Boolean).join(" ");
       if (!raw) return null;
-      // A bare Ashram query is a campus-wide search, not a teacher name.
-      if (/^ashram(?:am)?s?$/.test(raw)) return { isAshramSearch: true, locations: [], location: "" };
+      // Common umbrella phrases mean all campuses, not a city or teacher.
+      const isAshramSearch = /\bashram(?:am)?s?\b/i.test(raw);
+      const genericAshramQuery = raw.replace(/\b(?:all|the|art of living|aol|courses?|program(?:me)?s?|in india|across india)\b/gi, " ")
+        .replace(/\s+/g, " ").trim();
+      if (isAshramSearch && /^ashram(?:am)?s?$/.test(genericAshramQuery)) {
+        return { isAshramSearch: true, locations: [], location: "" };
+      }
 
       let remaining = " " + raw + " ";
       let durationDays = null;
@@ -2750,8 +2755,11 @@
         const campusPattern = new RegExp("\\b" + matchedAshram.term.trim().split(/\s+/).map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*") + "\\b", "i");
         remaining = remaining.replace(campusPattern, " ");
       }
-      // Reserve the generic Ashram term before teacher-name matching.
-      remaining = remaining.replace(/\bashram(?:am)?s?\b/gi, " ");
+      // Reserve Ashram and its generic organisation/quantity words before
+      // teacher matching, including combined queries such as "AMP in all ashrams".
+      if (isAshramSearch) {
+        remaining = remaining.replace(/\b(?:ashram(?:am)?s?|art of living|aol|all|the|in india|across india)\b/gi, " ");
+      }
 
       let teacher = "";
       let teacherAll = [];
@@ -2983,7 +2991,6 @@
 
       // An explicit Ashram query means the Ashram itself, not every course
       // in the surrounding city. Keep this intent for the marker filter below.
-      const isAshramSearch = /\bashram(?:am)?s?\b/i.test(raw);
       const ashramStateNames = [
         "andhra pradesh","arunachal pradesh","assam","bihar","chhattisgarh",
         "goa","gujarat","haryana","himachal pradesh","jharkhand","karnataka",
