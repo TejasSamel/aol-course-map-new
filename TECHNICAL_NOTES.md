@@ -147,3 +147,7 @@ These notes supersede older conflicting statements in this file:
 - Linktree records use `record_id` values prefixed with `linktree:kailashashram:` and are merged into the separate Ashram dataset. A successful run replaces only this adapter's records; failures preserve the prior snapshot.
 - The index workflow is scheduled daily at 02:30 UTC (08:00 IST) and manually supports `--all`. It does not run the regular course refresh.
 - First live run extracted 20 upcoming programme records. The job had 18 unrelated VVMVP source failures and did not commit the output; the scraper now returns success when at least one source refreshes, allowing valid updates to be committed while preserving failed sources. Verify the rerun output and staging before treating the feed as complete.
+
+
+## 26 December 2026 — isolated pipeline hardening candidate
+The historical shared-feed assumption is under revision on `pipeline-hardening` only. Each VVMVP campus is fetched separately; incomplete, empty or failed source results must preserve the prior snapshot. The read-only audit and candidate workflow do not publish. See `PIPELINE_HARDENING.md` for review and release gates. This does not record successful live data fetching until real reports have been inspected.

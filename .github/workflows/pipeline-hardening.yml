@@ -1,0 +1,65 @@
+name: Pipeline hardening (read-only candidate)
+
+on:
+  push:
+    branches:
+      - pipeline-hardening
+    paths:
+      - scrape_ashram_programs.py
+      - audit_course_data.py
+      - test_pipeline_hardening.py
+      - .github/workflows/pipeline-hardening.yml
+  workflow_dispatch:
+
+# Candidate data must never be committed, pushed, or deployed by this job.
+permissions:
+  contents: read
+
+concurrency:
+  group: coursefinder-pipeline-hardening
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/pipeline-hardening'
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install test dependencies
+        run: python -m pip install requests beautifulsoup4
+      - name: Offline regression tests
+        run: python -m unittest -v test_pipeline_hardening
+      - name: Audit existing datasets without changing them
+        run: |
+          mkdir -p "$RUNNER_TEMP/coursefinder-audit"
+          python audit_course_data.py > "$RUNNER_TEMP/coursefinder-audit/baseline-report.json"
+      - name: Fetch separate candidate snapshot and compare
+        shell: bash
+        run: |
+          dir="$RUNNER_TEMP/coursefinder-audit"
+          # A partial or failed refresh still gets a report when a candidate exists.
+          result=0
+          python scrape_ashram_programs.py --all --output "$RUNNER_TEMP/candidate-ashram-programs.json" || result=$?
+          printf '%s\n' "$result" > "$dir/refresh-exit-code.txt"
+          if [ -s "$RUNNER_TEMP/candidate-ashram-programs.json" ]; then
+            python audit_course_data.py \
+              --ashram "$RUNNER_TEMP/candidate-ashram-programs.json" \
+              --baseline-ashram website/ashram_programs.json \
+              > "$dir/candidate-report.json"
+          fi
+          git diff --exit-code -- website/ashram_programs.json ashram_programs.json website/courses_for_map_final.json website/index.html
+          exit "$result"
+      - name: Upload only audit reports (not candidate data)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coursefinder-pipeline-audit
+          path: ${{ runner.temp }}/coursefinder-audit/
+          if-no-files-found: warn
+          retention-days: 14

@@ -532,3 +532,9 @@ Use the user's exact instruction:
 - Verified four previously missed title-only cases: Supriya Khule (4085), Manoj Rao (4086; title typo "Wirth"), Sunil Gambhir (4849), and Prashant Rajore (3775; title typo "ith").
 - This is deliberately conservative: requires an exact multi-word canonical teacher name and does not infer from a common single surname.
 - HTML copies synchronized; cache v77. Production untouched.
+
+
+## Pipeline hardening candidate — 26 December 2026
+- Development branch: `pipeline-hardening`, based on verified backup `backup/pre-pipeline-hardening-2026-12-26` at `5c621c974af0748dbf2ed200376200472962f0af`.
+- Read-only quality checker and source parser fixes are candidate code only; current live map remains at its independent optimization branch. See `PIPELINE_HARDENING.md`.
+- Candidate workflow cannot push live data. Obtain owner approval before merging after source and regression verification.

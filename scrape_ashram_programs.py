@@ -7,13 +7,14 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 from typing import Any
 import requests
-from bs4 import BeautifulSoup
 
 ROOT = Path(__file__).resolve().parent
 REGISTRY_PATH = ROOT / "ashrams.json"
 OUTPUT_PATH = ROOT / "ashram_programs.json"
 BASE_URL = "https://programs.vvmvp.org"
-SHARED_SOURCE_URL = f"{BASE_URL}/ashrams/bangalore/"
+# Vasad's registry links to a different booking platform. Its known VVMVP
+# campus page remains a separate candidate source; never change the map URL.
+VVMVP_FEED_OVERRIDES = {"Vasad Ashram": f"{BASE_URL}/ashrams/vasad/"}
 PILOT_NAMES = ["Bangalore Ashram", "Pune Ashram", "Rishikesh Ashram", "Rishikesh Swarg Dham (Ved Nikethan)"]
 IST = ZoneInfo("Asia/Kolkata")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; AOLCourseFinder/1.0)", "Accept": "text/html,application/xhtml+xml"}
@@ -53,10 +54,12 @@ def extract_event_list(html: str) -> dict[str, Any]:
 def parse_dt(value: Any) -> datetime | None:
     if not value:
         return None
-    try:
-        return datetime.strptime(str(value), "%Y-%m-%d %H:%M:%S").replace(tzinfo=IST)
-    except ValueError:
-        return None
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
+        try:
+            return datetime.strptime(str(value), fmt).replace(tzinfo=IST)
+        except ValueError:
+            continue
+    return None
 
 
 def slug_from_url(url: str) -> str:
@@ -153,6 +156,8 @@ def parse_linktree_dates(label: str, today):
 
 
 def scrape_kailash_linktree(session, target, now):
+    from bs4 import BeautifulSoup
+
     response = session.get(target["programs_url"], timeout=TIMEOUT)
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
@@ -257,12 +262,17 @@ def scrape_kailash_linktree(session, target, now):
 
 def scrape_arunachal_programmes(session, target, now):
     """Extract Itanagar in-person events from the actual HTML programme cards."""
-    from hashlib import sha1
-    from urllib.parse import urljoin
+    from bs4 import BeautifulSoup
 
     response = session.get(target["programs_url"], timeout=TIMEOUT)
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
+    return parse_arunachal_programme_text(soup.get_text("\n"), target, now)
+
+
+def parse_arunachal_programme_text(text, target, now):
+    """Parse numbered, individually scoped programme blocks (no page-wide venue guesses)."""
+    from hashlib import sha1
 
     date_pattern = re.compile(
         r"\b(\d{1,2})\s+([A-Za-z]{3,9})\s*[-–]\s*"
@@ -272,31 +282,23 @@ def scrape_arunachal_programmes(session, target, now):
     # Ancestor-based card detection is unreliable on this site's nested layout:
     # it can group several programmes together, so one online listing then causes
     # valid in-person programmes in the same wrapper to be discarded.
-    text = "\\n".join(
-        line.strip()
-        for line in soup.get_text("\\n").splitlines()
-        if line.strip()
-    )
-    headings = list(re.finditer(r"(?m)^\\s*\\d+\\.\\s*", text))
+    text = "\n".join(line.strip() for line in text.splitlines() if line.strip())
+    headings = list(re.finditer(r"(?m)^[ \t]*\d+\.[ \t]*(?=\D)", text))
     cards = []
     for index, heading in enumerate(headings):
         block_end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
         block = text[heading.end():block_end].strip()
         if (date_pattern.search(block)
-                and re.search(r"Instructor\\s*\\(s\\)", block, re.I)
-                and re.search(r"Program\\s+Type", block, re.I)
+                and re.search(r"Instructor\s*\(s\)", block, re.I)
+                and re.search(r"Program\s+Type", block, re.I)
                 and re.search(r"Address", block, re.I)):
-            cards.append((None, block))
+            cards.append(block)
 
     if not cards:
-        raise ValueError(
-            f"No independently parsed programme blocks found; HTTP {response.status_code}, "
-            f"page title={soup.title.get_text(' ', strip=True) if soup.title else 'unknown'}, "
-            f"HTML bytes={len(response.content)}"
-        )
+        raise ValueError("No independently parsed programme blocks found on Itanagar registration page")
 
     refreshed = []
-    for card, block in cards:
+    for block in cards:
         lines = [line.strip() for line in block.splitlines() if line.strip()]
         if not lines:
             continue
@@ -345,8 +347,11 @@ def scrape_arunachal_programmes(session, target, now):
         venue = next((line for line in lines[1:date_line_index]
                       if not re.search(r"^(Instructor|Time|Duration|Program Type|Address|Contact|Donation|Contribution)\b", line, re.I)), "")
 
-        location_context = " ".join([venue, address, block])
-        if not re.search(r"Itanagar|Jollang|Naharlagun|Arunachal Pradesh", location_context, re.I):
+        # The site repeats its administrative Itanagar address under events
+        # in other towns. Require the actual venue to identify the Ashram.
+        if not re.search(r"\bashram\b|\bretreat\s+cent(?:er|re)\b", venue, re.I):
+            continue
+        if not re.search(r"Itanagar|Jollang|Pagatara|Jully", venue + " " + address, re.I):
             continue
 
         stable = "|".join([title.casefold(), start_date.isoformat(), end_date.isoformat(), venue.casefold()])
@@ -361,12 +366,9 @@ def scrape_arunachal_programmes(session, target, now):
         elif re.search(r"sahaj", title, re.I):
             course_type = "Sahaj Samadhi"
 
-        registration_url = target["programs_url"]
-        if card is not None:
-            for link in card.find_all("a", href=True):
-                if re.search(r"register|payment|checkout", link.get_text(" ", strip=True), re.I):
-                    registration_url = urljoin(target["programs_url"], link["href"])
-                    break
+        # The listing uses form controls rather than verified event links.
+        # Keep its source URL, but do not label it a direct registration URL.
+        registration_url = ""
 
         refreshed.append({
             "record_id": f"arunachal:itanagar:{event_id}",
@@ -415,6 +417,7 @@ def scrape_arunachal_programmes(session, target, now):
 
 def scrape_siliguri_manonmani(session, target, now):
     """Extract individual dated programme cards from the Manonmani homepage."""
+    from bs4 import BeautifulSoup
     from hashlib import sha1
     from urllib.parse import parse_qs, urljoin, urlparse
 
@@ -627,14 +630,21 @@ def main():
     parser.add_argument("--ashram", action="append", dest="ashrams")
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--include-past", action="store_true")
+    parser.add_argument("--output", type=Path, default=OUTPUT_PATH,
+                        help="Write a candidate snapshot here; baseline is still read from the original dataset.")
     args = parser.parse_args()
 
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+    # Keep previously excluded campuses outside active refresh scope.
+    # Their stored historical records are not deleted by this candidate run.
+    excluded = {"Sri Sri University", "Amravati Ashram"}
     targets = [
         item for item in registry
-        if args.all
-        or (args.ashrams and item["name"] in args.ashrams)
-        or (not args.ashrams and not args.all and item["name"] in PILOT_NAMES)
+        if item["name"] not in excluded and (
+            args.all
+            or (args.ashrams and item["name"] in args.ashrams)
+            or (not args.ashrams and not args.all and item["name"] in PILOT_NAMES)
+        )
     ]
     if not targets:
         print("No matching Ashram registry entries selected.", file=sys.stderr)
@@ -648,28 +658,8 @@ def main():
     now = datetime.now(IST)
     successes = failures = skipped = 0
 
-    # VVMVP embeds the event list in the page HTML. Its size can vary; there is
-    # no minimum event-count requirement. Fetch it once, then partition by the
-    # official ashram_id. Updates are merged non-destructively because the list
-    # may be partial and must not erase existing active/future records.
-    shared_response = session.get(SHARED_SOURCE_URL, timeout=TIMEOUT)
-    shared_response.raise_for_status()
-    shared_payload = extract_event_list(shared_response.text)
-    shared_programs = {
-        str(item.get("id")): item
-        for item in (shared_payload.get("programs") or [])
-        if isinstance(item, dict)
-    }
-    shared_languages = {
-        str(item.get("id")): str(item.get("language"))
-        for item in (shared_payload.get("languages") or [])
-        if isinstance(item, dict)
-    }
-    print(
-        f"Loaded shared VVMVP feed: {len(shared_payload['events'])} events, "
-        f"{len(shared_payload['ashrams'])} Ashrams"
-    )
-
+    # Each VVMVP page may expose only that campus's programmes. Fetch each
+    # independently so a missing or malformed page cannot block other sources.
     for target in targets:
         name, page_url = target["name"], target["programs_url"]
         if "manonmani.org/pms/links" in page_url.casefold():
@@ -772,7 +762,8 @@ def main():
                 print(f"FAIL {name}; previous records retained: {exc}", file=sys.stderr)
             continue
 
-        if not page_url.startswith(BASE_URL + "/"):
+        feed_url = VVMVP_FEED_OVERRIDES.get(name, page_url)
+        if not feed_url.startswith(BASE_URL + "/"):
             statuses[name] = {
                 "status": "skipped_unsupported_source",
                 "source_url": page_url,
@@ -784,9 +775,10 @@ def main():
             continue
 
         try:
-            payload = shared_payload
-
-            slug = slug_from_url(page_url).casefold()
+            response = session.get(feed_url, timeout=TIMEOUT)
+            response.raise_for_status()
+            payload = extract_event_list(response.text)
+            slug = slug_from_url(feed_url).casefold()
             metadata = [
                 item for item in payload["ashrams"]
                 if str(item.get("slug") or "").strip().casefold() == slug
@@ -835,7 +827,7 @@ def main():
                         "status": "no_events_in_source_preserved_previous",
                         "ashram_id": aid,
                         "slug": slug,
-                        "source_url": page_url,
+                        "source_url": feed_url,
                         "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                         "previous_records_preserved": len(previous_for_ashram),
                         "note": "The current embedded event list did not include this Ashram; existing records were retained.",
@@ -844,13 +836,22 @@ def main():
                     print(f"SKIP {name}: no events in this feed; preserved {len(previous_for_ashram)} existing records")
                     continue
 
-            programs = shared_programs
-            languages = shared_languages
+            programs = {
+                str(item.get("id")): item for item in (payload.get("programs") or [])
+                if isinstance(item, dict)
+            }
+            languages = {
+                str(item.get("id")): str(item.get("language")) for item in (payload.get("languages") or [])
+                if isinstance(item, dict)
+            }
 
             refreshed, seen = [], set()
             for event in source_events:
                 start_dt = parse_dt(event.get("event_start"))
-                if not args.include_past and (start_dt is None or start_dt < now):
+                end_dt = parse_dt(event.get("event_end"))
+                if start_dt is None or end_dt is None or end_dt < start_dt:
+                    continue
+                if not args.include_past and end_dt < now:
                     continue
                 if str(event.get("visibility_mode") or "").strip().casefold() != "public":
                     continue
@@ -858,11 +859,25 @@ def main():
                 if status not in {"approved", "published", "active"}:
                     continue
                 record = clean_record(
-                    event, ashram, programs, languages, page_url, page_url
+                    event, ashram, programs, languages, feed_url, page_url
                 )
                 if record["record_id"] not in seen:
                     seen.add(record["record_id"])
                     refreshed.append(record)
+
+            if not refreshed:
+                statuses[name] = {
+                    "status": "no_valid_events_preserved_previous",
+                    "ashram_id": aid,
+                    "slug": slug,
+                    "source_url": feed_url,
+                    "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    "events_seen_for_ashram": len(source_events),
+                    "previous_records_preserved": len(previous_for_ashram),
+                }
+                skipped += 1
+                print(f"SKIP {name}: no valid current programmes; preserved previous records")
+                continue
 
             # The embedded VVMVP event list can be partial. Treat it as an update
             # feed, not an authoritative replacement: upsert incoming events by ID
@@ -892,7 +907,7 @@ def main():
                 "status": "success",
                 "ashram_id": aid,
                 "slug": slug,
-                "source_url": page_url,
+                "source_url": feed_url,
                 "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "events_seen_for_ashram": len(source_events),
                 "incoming_upcoming_public_approved_records": len(refreshed),
@@ -900,6 +915,8 @@ def main():
                 "merged_upcoming_public_approved_records": len(merged_by_id),
                 "page_event_count": len(payload["events"]),
                 "page_ashram_count": len(payload["ashrams"]),
+                "feed_strategy": "campus_page",
+                "coverage": "partial_or_unknown",
             }
             successes += 1
             print(
@@ -911,7 +928,7 @@ def main():
             failures += 1
             statuses[name] = {
                 "status": "failed_preserved_previous",
-                "source_url": page_url,
+                "source_url": feed_url,
                 "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "error": str(exc),
             }
@@ -928,10 +945,15 @@ def main():
     dataset["updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     dataset["record_count"] = len(dataset["records"])
     dataset["ashram_status"] = statuses
-    OUTPUT_PATH.write_text(
+    # Candidate runs use a separate output path; the original snapshot stays intact.
+    output_path = args.output
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary_output = output_path.with_suffix(output_path.suffix + ".tmp")
+    temporary_output.write_text(
         json.dumps(dataset, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    temporary_output.replace(output_path)
     print(
         f"Finished: {successes} Ashrams refreshed, {skipped} skipped, "
         f"{failures} failures; {len(dataset['records'])} total records."

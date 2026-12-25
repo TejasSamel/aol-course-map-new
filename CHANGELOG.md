@@ -3101,3 +3101,9 @@
 - Single-token searches use OR matching across those teacher identities; multi-teacher aliases such as Bawa Dinesh retain their existing AND semantics.
 - "Rajendran" now matches Anand Rajendran, Meenaka Rajendran, T K Rajendran, and any other catalogue teacher with that surname, instead of arbitrarily returning one teacher's programmes.
 - Service-worker cache advanced to v81. Production untouched.
+
+
+### Pipeline hardening — 26 December 2026 (isolated candidate only)
+- Added a read-only data audit, synthetic source regression tests, and a branch-only candidate workflow with no write permission.
+- VVMVP candidate refreshes each campus separately, tries the known Vasad campus page, fixes Itanagar numbered-text parsing, and preserves snapshots on source failure. See PIPELINE_HARDENING.md for limitations and release gates.
+- No frontend, published dataset, existing workflow, optimization or production changes. Live candidate review required; do not merge without approval.

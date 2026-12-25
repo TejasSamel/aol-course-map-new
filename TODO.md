@@ -398,3 +398,12 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ## Conservative teacher extraction — 21 December 2026
 - [ ] Verify searches for Supriya Khule, Manoj Rao, Sunil Gambhir, and Prashant Rajore return the matching Ashram events.
 - [ ] Continue reviewing the remaining Ashram titles with blank teacher fields; only add inference where a full canonical teacher match is unambiguous.
+
+
+## Pipeline hardening candidate — 26 December 2026
+- [x] Verified complete Git snapshot before changes.
+- [x] Add read-only data audit and isolated candidate source parser tests.
+- [ ] Review candidate workflow report and verify campus-level fresh data and registration links.
+- [ ] Resolve unsupported or failing sources and freshness/cancellation handling.
+- [ ] Review baseline data-quality anomalies; establish safe publish gates for regular and Ashram datasets.
+- [ ] Obtain approval before merge to optimization; never change production.
