@@ -3442,14 +3442,14 @@
       activeMapMarkers = nextMarkerSet;
 
       const nextAshramMarkers = new Set();
-      ashramGroups.forEach((group, key) => {
-        const marker = getOrCreateAshramMarker(key, group.name, group.entries);
-        nextAshramMarkers.add(marker);
-      });
-      // Keep Ashram markers out of regular course clusters while searching a
-      // city. Otherwise a nearby course cluster can hide the campus label and
-      // programme count even though its records are included in the results.
-      const showAshramMarkersDirectly = ashramGroups.size > 0;
+      // Show standalone Ashram markers only during a search.
+      if (searchTerm) {
+        ashramGroups.forEach((group, key) => {
+          const marker = getOrCreateAshramMarker(key, group.name, group.entries);
+          nextAshramMarkers.add(marker);
+        });
+      }
+      const showAshramMarkersDirectly = nextAshramMarkers.size > 0;
       if (showAshramMarkersDirectly !== activeAshramMapMarkersAreDirect) {
         if (activeAshramMapMarkersAreDirect) {
           activeAshramMapMarkers.forEach(marker => map.removeLayer(marker));
