@@ -1253,6 +1253,7 @@
     // changed markers instead of clearing and rebuilding the whole cluster.
     let activeMapMarkers = new Set();
     let activeAshramMapMarkers = new Set();
+    let activeAshramMapMarkersAreDirect = false;
     const ashramMarkerCache = new Map();
     let lastRenderedSearchTerm = null;
 	let searchTrackTimer = null;
@@ -2668,6 +2669,52 @@
         remaining = remaining.replace(/\bvacation\b/g, " ");
       }
 
+      // Resolve registered Ashram names before teacher parsing. Campus words
+      // such as "Ashram" can also occur in the teacher vocabulary and must
+      // not become an accidental teacher filter.
+      const compactRaw = raw.replace(/[^a-z0-9]/g, "");
+      const ashramSearchCatalog = [
+        ["Bangalore Ashram", ["bangalore ashram","bengaluru ashram","international ashram bangalore","art of living bangalore ashram","art of living ashram saluhunose"]],
+        ["Pune Ashram", ["pune ashram","triveni ashram","triveni","markal ashram","markal","markal village","alandi"]],
+        ["Rishikesh Ashram", ["rishikesh ashram","art of living rishikesh","rishikesh aol ashram"]],
+        ["Ved Niketan Rishikesh", ["ved niketan","ved nikethan","ved nike","rishikesh swarg dham","swarg dham"]],
+        ["Nagpur Ashram", ["nagpur ashram","vidarbha ashram"]],
+        ["Vasad Ashram", ["vasad ashram","gujarat ashram","gujrat ashram","gujarath ashram"]],
+        ["Kailash Ashram", ["kailash ashram","dharamshala ashram","kailash ashram dharamshala"]],
+        ["Manasa Ganga Ashram", ["manasa ganga ashram","manasa ganga","hyderabad ashram"]],
+        ["Omkareshwar Ashram", ["omkareshwar ashram","omkareshwar"]],
+        ["Bodhgaya Ashram", ["bodhgaya ashram","bodh gaya ashram","bodhgaya"]],
+        ["Tehri Ashram", ["tehri ashram","tehri faigul ashram"]],
+        ["Mysore Ashram", ["mysore ashram","mysuru ashram","mysore aol ashram"]],
+        ["Jaipur Ashram", ["jaipur ashram","jaipur aol ashram"]],
+        ["Kosi Ashram", ["kosi ashram"]],
+        ["Trivandrum Ashram", ["trivandrum ashram","thiruvananthapuram ashram","trivandrum aol"]],
+        ["Kerala Ashram", ["kerala ashram"]],
+        ["Kalady Ashram", ["kalady ashram","kaladi ashram"]],
+        ["Moodadi Ashram", ["moodadi ashram","moodadi aol ashram"]],
+        ["Kollam Ashram", ["kollam ashram","quilon ashram"]],
+        ["Guwahati Ashram", ["guwahati ashram","gauhati ashram"]],
+        ["Diphu Ashram", ["diphu ashram","diphu aol ashram"]],
+        ["Bengal Ashram", ["bengal ashram","andal ashram"]],
+        ["Siliguri Ashram", ["siliguri ashram","siliguri aol ashram"]],
+        ["Itanagar Ashram", ["itanagar ashram","itanagar aol ashram"]],
+        ["Farrukhabad Gurukul Ashram", ["farrukhabad ashram","farrukhabad gurukul"]],
+        ["Amravati Ashram", ["amravati ashram","amravati aol ashram"]],
+        ["Sri Sri University", ["sri sri university","sri sri university gurukul","ssu gurukul"]]
+      ];
+      const matchedAshram = ashramSearchCatalog.map(([name, aliases]) => {
+        const term = [name, ...aliases].sort((a, b) => b.length - a.length).find(alias => {
+          const key = alias.replace(/[^a-z0-9]/gi, "").toLowerCase();
+          return key.length >= 5 && compactRaw.includes(key);
+        });
+        return term ? { name, term } : null;
+      }).find(Boolean);
+      const ashramCampus = matchedAshram?.name || "";
+      if (matchedAshram) {
+        const campusPattern = new RegExp("\\b" + matchedAshram.term.trim().split(/\s+/).map(word => word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s*") + "\\b", "i");
+        remaining = remaining.replace(campusPattern, " ");
+      }
+
       let teacher = "";
       let teacherAll = [];
       let teacherAny = false;
@@ -2913,44 +2960,6 @@
       // Keep the two Rishikesh campuses distinct. Accept common spelling and
       // partial-name variants for Ved Niketan without collapsing it into the
       // separate Rishikesh Ashram campus.
-      const compactRaw = raw.replace(/[^a-z0-9]/g, "");
-      // Canonical Ashram registry search: match campus identity, not the
-      // source locality (which can differ, e.g. Tehri Ashram records in Faigul).
-      const ashramSearchCatalog = [
-        ["Bangalore Ashram", ["bangalore ashram","bengaluru ashram","bangalore","international ashram bangalore","art of living bangalore ashram","art of living ashram saluhunose"]],
-        ["Pune Ashram", ["pune ashram","triveni ashram","triveni","markal ashram","markal","markal village","alandi"]],
-        ["Rishikesh Ashram", ["rishikesh ashram","art of living rishikesh","rishikesh aol ashram"]],
-        ["Ved Niketan Rishikesh", ["ved niketan","ved nikethan","ved nike","rishikesh swarg dham","swarg dham"]],
-        ["Nagpur Ashram", ["nagpur ashram","vidarbha ashram"]],
-        ["Vasad Ashram", ["vasad ashram","gujarat ashram","gujrat ashram","gujarath ashram"]],
-        ["Kailash Ashram", ["kailash ashram","dharamshala ashram","kailash ashram dharamshala"]],
-        ["Manasa Ganga Ashram", ["manasa ganga ashram","manasa ganga","hyderabad ashram"]],
-        ["Omkareshwar Ashram", ["omkareshwar ashram","omkareshwar"]],
-        ["Bodhgaya Ashram", ["bodhgaya ashram","bodh gaya ashram","bodhgaya"]],
-        ["Tehri Ashram", ["tehri ashram","tehri faigul ashram"]],
-        ["Mysore Ashram", ["mysore ashram","mysuru ashram","mysore aol ashram"]],
-        ["Jaipur Ashram", ["jaipur ashram","jaipur aol ashram"]],
-        ["Kosi Ashram", ["kosi ashram"]],
-        ["Trivandrum Ashram", ["trivandrum ashram","thiruvananthapuram ashram","trivandrum aol"]],
-        ["Kerala Ashram", ["kerala ashram"]],
-        ["Kalady Ashram", ["kalady ashram","kaladi ashram"]],
-        ["Moodadi Ashram", ["moodadi ashram","moodadi aol ashram"]],
-        ["Kollam Ashram", ["kollam ashram","quilon ashram"]],
-        ["Guwahati Ashram", ["guwahati ashram","gauhati ashram"]],
-        ["Diphu Ashram", ["diphu ashram","diphu aol ashram"]],
-        ["Bengal Ashram", ["bengal ashram","andal ashram"]],
-        ["Siliguri Ashram", ["siliguri ashram","siliguri aol ashram"]],
-        ["Itanagar Ashram", ["itanagar ashram","itanagar aol ashram"]],
-        ["Farrukhabad Gurukul Ashram", ["farrukhabad ashram","farrukhabad gurukul"]],
-        ["Amravati Ashram", ["amravati ashram","amravati aol ashram"]],
-        ["Sri Sri University", ["sri sri university","sri sri university gurukul","ssu gurukul"]]
-      ];
-      const ashramCampus = (ashramSearchCatalog.find(([name, aliases]) =>
-        [name, ...aliases].some(alias => {
-          const key = alias.replace(/[^a-z0-9]/gi, "").toLowerCase();
-          return key.length >= 5 && compactRaw.includes(key);
-        })
-      ) || [])[0] || "";
       const isNearMe = /\bnear\s+me\b/i.test(raw);
       const isUpcoming = /\b(?:upcoming|future)\b/i.test(raw);
       if (isUpcoming) remaining = remaining.replace(/\b(?:upcoming|future)\b/gi, " ");
@@ -3437,18 +3446,42 @@
         const marker = getOrCreateAshramMarker(key, group.name, group.entries);
         nextAshramMarkers.add(marker);
       });
-      const ashramMarkersToRemove = [...activeAshramMapMarkers].filter(marker => !nextAshramMarkers.has(marker));
-      const ashramMarkersToAdd = [...nextAshramMarkers].filter(marker => !activeAshramMapMarkers.has(marker));
-      if (ashramMarkersToRemove.length) markerCluster.removeLayers(ashramMarkersToRemove);
-      if (ashramMarkersToAdd.length) markerCluster.addLayers(ashramMarkersToAdd);
+      // Keep Ashram markers out of regular course clusters while searching a
+      // city. Otherwise a nearby course cluster can hide the campus label and
+      // programme count even though its records are included in the results.
+      const showAshramMarkersDirectly = ashramGroups.size > 0;
+      if (showAshramMarkersDirectly !== activeAshramMapMarkersAreDirect) {
+        if (activeAshramMapMarkersAreDirect) {
+          activeAshramMapMarkers.forEach(marker => map.removeLayer(marker));
+        } else if (activeAshramMapMarkers.size) {
+          markerCluster.removeLayers([...activeAshramMapMarkers]);
+        }
+        if (showAshramMarkersDirectly) {
+          nextAshramMarkers.forEach(marker => map.addLayer(marker));
+        } else if (nextAshramMarkers.size) {
+          markerCluster.addLayers([...nextAshramMarkers]);
+        }
+      } else {
+        const ashramMarkersToRemove = [...activeAshramMapMarkers].filter(marker => !nextAshramMarkers.has(marker));
+        const ashramMarkersToAdd = [...nextAshramMarkers].filter(marker => !activeAshramMapMarkers.has(marker));
+        if (showAshramMarkersDirectly) {
+          ashramMarkersToRemove.forEach(marker => map.removeLayer(marker));
+          ashramMarkersToAdd.forEach(marker => map.addLayer(marker));
+        } else {
+          if (ashramMarkersToRemove.length) markerCluster.removeLayers(ashramMarkersToRemove);
+          if (ashramMarkersToAdd.length) markerCluster.addLayers(ashramMarkersToAdd);
+        }
+      }
       activeAshramMapMarkers = nextAshramMarkers;
+      activeAshramMapMarkersAreDirect = showAshramMarkersDirectly;
 
       scheduleCourseLabelLayout();
       document.getElementById("stats").textContent = usedNearbyFallback
         ? `${shown} courses (including nearby, within ${clean(searchLocations[0]).toLowerCase() === "dharamshala" ? 50 : ["turbhe","ghansoli","vashi","koparkhairane","airoli","sanpada","nerul","belapur","seawoods","juinagar"].includes(clean(searchLocations[0]).toLowerCase()) ? 10 : 50} km)`
         : `${shown} of ${selectableCourseCount} programmes`;
-
-      if ((searchTerm || smartSearch) && visibleLatLngs.length > 1) {
+      if (smartSearch?.ashramCampus && visibleLatLngs.length === 1) {
+        map.setView(visibleLatLngs[0], 14, { animate: false });
+      } else if ((searchTerm || smartSearch) && visibleLatLngs.length > 1) {
         map.stop();
         map.fitBounds(L.latLngBounds(visibleLatLngs), {
           padding: [60, 60],
