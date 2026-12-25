@@ -398,9 +398,46 @@
       border: 2px solid #236b75;
       background: #e4f2ed;
     }
+    .map-action-shortcut .map-action-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .ashram-mode-switch {
+      flex: 0 0 30px;
+      width: 30px;
+      height: 16px;
+      border-radius: 999px;
+      background: #8996a2;
+      position: relative;
+      box-sizing: border-box;
+    }
+    .ashram-mode-switch::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 3px rgba(15,23,42,.22);
+      transition: transform 140ms ease;
+    }
     .map-action-shortcut[data-active="true"] .map-action-label {
+      color: #215c55;
+      background: #f1fbf6;
+      box-shadow: 0 0 0 1px #236b75, 0 2px 8px rgba(15,23,42,.12);
+    }
+    .map-action-shortcut[data-active="true"] .ashram-mode-switch {
       background: #236b75;
-      color: #fff;
+    }
+    .map-action-shortcut[data-active="true"] .ashram-mode-switch::after {
+      transform: translateX(14px);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ashram-mode-switch::after { transition: none; }
     }
     .map-action-shortcut:focus-visible {
       outline: 2px solid #236b75;
@@ -1272,9 +1309,9 @@
 		  <div class="map-action-label">Near Me</div>
 		</div>
         <button id="ashramCoursesBtn" class="map-action map-action-shortcut" type="button"
-          onclick="showAshramCourses()" data-active="false" title="Show only Ashram courses">
+          onclick="showAshramCourses()" role="switch" aria-checked="false" data-active="false" title="Show only Ashram courses">
           <span class="map-action-btn" aria-hidden="true"><span class="ashram-map-marker-pin"></span></span>
-          <span class="map-action-label">Only Ashram Courses</span>
+          <span class="map-action-label">Only Ashram Courses <span class="ashram-mode-switch" aria-hidden="true"></span></span>
         </button>
 	  </div>
 
@@ -3468,7 +3505,7 @@
       const ashramShortcut = document.getElementById("ashramCoursesBtn");
       if (ashramShortcut) {
         ashramShortcut.dataset.active = String(ashramOnly);
-        ashramShortcut.querySelector(".map-action-label").textContent = ashramOnly ? "Show All Courses" : "Only Ashram Courses";
+        ashramShortcut.setAttribute("aria-checked", String(ashramOnly));
         ashramShortcut.title = ashramOnly ? "Return to all courses" : "Show only Ashram courses";
       }
       if (smartSearch?.isNearMe && !userLocationMarker && !nearMeLocationRequested) { nearMeLocationRequested = true; startLiveLocation(); }
