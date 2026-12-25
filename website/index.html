@@ -724,15 +724,15 @@
       color: #647783; font-size: 10px; font-weight: 650;
     }
     .ashram-map-marker-pin {
-      position: relative; margin-top: 1px; width: 17px; height: 17px;
-      border: 2px solid #fff; border-radius: 50% 50% 50% 0;
-      background: linear-gradient(145deg,#17465c 0%,#287b7b 100%);
-      box-shadow: 0 2px 7px rgba(18,47,63,.30);
-      transform: rotate(-45deg);
+      box-sizing: border-box; position: relative; margin-top: 1px;
+      flex: 0 0 auto; width: 32px; height: 32px;
+      border: 2px solid #fff; border-radius: 50%;
+      background: #e7efe9;
+      box-shadow: 0 0 0 2px #236b75, 0 3px 7px rgba(18,47,63,.32);
     }
-    .ashram-map-marker-pin span {
-      position: absolute; width: 5px; height: 5px; left: 4px; top: 4px;
-      border-radius: 50%; background: #f6d98a;
+    .ashram-map-marker-pin img {
+      display: block; width: 100%; height: 100%; border-radius: 50%;
+      object-fit: cover; pointer-events: none;
     }
     .ashram-map-marker-wrap {
       pointer-events: none !important;
@@ -2163,7 +2163,7 @@
         html: '<span class="ashram-map-marker-stack">' +
           '<span class="ashram-map-marker-bubble"><strong>' + escapeHtml(label) + '</strong>' +
           '<small>' + escapeHtml(programmeLabel) + '</small></span>' +
-          '<span class="ashram-map-marker-pin" aria-hidden="true"><span></span></span></span>',
+          '<span class="ashram-map-marker-pin" aria-hidden="true"><img src="ashram-landmark.jpg" alt="" width="28" height="28" draggable="false"></span></span>',
         iconSize: [190, 78],
         iconAnchor: [95, 74]
       });
