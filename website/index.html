@@ -1428,6 +1428,7 @@
       map.addLayer(markerCluster);
 
       map.on("zoomend moveend", scheduleCourseLabelLayout);
+      map.on("zoomend", layoutRishikeshAshramMarkers);
     }
 
     function startLiveLocation() {
@@ -2229,8 +2230,6 @@
         right.stack.style.transform = `translateX(${shift}px)`;
       }
     }
-
-    map.on("zoomend", layoutRishikeshAshramMarkers);
 
     function buildMarkerCache() {
       courseMarkerEntries = [];
