@@ -3662,7 +3662,8 @@
         clean(record.visibility).toLowerCase() === "public"
       ).flatMap(record => {
         const ashram = getAshram(record);
-        if (!ashram) return [];
+        // Temporarily exclude Sri Sri University from the public course list.
+        if (!ashram || normalize(ashram.name) === "srisriuniversity") return [];
         const start = clean(record.course_dates?.start);
         const end = clean(record.course_dates?.end);
         return [{
