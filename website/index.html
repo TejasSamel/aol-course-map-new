@@ -73,21 +73,21 @@
 	}
 
     .empty-results {
-      position: fixed; z-index: 900; top: 42%; left: 50%;
-      transform: translate(-50%, -50%); width: min(390px, calc(100vw - 32px));
-      max-height: min(420px, 70dvh); overflow: auto;
+      position: absolute; z-index: 1400; bottom: calc(100% + 10px); left: 0;
+      width: min(390px, 100%); pointer-events: auto;
+      max-height: min(330px, calc(100dvh - 190px)); overflow: auto;
       background: rgba(255,255,255,.98); border: 1px solid #e2e9ed;
       box-shadow: 0 12px 35px rgba(23,56,76,.18); border-radius: 20px;
-      padding: 20px; color: #203f52;
+      padding: 14px; color: #203f52;
     }
     .empty-results[hidden] { display: none; }
-    .empty-results h2 { font-size: 18px; line-height: 1.35; margin: 0 0 8px; overflow-wrap: anywhere; }
-    .empty-results p { font-size: 13px; color: #647783; margin: 0 0 12px; line-height: 1.45; }
+    .empty-results h2 { font-size: 16px; line-height: 1.35; margin: 0 0 6px; overflow-wrap: anywhere; }
+    .empty-results p { font-size: 12px; color: #647783; margin: 0 0 9px; line-height: 1.45; }
     .empty-results-options { display: grid; gap: 6px; }
     .empty-results-option {
       display: flex; align-items: center; gap: 12px; text-align: left;
-      width: 100%; min-height: 52px; border: 1px solid #e2ebee; border-radius: 12px;
-      background: #f7fbfc; color: #203f52; padding: 10px 12px; cursor: pointer;
+      width: 100%; min-height: 44px; border: 1px solid #e2ebee; border-radius: 10px;
+      background: #f7fbfc; color: #203f52; padding: 8px 10px; cursor: pointer;
       font: inherit; font-size: 13px; font-weight: 700;
     }
     .empty-results-option:hover, .empty-results-option:focus-visible {
@@ -98,9 +98,8 @@
     .empty-results-option-arrow { color: #236b75; font-size: 20px; line-height: 1; }
     @media (max-width:800px) {
       .empty-results {
-        top: max(14px, env(safe-area-inset-top, 0px)); transform: translateX(-50%);
-        max-height: max(98px, calc(100dvh - var(--keyboard-inset, 0px) - 165px));
-        padding: 15px;
+        max-height: max(90px, min(300px, calc(100dvh - var(--keyboard-inset, 0px) - 190px)));
+        padding: 12px;
       }
     }
 
@@ -1311,15 +1310,16 @@
 
 <body>
   <div id="map"></div>
+
+
+
+
+	  <div class="top-panel">
   <section id="emptyResults" class="empty-results" aria-labelledby="emptyResultsTitle" hidden>
     <h2 id="emptyResultsTitle" aria-live="polite"></h2>
     <p>You may also want to explore:</p>
     <div id="emptyResultsOptions" class="empty-results-options"></div>
   </section>
-
-
-
-	  <div class="top-panel">
       <div class="search-section">
         <div class="search-label">Search City / Teacher / Pin code</div>
         <div class="search-combo">
@@ -3654,6 +3654,7 @@
       if (!options.childElementCount) {
         add("Show all courses", "", "Clear the search and filters", false);
       }
+      closeCitySuggestions();
       panel.hidden = false;
     }
 
