@@ -618,3 +618,5 @@ Optimization preview now uses one floating control dock with title, live count, 
 
 ### 26 Dec 2026 — Voice listening sunrise
 Approved compact half-sun implemented above the independent floating capsules: stationary 38×19px golden semicircle, seven 10px rays travelling radially outward with a three-second opacity cycle, raw interim speech displayed separately. Only visible during recognition; stop, timeout, errors and engine end hide it. Reduced motion supported. Twenty local search/layout/voice regression tests passed. Browser viewport regression added to the isolated search workflow; real microphone and physical-device verification remain distinct from simulated recognition.
+
+GitHub CI: all 23 Node tests (including the three service-worker tests) passed; browser installation on Ubuntu 26.04 was unsupported by the pinned Playwright version. Search CI now pins Ubuntu 24.04 for browser compatibility.
