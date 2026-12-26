@@ -18,6 +18,8 @@ PILOT_NAMES = ["Bangalore Ashram", "Pune Ashram", "Rishikesh Ashram", "Rishikesh
 IST = ZoneInfo("Asia/Kolkata")
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; AOLCourseFinder/1.0)", "Accept": "text/html,application/xhtml+xml"}
 TIMEOUT = (15, 45)
+MIN_SHARED_VVMVP_EVENTS = 20
+MIN_SHARED_VVMVP_ASHRAM_COVERAGE = 0.5
 
 
 def extract_event_list(html: str) -> dict[str, Any]:
@@ -672,6 +674,36 @@ def main():
     shared_response = session.get(SHARED_SOURCE_URL, timeout=TIMEOUT)
     shared_response.raise_for_status()
     shared_payload = extract_event_list(shared_response.text)
+    active_vvmvp = [
+        item for item in registry
+        if item.get("active_for_index", True)
+        and item.get("programs_url", "").startswith(BASE_URL + "/ashrams/")
+    ]
+    metadata_by_slug = {}
+    for item in shared_payload["ashrams"]:
+        metadata_by_slug.setdefault(str(item.get("slug") or "").strip().casefold(), []).append(item)
+    event_ashram_ids = {
+        str(event.get("ashram_id") or "").strip()
+        for event in shared_payload["events"]
+        if isinstance(event, dict)
+    }
+    covered_slugs = set()
+    for target in active_vvmvp:
+        slug = slug_from_url(target["programs_url"]).casefold()
+        candidates = metadata_by_slug.get(slug, [])
+        if any(str(candidate.get("id") or "").strip() in event_ashram_ids for candidate in candidates):
+            covered_slugs.add(slug)
+    required_coverage = max(
+        2,
+        int(len(active_vvmvp) * MIN_SHARED_VVMVP_ASHRAM_COVERAGE + 0.999),
+    )
+    if len(shared_payload["events"]) < MIN_SHARED_VVMVP_EVENTS or len(covered_slugs) < required_coverage:
+        raise ValueError(
+            "Shared VVMVP feed is incomplete; refusing to replace any Ashram data. "
+            f"Received {len(shared_payload['events'])} events covering {len(covered_slugs)} "
+            f"of {len(active_vvmvp)} active VVMVP Ashrams; require at least "
+            f"{MIN_SHARED_VVMVP_EVENTS} events and {required_coverage} Ashrams."
+        )
     shared_programs = {
         str(item.get("id")): item
         for item in (shared_payload.get("programs") or [])
