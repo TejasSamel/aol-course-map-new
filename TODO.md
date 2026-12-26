@@ -430,3 +430,13 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Fix Siliguri and Itanagar adapters, validate preserved programmes and missing registration URLs; check six Kollam numeric fallback destinations. Malformed event 5442 belongs to Moodadi.
 - [ ] Before go-live, reconcile existing Sri Sri University exclusion with desired public scope, and resolve daily regular refresh scheduling (GitHub schedules only on default branch main). Production remains untouched.
 - [ ] Run broader mobile/desktop search regression checks and test warm-cache refresh/offline behavior before go-live.
+
+### Adapter validation follow-up — 26 December 2026 (latest)
+- [x] Fix Siliguri Manonmani adapter (2 live confirmed courses with registration URLs).
+- [x] Fix Itanagar structured parser and actual venue matching (0 new on-campus courses; 1 ongoing retained until 27 Dec).
+- [x] Verify all six Kollam numeric event/registration destinations; all correct, public and approved.
+- [x] Run targeted adapter refresh, validate combined data and GitHub workflow #23.
+- [ ] Confirm first unattended Mac refresh after 72 hours, including expiration of Itanagar ongoing AMP.
+- [ ] Decide whether separately scheduled 5/7/10-day Winter Wellness Retreat batches at Siliguri belong in the course map; do not treat the full availability window as one course.
+- [ ] Resolve regular-course daily scheduling on optimization/default branch and confirm desired SSU display scope before go-live.
+- [ ] Complete broader search/mobile and warm-cache regression checks.
