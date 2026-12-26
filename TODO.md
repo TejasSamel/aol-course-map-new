@@ -447,3 +447,7 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] In signed-in Cloudflare dashboard verify coursefinder2 Git repository, production branch and output directory; independently confirm original production project/repo untouched. Then change new repo default from main to optimization (if safe); verify via GitHub metadata. Do not modify main.
 - [ ] Run full regular workflow via workflow_dispatch on optimization, confirm source guard, build, push and deployed combined JSON; observe first scheduled 08:00 IST run after switch. Cron may be delayed.
 - [ ] Observe first unattended Mac 72h refresh and combined data push; retain source-specific failure handling. Confirm stale cached/map load and midnight reload behavior in actual browser.
+
+### Special Ashram programme search — 26 December 2026
+- [x] Trace Experiential Wisdom to raw and combined feed, diagnose frontend and fix generalized source-type/search visibility. Audit 45 unclassified Ashram title rows; verify real source data and add three regression tests.
+- [ ] Include special programme, teacher/date searches and focused filters in next broader mobile/warm-cache deployment regression. Retain existing pending scheduling and Mac unattended verification tasks.
