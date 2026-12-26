@@ -147,3 +147,17 @@ These notes supersede older conflicting statements in this file:
 - Linktree records use `record_id` values prefixed with `linktree:kailashashram:` and are merged into the separate Ashram dataset. A successful run replaces only this adapter's records; failures preserve the prior snapshot.
 - The index workflow is scheduled daily at 02:30 UTC (08:00 IST) and manually supports `--all`. It does not run the regular course refresh.
 - First live run extracted 20 upcoming programme records. The job had 18 unrelated VVMVP source failures and did not commit the output; the scraper now returns success when at least one source refreshes, allowing valid updates to be committed while preserving failed sources. Verify the rerun output and staging before treating the feed as complete.
+
+
+## Shared VVMVP feed and Ashram identity — 2026-12-26
+
+This section supersedes the earlier note that treated the embedded feed as potentially partial and fetched/updated each VVMVP Ashram independently.
+
+- Fetch https://programs.vvmvp.org/ashrams/bangalore/ once per scraper run. Its embedded vvmvp_event_list contains the shared portal event collection and the Ashram metadata.
+- Normalize events whether the source encodes it as an array or an object keyed by event ID. Reject malformed or duplicate IDs before changing any partition.
+- Join each curated VVMVP registry entry to portal metadata by the slug in its official programs_url; partition by the matched portal ashram_id.
+- Use the curated ashrams.json name for every VVMVP output record. Do not use source display-name variations as canonical labels.
+- Treat public events in approved, published, active or pushed-to-GWS status as eligible, then apply the upcoming-start filter. Do not filter by the portal's enabled field.
+- On successful parse, replace that Ashram's VVMVP records from the current snapshot, including replacing with an empty current partition. A failed fetch/parse keeps previous records.
+- Vasad's official VVMVP URL is /ashrams/vasad/; it does not use Ekam. Bengal and Amravati are excluded from indexing using active_for_index: false. Existing Linktree, Manonmani and Arunachal adapters remain separate.
+- This remains a separate Ashram dataset. It is not yet an input to build_public_map_data.py or the regular course workflow. Confirm live counts and map fields before joining it to the final map payload.
