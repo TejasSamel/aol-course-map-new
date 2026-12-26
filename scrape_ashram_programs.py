@@ -23,49 +23,61 @@ MIN_SHARED_VVMVP_ASHRAM_COVERAGE = 0.5
 
 
 def extract_event_list(html: str) -> dict[str, Any]:
-    marker = re.search(r"\bvar\s+vvmvp_event_list\s*=\s*", html)
-    if not marker:
-        raise ValueError("Embedded vvmvp_event_list object not found")
-    start = html.find("{", marker.end())
-    if start < 0:
-        raise ValueError("Event-list object opening brace not found")
-    depth, in_string, escaped, end = 0, False, False, None
-    for pos in range(start, len(html)):
-        char = html[pos]
-        if in_string:
-            if escaped: escaped = False
-            elif char == "\\": escaped = True
-            elif char == '"': in_string = False
+    """Read every embedded feed object and choose the most complete snapshot."""
+    candidates = []
+    for marker in re.finditer(r"\\bvar\\s+vvmvp_event_list\\s*=\\s*", html):
+        start = html.find("{", marker.end())
+        if start < 0:
             continue
-        if char == '"': in_string = True
-        elif char == "{": depth += 1
-        elif char == "}":
-            depth -= 1
-            if depth == 0:
-                end = pos + 1
-                break
-    if end is None:
-        raise ValueError("Embedded event-list object is incomplete")
-    payload = json.loads(html[start:end])
-    if not isinstance(payload, dict) or not isinstance(payload.get("ashrams"), list):
-        raise ValueError("Event-list payload missing Ashram registry")
-    raw_events = payload.get("events")
-    if isinstance(raw_events, dict):
-        events = list(raw_events.values())
-    elif isinstance(raw_events, list):
-        events = raw_events
-    else:
-        raise ValueError("Event-list payload has no event list/object")
-    events = [event for event in events if isinstance(event, dict)]
-    if not events:
-        raise ValueError("Event-list payload contains no event records")
-    event_ids = [str(event.get("id") or "").strip() for event in events]
-    if any(not event_id for event_id in event_ids):
-        raise ValueError("Event-list payload contains an event without an ID")
-    if len(event_ids) != len(set(event_ids)):
-        raise ValueError("Event-list payload contains duplicate event IDs")
-    payload["events"] = events
-    return payload
+        depth, in_string, escaped, end = 0, False, False, None
+        for pos in range(start, len(html)):
+            char = html[pos]
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif char == "\\\\":
+                    escaped = True
+                elif char == '"':
+                    in_string = False
+                continue
+            if char == '"':
+                in_string = True
+            elif char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth == 0:
+                    end = pos + 1
+                    break
+        if end is None:
+            continue
+        try:
+            payload = json.loads(html[start:end])
+        except (TypeError, json.JSONDecodeError):
+            continue
+        if not isinstance(payload, dict) or not isinstance(payload.get("ashrams"), list):
+            continue
+        raw_events = payload.get("events")
+        if isinstance(raw_events, dict):
+            events = list(raw_events.values())
+        elif isinstance(raw_events, list):
+            events = raw_events
+        else:
+            continue
+        events = [event for event in events if isinstance(event, dict)]
+        if not events:
+            continue
+        event_ids = [str(event.get("id") or "").strip() for event in events]
+        if any(not event_id for event_id in event_ids) or len(event_ids) != len(set(event_ids)):
+            continue
+        payload["events"] = events
+        candidates.append((len(events), marker.start(), payload))
+    if not candidates:
+        raise ValueError("No complete embedded VVMVP event-list object found")
+    # A page may contain a short initial object and a later, fully loaded one.
+    # Prefer the object with the most events; for equal sizes, take the last.
+    candidates.sort(key=lambda item: (item[0], item[1]))
+    return candidates[-1][2]
 
 
 def parse_dt(value: Any) -> datetime | None:
