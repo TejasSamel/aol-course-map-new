@@ -417,3 +417,7 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] If it still sees 5, inspect the user-captured page's loaded data request and reproduce that exact request in the one-fetch scraper.
 - [ ] Confirm the 587-record snapshot remains intact after any failed/incomplete fetch.
 - [ ] Only after a complete run, audit each VVMVP partition and the source-specific adapter statuses before final-pipeline merge.
+
+### Request method follow-up — 26 December 2026
+- [ ] Obtain the exact Python request code that produced the user's 533-record JSON and port its URL/method/headers/query into the scraper.
+- [ ] Confirm a GitHub Actions run reports all 533 source events and broad Ashram coverage before updating any partitions.
