@@ -1488,9 +1488,17 @@
     }
     .search-combo .course-filter-trigger::after,
     .search-combo .course-filter-card.menu-open .course-filter-trigger::after {
-      border-color: currentColor; width: 6px; height: 6px;
+      color: #fff; border-color: currentColor; width: 6px; height: 6px;
     }
     .search-combo .course-filter-trigger:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+    .search-combo .course-filter-card:has(#courseFilterOption0:not(:checked)) .course-filter-trigger {
+      background: #10544b; box-shadow: inset 0 0 0 2px #f4cc86;
+    }
+    @media (min-width: 801px) {
+      .search-combo .course-filter-card { flex-basis: 148px; width: 148px; }
+      .search-combo .course-filter-trigger-label { white-space: nowrap; }
+      .top-panel .city-suggestions { right: -148px; }
+    }
 
     .top-panel .map-actions {
       display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr);
@@ -1788,7 +1796,7 @@
     const INDIA_OVERVIEW_ZOOM = 5;
 
     function fitIndiaOverview() {
-      map.setView(INDIA_OVERVIEW_CENTER, window.matchMedia("(max-width: 600px)").matches ? 4 : INDIA_OVERVIEW_ZOOM, { animate: false });
+      map.setView(window.matchMedia("(max-width: 600px)").matches ? [22.3, 82.5] : INDIA_OVERVIEW_CENTER, window.matchMedia("(max-width: 600px)").matches ? 4 : INDIA_OVERVIEW_ZOOM, { animate: false });
     }
 
     function initMap() {
@@ -1798,7 +1806,7 @@
         tap: true,
         touchZoom: true,
         doubleClickZoom: true
-      }).setView(INDIA_OVERVIEW_CENTER, window.matchMedia("(max-width: 600px)").matches ? 4 : INDIA_OVERVIEW_ZOOM);
+      }).setView(window.matchMedia("(max-width: 600px)").matches ? [22.3, 82.5] : INDIA_OVERVIEW_CENTER, window.matchMedia("(max-width: 600px)").matches ? 4 : INDIA_OVERVIEW_ZOOM);
       // Zoom is handled by pinch/touch gestures; omit +/- buttons to keep the map clear.
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
