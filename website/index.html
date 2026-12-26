@@ -2984,7 +2984,9 @@
           .split(/[,;&]+|\\s+and\\s+/i)
           .map(name => clean(name))
           .filter(Boolean);
-        const visibleTeachers = listedTeachers.filter(name => {
+        // Supplemental regular-feed titles are generic (e.g. AMP 4 Days).
+        // Always show their verified teacher names to distinguish same-day batches.
+        const visibleTeachers = course.ashram_source === "regular_verified_kailash" ? listedTeachers : listedTeachers.filter(name => {
           const normalizedName = name.toLocaleLowerCase()
             .replace(/[^\\p{L}\\p{N}]+/gu, " ").trim();
           return normalizedName && !titleForTeacherMatch.includes(normalizedName);

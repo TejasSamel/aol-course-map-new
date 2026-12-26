@@ -83,8 +83,10 @@ const server = spawn('python3', ['-m', 'http.server', '8765', '--bind', '127.0.0
           const wrapper=document.createElement('div');
           wrapper.innerHTML=createAshramProgrammePanel("Kailash Ashram",[{course:c}]);
           const register=wrapper.querySelector('a.ashram-course-action');
+          const teacherMeta=[...wrapper.querySelectorAll('.ashram-course-meta')].find(el=>el.textContent.startsWith('Teacher:'));
           return c.is_ashram_programme && c.ashram_registry_name==="Kailash Ashram" &&
-            links.registration===c.register_url && register?.href===c.register_url && register?.textContent==="Register";
+            links.registration===c.register_url && register?.href===c.register_url && register?.textContent==="Register" &&
+            (!c.teachers || !!teacherMeta);
         });
       }));
 
