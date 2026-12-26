@@ -2206,6 +2206,15 @@
       }
     }
 
+    // The two feeds may publish the same VVMVP event. Prefer its active,
+    // canonical Ashram record (which supplies campus identity and title).
+    // Never deduplicate by title alone: separate batches can share a title.
+    function deduplicateCrossSourceCourses(courses) {
+      const eventKey = course => clean(course.register_url).match(/^https?:\/\/programs\.vvmvp\.org\/events\/(\d+)(?:[/?#]|$)/i)?.[1];
+      const ashramEvents = new Set(courses.filter(course => course.is_ashram_programme && getCoursePresentation(course)).map(eventKey).filter(Boolean));
+      return courses.filter(course => course.is_ashram_programme || !ashramEvents.has(eventKey(course)));
+    }
+
     function isAshramVenue(course) {
       const venues = [
         clean(course.address).split(",")[0].trim(),
@@ -4549,7 +4558,7 @@
         const regularIndiaCourses = nonAshramCourses.filter(isInsideIndia);
         const ashramIndiaProgrammes = fetchedAshramProgrammes.filter(isInsideIndia);
         const indiaToday = currentIndiaCalendarDay();
-        allCourses = [...regularIndiaCourses, ...ashramIndiaProgrammes].filter(course => isCurrentCourse(course, indiaToday));
+        allCourses = deduplicateCrossSourceCourses([...regularIndiaCourses, ...ashramIndiaProgrammes].filter(course => isCurrentCourse(course, indiaToday)));
 
         // Some Ashram titles contain a teacher name but omit the word "with"
         // (or contain typos such as "Wirth Manoj Rao" / "ith Prashant Rajore").
