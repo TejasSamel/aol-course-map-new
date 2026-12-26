@@ -643,3 +643,6 @@ Refined the shared programme-panel CSS with a lighter ivory header, existing cam
 
 ### Regular course invitation design — 26 Dec 2026
 Regular map popups now feature a lightweight CSS sunrise illustration (no downloaded assets), warm cream header with city/PIN and code, soft teal date panel, readable venue block, full-width registration capsule and paired call/WhatsApp capsules. All underlying course information, links, map logic and data pipelines retained; app shell cache v93. JavaScript syntax checked. Visual review pending.
+
+### Compact Ashram popup header — 26 Dec 2026
+All Ashram programme panels now use a centered name-only header, approximately 52–54px high for a single-line title. Removed location, count and cover photo from the popup header; count remains on campus markers. Course cards, month groups and actions unchanged. App shell v94; syntax checked.

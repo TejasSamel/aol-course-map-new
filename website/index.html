@@ -844,7 +844,7 @@
       max-height: none !important; overflow: visible !important;
     }
     .ashram-programme-popup a.leaflet-popup-close-button {
-      top: 12px; right: 12px; width: 34px !important; height: 34px !important;
+      top: 10px; right: 12px; width: 34px !important; height: 34px !important;
       border-radius: 50%; background: rgba(255,255,255,.96);
       color: #24574f; font: 23px/32px Arial, sans-serif;
       box-shadow: 0 2px 9px rgba(17,44,35,.13); z-index: 5;
@@ -855,32 +855,15 @@
       border-radius: 23px; overflow: hidden;
     }
     .ashram-panel-heading {
-      position: relative; isolation: isolate; overflow: hidden;
-      display: flex; align-items: center; min-height: 105px; padding: 17px 22px;
-      background: linear-gradient(115deg, #fffdf8 0%, #f8f4e9 62%, #e3eee8 100%);
+      display: flex; align-items: center; justify-content: center;
+      min-height: 54px; padding: 13px 54px; text-align: center;
+      background: linear-gradient(115deg, #fffdf8, #f3f7f0);
       color: #174b43; border-bottom: 1px solid #e8e8da;
     }
-    .ashram-panel-photo {
-      position: absolute; inset: 0 0 0 auto; width: 49%; z-index: -1;
-      background-size: cover; background-position: center 46%;
-      background-repeat: no-repeat;
-    }
-    .ashram-panel-copy { min-width: 0; max-width: calc(100% - 38px); }
-    .ashram-panel-heading--photo .ashram-panel-copy { max-width: 58%; }
     .ashram-panel-heading h3 {
       margin: 0; color: #174b43; font-family: inherit;
-      font-size: 25px; line-height: 1.17; letter-spacing: -.035em; font-weight: 780;
-      overflow-wrap: anywhere;
-    }
-    .ashram-panel-location {
-      color: #516762; font-size: 12.5px; line-height: 1.4;
-      margin-top: 5px; font-weight: 500;
-    }
-    .ashram-programme-count {
-      display: inline-flex; align-items: center; margin-top: 9px;
-      padding: 4px 10px; border-radius: 999px;
-      background: #fff2d4; color: #795012; border: 1px solid #f2dfb5;
-      font-size: 11px; font-weight: 740;
+      font-size: 21px; line-height: 1.2; letter-spacing: -.025em;
+      font-weight: 750; overflow-wrap: anywhere; min-width: 0;
     }
     .ashram-panel-list {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
@@ -954,12 +937,8 @@
         width: min(420px, calc(100vw - 32px)) !important;
         max-width: min(420px, calc(100vw - 32px)) !important;
       }
-      .ashram-panel-heading { padding: 13px 15px; min-height: 92px; }
-      .ashram-panel-heading--photo .ashram-panel-copy { max-width: 61%; }
-      .ashram-panel-photo { width: 46%; }
-      .ashram-panel-heading h3 { font-size: 21px; line-height: 1.15; }
-      .ashram-panel-location { font-size: 11.5px; margin-top: 4px; }
-      .ashram-programme-count { font-size: 10.5px; margin-top: 6px; }
+      .ashram-panel-heading { padding: 12px 48px; min-height: 52px; }
+      .ashram-panel-heading h3 { font-size: 18px; line-height: 1.2; }
       .ashram-programme-popup a.leaflet-popup-close-button {
         top: 8px; right: 8px; width: 36px !important; height: 36px !important; line-height: 34px;
       }
@@ -3010,8 +2989,6 @@
         const db = parseCourseDate(b.course.start_date)?.getTime() || Number.MAX_SAFE_INTEGER;
         return da - db || clean(a.course.title).localeCompare(clean(b.course.title));
       });
-      const first = sorted[0]?.course || {};
-      const location = [clean(first.city), clean(first.state)].filter(Boolean).join(", ");
       let lastMonth = "";
       const groupHtml = sorted.map(entry => {
         const course = entry.course;
@@ -3060,13 +3037,8 @@
           escapeHtml(formatAshramDateRange(course.start_date, course.end_date)) + '</div></div>' +
           '<div class="ashram-course-footer">' + action + '</div></article>';
       }).join("");
-      const coverImage = getAshramCoverImage(first);
-      const cover = coverImage ? '<div class="ashram-panel-photo" role="img" aria-label="' + escapeHtml(ashramName + " campus") + '" style="background-image:linear-gradient(90deg,#f8f4e9 0%,rgba(248,244,233,.9) 15%,rgba(248,244,233,.10) 55%,transparent 75%),url(&quot;' + escapeHtml(coverImage) + '&quot;)"></div>' : "";
       return '<div class="ashram-panel">' +
-        '<div class="ashram-panel-heading' + (cover ? ' ashram-panel-heading--photo' : '') + '">' + cover +
-        '<div class="ashram-panel-copy"><h3>' + escapeHtml(ashramName) + '</h3>' +
-        '<div class="ashram-panel-location">' + escapeHtml(location) + '</div>' +
-        '<span class="ashram-programme-count">' + sorted.length + (sorted.length === 1 ? ' course' : ' courses') + '</span></div></div>' +
+        '<div class="ashram-panel-heading"><h3>' + escapeHtml(ashramName) + '</h3></div>' +
         '<div class="ashram-panel-list">' + groupHtml + '</div></div>';
     }
 
