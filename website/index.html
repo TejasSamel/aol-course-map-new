@@ -1952,6 +1952,7 @@
 
 
     let citySuggestionIndex = [];
+    let exactCitySearchKeys = new Set();
     let activeCitySuggestion = -1;
 
     function getCourseState(course) {
@@ -2043,6 +2044,7 @@
       citySuggestionIndex = [...cities.values()].sort((a,b) =>
         a.city.localeCompare(b.city, undefined, { sensitivity: "base" })
       );
+      exactCitySearchKeys = new Set(citySuggestionIndex.map(item => item.city.toLowerCase()));
     }
     function closeCitySuggestions() {
       const menu = document.getElementById("citySuggestions");
@@ -2123,11 +2125,17 @@
       }
     }
 
+    function normalizeTeacherSearchName(value) {
+      return clean(value).toLowerCase().replace(/[,–—-]/g, " ")
+        .replace(/\b(?:ji|didi|bhaiya)\b/g, " ").replace(/\s+/g, " ").trim();
+    }
+
     function prepareSearchIndexes() {
       const teacherNames = new Set();
       allCourses.forEach(course => {
         clean(course.teachers).split(/[,;|&]+/).map(name => clean(name)).filter(name => name.length >= 3).forEach(name => {
-          teacherNames.add(name.toLowerCase());
+          const normalized = normalizeTeacherSearchName(name);
+          if (normalized.length >= 3) teacherNames.add(normalized);
         });
         const searchText = [
           course.course_id,
@@ -2965,15 +2973,19 @@
       });
     }
 
+    function strictCalendarDate(year, monthIndex, day) {
+      const d = new Date(Number(year), Number(monthIndex), Number(day));
+      return d.getFullYear() === Number(year) && d.getMonth() === Number(monthIndex) && d.getDate() === Number(day) ? d : null;
+    }
     function parseCourseDate(value) {
       const text = clean(value);
       if (!text) return null;
       const iso = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-      if (iso) return new Date(Number(iso[1]), Number(iso[2]) - 1, Number(iso[3]));
+      if (iso) return strictCalendarDate(iso[1], Number(iso[2]) - 1, iso[3]);
       const named = text.match(/^(\d{1,2})\s+([a-z]{3,9})\s+(\d{4})$/i);
-      if (named) { const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"]; const m=months.indexOf(named[2].slice(0,3).toLowerCase()); if(m>=0)return new Date(Number(named[3]),m,Number(named[1])); }
+      if (named) { const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"]; const m=months.indexOf(named[2].slice(0,3).toLowerCase()); if(m>=0)return strictCalendarDate(named[3],m,named[1]); }
       const dmy = text.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
-      if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
+      if (dmy) return strictCalendarDate(dmy[3], Number(dmy[2]) - 1, dmy[1]);
       return null;
     }
     // Cached data may outlive a failed or delayed refresh. Always exclude
@@ -3170,6 +3182,29 @@
       return targets.size === 1 ? longest[0] : exact;
     }
 
+    const SEARCH_STATES = [
+      "andhra pradesh","arunachal pradesh","assam","bihar","chhattisgarh","goa",
+      "gujarat","haryana","himachal pradesh","jharkhand","karnataka","kerala",
+      "madhya pradesh","maharashtra","manipur","meghalaya","mizoram","nagaland",
+      "odisha","punjab","rajasthan","sikkim","tamil nadu","telangana","tripura",
+      "uttar pradesh","uttarakhand","west bengal","andaman and nicobar islands",
+      "chandigarh","dadra and nagar haveli and daman and diu","delhi",
+      "jammu and kashmir","ladakh","lakshadweep","puducherry"
+    ];
+
+    function exactSearchCity(value) {
+      const raw = clean(value).toLowerCase().replace(/\s+/g, " ");
+      const canonical = canonicalCityName(raw).toLowerCase();
+      const aliases = {"kopar khairane":"koparkhairane","koper khairane":"koparkhairane",
+        "banglore":"bengaluru","waked":"wakad"};
+      const key = aliases[raw] || canonical || raw;
+      if (Object.prototype.hasOwnProperty.call(SEARCH_CITY_CENTRES,key) ||
+          exactCitySearchKeys.has(key)) return key;
+      if (Object.prototype.hasOwnProperty.call(SEARCH_CITY_CENTRES,raw) ||
+          exactCitySearchKeys.has(raw)) return raw;
+      return "";
+    }
+
     function parseSmartCourseSearch(rawQuery) {
       // Keep "bhaiya" until teacher aliases are checked (e.g. "Kashi Bhaiya").
       const raw = clean(rawQuery).toLowerCase().replace(/[,–—-]/g, " ").replace(/\b(?:ji|didi)\b/g, " ").split(/\s+/).filter(Boolean).join(" ");
@@ -3182,6 +3217,18 @@
         return { isAshramSearch: true, locations: [], location: "" };
       }
 
+      // Bare exact city searches take precedence over teacher surnames or
+      // fuzzy course prefixes (e.g. Anand, Raipur, Vasai). Ashram intent still
+      // uses the campus catalogue; explicit teacher queries still work.
+      const exactCity = !isAshramSearch && exactSearchCity(raw);
+      if (exactCity && !/^(?:kashi|bawa)$/.test(raw)) return {location:exactCity, locations:[exactCity]};
+      const explicitTeacher = /^(?:with|by|teacher|instructor)\s+/i.test(raw);
+      const teacherOnly = normalizeTeacherSearchName(raw.replace(/^(?:with|by|teacher|instructor)\s+/i,""));
+      const reservedAliases = /^(?:bawa|bawa dinesh|kashi|kashi bhaiya|dinesh kashikar|yogi umesh|umesh pradhan|shailesh radadia|shailesh radhadia)$/i;
+      if (!reservedAliases.test(raw) && (explicitTeacher || teacherOnly.includes(" ")) &&
+          knownTeacherSearchNames.includes(teacherOnly)) {
+        return {teacher:teacherOnly,teacherAll:[teacherOnly],locations:[],location:""};
+      }
       let remaining = " " + raw + " ";
       let durationDays = null;
       let sanyamLevel = null;
@@ -3284,14 +3331,14 @@
       // Parse date qualifiers before teacher matching; month names and dates
       // must never be mistaken for an instructor name.
       let dateRange = null;
+      let invalidDate = false;
       let dateStartOnly = false;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      const today = currentIndiaCalendarDay();
       const addDays = (date, days) => { const next = new Date(date); next.setDate(next.getDate() + days); return next; };
 
       // Holi 2027 falls on 22 March. "After Holi week" means courses
       // starting after the following seven-day celebration window (from 28 March).
-      const holiWeekMatch = remaining.match(/\b(?:after|post)\\s+holi(?:\\s+week)?\\b/);
+      const holiWeekMatch = remaining.match(/\b(?:after|post)\s+holi(?:\s+week)?\b/);
       if (holiWeekMatch) {
         const holiWeekEnd = new Date(2027, 2, 27);
         const firstDayAfterHoliWeek = addDays(holiWeekEnd, 1);
@@ -3348,6 +3395,22 @@
       }
 
       if (!dateRange) {
+        const range = remaining.match(/\b(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?\s+(?:to|through)\s+(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?\b/i);
+        if (range) {
+          const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+          const m1=months.indexOf(range[2].slice(0,3).toLowerCase()), m2=months.indexOf(range[5].slice(0,3).toLowerCase());
+          let y1=Number(range[3] || range[6] || today.getFullYear());
+          if (!range[3] && range[6] && m1>m2) y1--;
+          if (!range[3] && !range[6] && new Date(y1,m1,Number(range[1]))<today) y1++;
+          const y2=Number(range[6] || (y1+(m2<m1?1:0)));
+          const from=strictCalendarDate(y1,m1,range[1]),to=strictCalendarDate(y2,m2,range[4]);
+          if (!from || !to || from>to) invalidDate=true;
+          dateRange={from:from||today,to:to||today};
+          remaining=remaining.replace(range[0]," ");
+        }
+      }
+
+      if (!dateRange) {
         // A specific day must win over a whole-month match ("30 January").
         const dateMatch = remaining.match(/\b(?:from|starting|starts?)?\s*(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?\b/i);
         const monthNames = ["january","february","march","april","may","june","july","august","september","october","november","december"];
@@ -3356,6 +3419,7 @@
           let year = dateMatch[3] ? Number(dateMatch[3]) : today.getFullYear();
           let d = new Date(year, monthIndex, Number(dateMatch[1]));
           if (!dateMatch[3] && d < today) d = new Date(year + 1, monthIndex, Number(dateMatch[1]));
+          if (d.getMonth() !== monthIndex || d.getDate() !== Number(dateMatch[1])) invalidDate = true;
           dateStartOnly = /^(?:from|starting|starts?)\s+/i.test(dateMatch[0].trim());
           dateRange = { from: d, to: dateStartOnly ? new Date(2099, 11, 31) : d };
           remaining = remaining.replace(dateMatch[0], " ");
@@ -3388,10 +3452,15 @@
         { query: "kashi", teachers: ["swami kaushik"] },
         { query: "bawa", teachers: ["khurshed batliwala"] }
       ];
+      const locationOnlyText = remaining.replace(/\b(?:in|at|near|around|within|on|upcoming|future|me)\b/gi," ").replace(/\s+/g," ").trim();
+      const pureLocation = !/\b(?:with|by|teacher|instructor)\b/i.test(remaining) &&
+        (!locationOnlyText || locationOnlyText.split(/\s+or\s+/).every(place => exactSearchCity(place) || SEARCH_STATES.includes(place)));
       remaining = remaining.replace(/\b(?:with|by|teacher|instructor)\b/gi, " ");
       let normalizedRemaining = " " + remaining.replace(/\s+/g, " ").trim() + " ";
       const matchedAlias = teacherAliases.find(alias => normalizedRemaining.includes(" " + alias.query + " "));
-      if (matchedAlias) {
+      if (pureLocation) {
+        // Do not turn a recognized place or an empty qualifier into a teacher.
+      } else if (matchedAlias) {
         teacherAll = matchedAlias.teachers;
         teacher = teacherAll[0];
         const aliasIndex = remaining.toLowerCase().indexOf(matchedAlias.query);
@@ -3570,15 +3639,15 @@
           // Resolve small city-name typos against the supported city index.
           // This is deliberately limited to known place names so ordinary
           // course/teacher words are not silently reinterpreted as locations.
-          const knownPlace = Object.keys(SEARCH_CITY_CENTRES).find(place =>
-            place === aliased || fuzzyWordMatch(aliased, place)
-          );
-          return knownPlace || aliased;
+          const exact = exactSearchCity(aliased);
+          if (exact) return exact;
+          const fuzzy = Object.keys(SEARCH_CITY_CENTRES).filter(place => fuzzyWordMatch(aliased, place));
+          return fuzzy.length === 1 ? fuzzy[0] : aliased;
         });
       const location = locations.length ? locations.join(" or ") : "";
 
       if (!category && !teacher && !language && !dateRange && !durationDays && !sanyamMatch && !locations.length && !state && !pincode && !isNearMe && !isAshramSearch && !ashramCampus && !ashramState) return null;
-      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, ashramCampus, ashramState, isNearMe, isUpcoming, location, locations, state, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, teacherAny, language, dateRange, dateStartOnly };
+      return { category, subtype, courseLabel, vacationOnly, isAshramSearch, ashramCampus, ashramState, isNearMe, isUpcoming, location, locations, state, pincode, durationDays, sanyamLevel, sanyamOnly: !!sanyamMatch, teacher, teacherAll, teacherAny, language, dateRange, dateStartOnly, invalidDate };
     }
 
     function fuzzyWordMatch(queryWord, candidateWord) {
@@ -3622,12 +3691,12 @@
         : rawLocationKey === "mysuru" ? "mysore"
         : rawLocationKey === "kailash" ? "dharamshala"
         : rawLocationKey === "waked" ? "wakad" : rawLocationKey;
-      const cityText = canonicalCityName(course.city).toLowerCase().replace(/\b(?:bangalore|bengalore)\\b/g, "bengaluru");
+      const cityText = canonicalCityName(course.city).toLowerCase().replace(/\b(?:bangalore|bengalore)\b/g, "bengaluru");
       const addressText = [course.address, course.venue, course.location, course.center_name, course.ashram_name, course.ashram]
         .map(value => clean(value).toLowerCase()).join(" ")
         // Do not treat a district reference (for example "Indapur, Dist Pune")
         // as if the course were located in Pune city.
-        .replace(/\bdist(?:rict)?\\s+pune\\b/g, " ");
+        .replace(/\bdist(?:rict)?\s+pune\b/g, " ");
 
       // VVKI Art of Living Yoga and Meditation Centre is the Dharamshala
       // Ashram venue, although its source city field says Gujrehra/Gopalpur/
@@ -3657,7 +3726,8 @@
         .replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim() + " ";
       const wantedLocation = normalizeLocationText(locationKey);
       return normalizeLocationText(cityText).includes(wantedLocation) ||
-        normalizeLocationText(addressText).includes(wantedLocation);
+        normalizeLocationText(addressText).includes(wantedLocation) ||
+        (locationKey === "koparkhairane" && normalizeLocationText(cityText + " " + addressText).includes(" kopar khairane "));
     }
 
     // Approximate centres for common Indian cities. Used only when a requested
@@ -3768,6 +3838,7 @@
 
     function courseMatches(course, searchTerm, smartSearch, ignoreLocation = false) {
       if (smartSearch) {
+        if (smartSearch.invalidDate) return false;
         if (smartSearch.pincode && !courseMatchesPincode(course, smartSearch.pincode)) return false;
         if (smartSearch.sanyamOnly) {
           const title = clean(course.title);
@@ -3796,9 +3867,16 @@
           // only in the programme title (e.g. "with Bawa & Dinesh Ghodke").
           const courseTeachers = [
             course.teachers, course.teacher_name, course.title, course.course_name
-          ].map(value => clean(value).toLowerCase()).join(" ");
+          ].map(normalizeTeacherSearchName).join(" ");
+          const names = clean(course.teachers || course.teacher_name).split(/[,;&|]+|\s+and\s+/i).map(normalizeTeacherSearchName);
+          const title = normalizeTeacherSearchName(course.title);
+          const brandedBawa = names.includes("bawa") || /\bwith\s+bawa\b/.test(title);
+          const brandedDinesh = brandedBawa && (names.includes("dinesh") || /\bbawa\s+(?:and\s+)?dinesh\b/.test(title));
           const teacherSearchText = courseTeachers +
-            (smartSearch.teacherAll.includes("khurshed batliwala") ? " bawa " : "");
+            (brandedBawa ? " khurshed batliwala" : "") +
+            (brandedDinesh ? " dinesh ghodke" : "") +
+            (names.includes("yogi umesh") || /\byogi umesh\b/.test(title) ? " umesh pradhan" : "") +
+            (names.includes("dinesh kashikar") || names.includes("kashi bhaiya") ? " swami kaushik" : "");
           const teacherMatched = smartSearch.teacherAny
             ? smartSearch.teacherAll.some(name => teacherSearchText.includes(name))
             : smartSearch.teacherAll.every(name => teacherSearchText.includes(name));
@@ -3860,7 +3938,7 @@
           }
           if (smart.ashramState && clean(course.state || getCourseState(course)).toLowerCase() !== smart.ashramState) return false;
         }
-        if (!smart?.category && !course.is_ashram_programme && !COURSE_CATEGORY_ORDER.includes(presentation.category)) return false;
+        // All includes every classified course; the dropdown remains unchanged.
         return courseMatches(course, term, smart, !!smart?.ashramCampus);
       });
     }
@@ -3974,7 +4052,7 @@
       if (!presentation) return false;
       // A typed course retains the existing priority over dropdown selection.
       if (smartSearch?.category || !selectedCourseCategories.size) return true;
-      if (course.is_ashram_programme && allCourseTypesSelected) return true;
+      if (allCourseTypesSelected) return true;
       return selectedCourseCategories.has(presentation.category);
     }
 
@@ -4591,28 +4669,28 @@
           if (hasKnownCity) {
             // Speech engines often hear the spoken initials "D-S-N" as
             // DSL, DSM or BSNL. Treat these as DSN in a course + city query.
-            text = text.replace(/\b(?:dsl|dsm|bsnl|dsn)\\b/gi, "DSN");
+            text = text.replace(/\b(?:dsl|dsm|bsnl|dsn)\b/gi, "DSN");
           }
           // Course-name vocabulary: convert spoken long forms and common
           // programme aliases to the catalogue's canonical search terms.
           const courseAliases = [
-            [/\bdynamism\\s+for\\s+self\\s+and\\s+nation\\b/gi, "DSN"],
-            [/\badvance\\s+meditation\\s+(?:program|programme|course)\\b/gi, "AMP"],
-            [/\badvance\\s+course\\b/gi, "AMP"],
-            [/\bsahaj\\s+samadhi\\s+dhyan\\s+yoga\\b/gi, "Sahaj"],
-            [/\bsahaj\\s+samadhi\\b/gi, "Sahaj"],
-            [/\bmantra\\s+meditation\\b/gi, "Sahaj"],
-            [/\bsri\\s+sri\\s+yoga\\b/gi, "SSY"],
-            [/\bsri\\s+sri\\s+sanskar\\s+kendra\\b/gi, "SSSK"],
-            [/\bsanskar\\s+kendra\\b/gi, "SSSK"],
-            [/\bhappiness\\s+program\\b/gi, "HP"],
-            [/\bbreath\\s+meditation\\s+workshop\\b/gi, "HP"],
-            [/\bpart\\s*1\\s+course\\b/gi, "HP"],
-            [/\bbasic\\s+course\\b/gi, "HP"],
-            [/\butkarsh\\s+yoga\\b/gi, "UY"],
-            [/\bmedh(?:a|)\\s+yoga\\b/gi, "MY"],
-            [/\bintuition\\s+(?:program|programme|course|process)\\b/gi, "IP"],
-            [/\bprajna\\s+yoga\\b/gi, "IP"]
+            [/\bdynamism\s+for\s+self\s+and\s+nation\b/gi, "DSN"],
+            [/\badvance\s+meditation\s+(?:program|programme|course)\b/gi, "AMP"],
+            [/\badvance\s+course\b/gi, "AMP"],
+            [/\bsahaj\s+samadhi\s+dhyan\s+yoga\b/gi, "Sahaj"],
+            [/\bsahaj\s+samadhi\b/gi, "Sahaj"],
+            [/\bmantra\s+meditation\b/gi, "Sahaj"],
+            [/\bsri\s+sri\s+yoga\b/gi, "SSY"],
+            [/\bsri\s+sri\s+sanskar\s+kendra\b/gi, "SSSK"],
+            [/\bsanskar\s+kendra\b/gi, "SSSK"],
+            [/\bhappiness\s+program\b/gi, "HP"],
+            [/\bbreath\s+meditation\s+workshop\b/gi, "HP"],
+            [/\bpart\s*1\s+course\b/gi, "HP"],
+            [/\bbasic\s+course\b/gi, "HP"],
+            [/\butkarsh\s+yoga\b/gi, "UY"],
+            [/\bmedh(?:a|)\s+yoga\b/gi, "MY"],
+            [/\bintuition\s+(?:program|programme|course|process)\b/gi, "IP"],
+            [/\bprajna\s+yoga\b/gi, "IP"]
           ];
           courseAliases.forEach(([pattern, canonical]) => { text = text.replace(pattern, canonical); });
           return text;
@@ -4651,8 +4729,8 @@
                 (Math.min(candidate.length, word.length) >= 5 && fuzzyWordMatch(candidate, word)))
             )) score += phraseWords.length >= 2 ? 7 : 3;
           });
-          if (/\b(?:amp|mp|dsn|sahaj|happiness|blessings|intution|intuition|ip|sssk|vtp)\\b/.test(text)) score += 8;
-          if (/\b(?:in|near|nearby|around|at|upcoming|tomorrow|today|this week|next week|with|by)\\b/.test(text)) score += 2;
+          if (/\b(?:amp|mp|dsn|sahaj|happiness|blessings|intution|intuition|ip|sssk|vtp)\b/.test(text)) score += 8;
+          if (/\b(?:in|near|nearby|around|at|upcoming|tomorrow|today|this week|next week|with|by)\b/.test(text)) score += 2;
           score += Math.min(words.length, 8) * 0.1;
           return score;
         };
@@ -4677,12 +4755,12 @@
             const text = clean(transcript).toLowerCase();
             const hasCourse = knownCourseSearchTerms.some(item => {
               const term = clean(item.term).toLowerCase();
-              return term && (text.includes(term) || (term === "advance meditation program" && /\bamp\\b/.test(text)));
-            }) || /\b(?:amp|mp|dsn|sahaj|happiness|blessings|ip|sssk|vtp)\\b/.test(text);
+              return term && (text.includes(term) || (term === "advance meditation program" && /\bamp\b/.test(text)));
+            }) || /\b(?:amp|mp|dsn|sahaj|happiness|blessings|ip|sssk|vtp)\b/.test(text);
             const hasPlace = Object.keys(SEARCH_CITY_CENTRES).some(city =>
               text.includes(clean(city).toLowerCase())
             );
-            const hasLocationConnector = /\b(?:in|near|around|at)\\b/.test(text);
+            const hasLocationConnector = /\b(?:in|near|around|at)\b/.test(text);
             return hasCourse && hasPlace && hasLocationConnector;
           };
           const applyVoiceTranscript = () => {
