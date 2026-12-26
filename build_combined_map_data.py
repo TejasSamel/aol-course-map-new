@@ -5,6 +5,8 @@ import math
 import re
 from collections import Counter
 from datetime import datetime
+from urllib.parse import urlparse, parse_qs
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 REGULAR = Path("website/courses_for_map_final.json")
@@ -50,10 +52,39 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def combine(regular, ashram, registry):
+def course_day(value):
+    text = str(value or "").strip()
+    try:
+        return datetime.fromisoformat(text).date()
+    except ValueError:
+        try:
+            return datetime.strptime(text, "%d %b %Y").date()
+        except ValueError:
+            return None
+
+
+def official_registration_id(url):
+    """Match only a verified shared event-ID namespace; never fuzzy-match titles."""
+    try:
+        parsed = urlparse(str(url or ""))
+        if parsed.scheme == "https" and parsed.hostname in {"artofliving.online", "www.artofliving.online"} and parsed.path == "/registration.php":
+            values = parse_qs(parsed.query).get("event_id", [])
+            if len(values) == 1 and values[0].isdigit():
+                return values[0]
+    except ValueError:
+        pass
+    return None
+
+
+def combine(regular, ashram, registry, today=None):
+    today = today or datetime.now(ZoneInfo("Asia/Kolkata")).date()
     require(isinstance(regular, list) and regular, "Regular feed must be a nonempty array")
     require(all(isinstance(row, dict) and any(row.get(k) for k in ("course_id", "id", "sao_id")) for row in regular),
             "Regular feed has a missing course identity")
+    for field in ("id", "sao_id"):
+        identities = [str(row.get(field) or "").strip() for row in regular]
+        identities = [value for value in identities if value and value != "0"]
+        require(len(set(identities)) == len(identities), f"Duplicate regular {field}; refusing to publish")
     require(isinstance(ashram, dict) and isinstance(ashram.get("records"), list),
             "Ashram feed must contain a records array")
     records = ashram["records"]
@@ -114,18 +145,46 @@ def combine(regular, ashram, registry):
         public_records.append({**{field: row[field] for field in ASHRAM_FIELDS if field in row},
                                "ashram_name": name})
     require(public_records, "No eligible public Ashram programmes; refusing to publish")
+    # Current-date filtering is independent of the source fetch. Keep the
+    # source snapshots untouched; only the public combined feed is filtered.
+    active_ashram = []
+    for row in public_records:
+        if course_day(row["course_dates"]["end"]) < today:
+            excluded["expired"] += 1
+        else:
+            active_ashram.append(row)
+    ash_registration_ids = {
+        official_registration_id(row.get("registration_link") or row.get("registration_url") or row.get("register_url"))
+        for row in active_ashram
+    } - {None}
+    active_regular = []
+    regular_excluded = Counter()
+    for row in regular:
+        start, end = course_day(row.get("start_date")), course_day(row.get("end_date"))
+        if start is None or end is None or end < start:
+            regular_excluded["invalid_dates"] += 1
+        elif end < today:
+            regular_excluded["expired"] += 1
+        elif official_registration_id(row.get("register_url")) in ash_registration_ids:
+            regular_excluded["duplicate_ashram_registration"] += 1
+        else:
+            active_regular.append(row)
+    require(active_regular, "No current valid regular courses; refusing to publish")
+    public_records = active_ashram
     counts = Counter(row["ashram_name"] for row in public_records)
     return {
         "schema_version": 1,
         "counts": {
-            "regular": len(regular),
+            "regular": len(active_regular),
+            "regular_source": len(regular),
+            "regular_excluded": dict(regular_excluded),
             "ashram": len(public_records),
-            "total": len(regular) + len(public_records),
+            "total": len(active_regular) + len(public_records),
             "ashram_source": len(records),
             "ashram_excluded": dict(excluded),
         },
         "ashram_source_updated_at": ashram.get("updated_at"),
-        "courses": regular,
+        "courses": active_regular,
         "ashram_programmes": {"records": public_records},
         "ashrams": public_registry,
     }, counts
