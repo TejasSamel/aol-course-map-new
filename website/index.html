@@ -834,117 +834,119 @@
     .ashram-campus-cluster-pill { width: 64px; height: 36px; box-sizing: border-box; border: 2px solid white; box-shadow: 0 0 0 1px #236b75, 0 2px 7px #173f4340; border-radius: 18px; background: #236b75; color: #fff; display: flex; align-items: center; justify-content: center; flex-direction: column; font: 700 11px/1.05 system-ui, sans-serif; }
     .ashram-campus-cluster-pill strong { font-size: 15px; }
     .ashram-campus-cluster-pill small { font-size: 9px; margin-top: 2px; }
+    /* Shared Ashram programme design — airy ivory, teal and saffron. */
     .ashram-programme-popup .leaflet-popup-content-wrapper {
-      padding: 0; border-radius: 20px; overflow: hidden;
-      box-shadow: 0 12px 38px rgba(21,42,37,.22);
+      padding: 0; border-radius: 23px; overflow: hidden;
+      box-shadow: 0 18px 50px rgba(20,55,48,.22), 0 2px 8px rgba(20,55,48,.08);
     }
     .ashram-programme-popup .leaflet-popup-content {
       margin: 0; width: min(700px, calc(100vw - 48px)) !important;
       max-height: none !important; overflow: visible !important;
     }
     .ashram-programme-popup a.leaflet-popup-close-button {
-      top: 10px; right: 10px; width: 30px !important; height: 30px !important;
-      border-radius: 50%; background: rgba(255,255,255,.94);
-      color: #234b41; font: 23px/28px Arial, sans-serif;
-      box-shadow: 0 2px 8px rgba(17,44,35,.18); z-index: 5;
+      top: 12px; right: 12px; width: 34px !important; height: 34px !important;
+      border-radius: 50%; background: rgba(255,255,255,.96);
+      color: #24574f; font: 23px/32px Arial, sans-serif;
+      box-shadow: 0 2px 9px rgba(17,44,35,.13); z-index: 5;
     }
+    .ashram-programme-popup a.leaflet-popup-close-button:hover { background: #e9f3ef; color: #164e45; }
     .ashram-panel {
-      font-family: inherit; color: #264139; background: #f5f6ef;
-      border-radius: 20px; overflow: hidden;
+      font-family: inherit; color: #243d3b; background: #faf9f5;
+      border-radius: 23px; overflow: hidden;
     }
     .ashram-panel-heading {
       position: relative; isolation: isolate; overflow: hidden;
-      display: flex; align-items: center; min-height: 112px; padding: 15px 20px;
-      background: linear-gradient(120deg, #163b32 0%, #326350 62%, #71917a 100%);
-      color: #fff;
-    }
-    .ashram-panel-heading::after {
-      content: ""; position: absolute; left: 20px; bottom: 0;
-      width: 50px; height: 3px; background: #e1bd78; border-radius: 3px 3px 0 0;
+      display: flex; align-items: center; min-height: 105px; padding: 17px 22px;
+      background: linear-gradient(115deg, #fffdf8 0%, #f8f4e9 62%, #e3eee8 100%);
+      color: #174b43; border-bottom: 1px solid #e8e8da;
     }
     .ashram-panel-photo {
-      position: absolute; inset: 0 0 0 auto; width: 50%; z-index: -1;
+      position: absolute; inset: 0 0 0 auto; width: 49%; z-index: -1;
       background-size: cover; background-position: center 46%;
       background-repeat: no-repeat;
     }
-    .ashram-panel-copy { min-width: 0; max-width: calc(100% - 34px); }
-    .ashram-panel-heading--photo .ashram-panel-copy { max-width: 59%; }
+    .ashram-panel-copy { min-width: 0; max-width: calc(100% - 38px); }
+    .ashram-panel-heading--photo .ashram-panel-copy { max-width: 58%; }
     .ashram-panel-heading h3 {
-      margin: 0; color: #fff; font-family: Georgia, "Times New Roman", serif;
-      font-size: 27px; line-height: 1.14; letter-spacing: -.025em; font-weight: 700;
-      overflow-wrap: anywhere; text-shadow: 0 1px 7px rgba(0,0,0,.22);
+      margin: 0; color: #174b43; font-family: inherit;
+      font-size: 25px; line-height: 1.17; letter-spacing: -.035em; font-weight: 780;
+      overflow-wrap: anywhere;
     }
     .ashram-panel-location {
-      color: #e1eee5; font-size: 12.5px; line-height: 1.35;
-      margin-top: 6px; font-weight: 500;
+      color: #516762; font-size: 12.5px; line-height: 1.4;
+      margin-top: 5px; font-weight: 500;
     }
     .ashram-programme-count {
-      display: inline-flex; align-items: center; margin-top: 8px;
-      padding: 3px 9px; border-radius: 999px;
-      background: #e9d6a6; color: #304c3d; font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; margin-top: 9px;
+      padding: 4px 10px; border-radius: 999px;
+      background: #fff2d4; color: #795012; border: 1px solid #f2dfb5;
+      font-size: 11px; font-weight: 740;
     }
     .ashram-panel-list {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
       max-height: min(54dvh, 430px); overflow-y: auto; overflow-x: hidden;
       -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; touch-action: pan-y;
-      padding: 14px 14px 18px; background: #f4f5ef;
+      padding: 14px 15px 18px; background: #faf9f5;
       align-content: start; align-items: stretch;
+      scrollbar-width: thin; scrollbar-color: #c1d4cd transparent;
     }
     .ashram-month-divider {
-      grid-column: 1 / -1; display: flex; align-items: center; gap: 10px;
-      color: #507263; font-size: 12px; font-weight: 750;
-      margin: 5px 0 0; letter-spacing: .02em;
+      grid-column: 1 / -1; display: flex; align-items: center; gap: 11px;
+      color: #566a65; font-size: 12px; font-weight: 720;
+      margin: 9px 0 2px; letter-spacing: .015em;
     }
     .ashram-month-divider:first-child { margin-top: 0; }
-    .ashram-month-divider::after { content: ""; flex: 1; border-top: 1px solid #d5dfd5; }
+    .ashram-month-divider::after { content: ""; flex: 1; border-top: 1px solid #e1e4dc; }
     .ashram-course-item {
-      min-width: 0; margin: 0; padding: 12px 11px 10px;
+      min-width: 0; margin: 0; padding: 13px 12px 11px 15px;
       display: flex; flex-direction: column; align-items: stretch;
       position: relative; overflow: hidden;
-      border: 1px solid #dfe6d9; border-radius: 14px;
-      background: #fff; box-shadow: 0 2px 8px rgba(40,65,47,.065);
+      border: 1px solid #e4e8e1; border-radius: 17px;
+      background: #fff; box-shadow: 0 3px 10px rgba(28,63,51,.045);
     }
     .ashram-course-item::before {
-      content: ""; position: absolute; top: 0; left: 13px; right: 13px; height: 3px;
-      background: var(--ashram-course-accent, #6a9278); opacity: .75;
-      border-radius: 0 0 3px 3px; pointer-events: none;
+      content: ""; position: absolute; top: 14px; left: 0; width: 3px; height: 24px;
+      background: var(--ashram-course-accent, #e8a246);
+      border-radius: 0 3px 3px 0; pointer-events: none;
     }
     .ashram-course-info { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-    .ashram-course-text { padding-bottom: 8px; }
+    .ashram-course-text { padding-bottom: 10px; }
     .ashram-course-title {
-      font-size: 14.5px; line-height: 1.38; font-weight: 750;
-      color: #24473c; overflow-wrap: anywhere;
+      font-size: 14.5px; line-height: 1.35; font-weight: 740;
+      color: #1f433e; overflow-wrap: anywhere;
     }
     .ashram-course-meta {
-      margin-top: 6px; font-size: 11.5px; line-height: 1.45;
-      color: #65766c; overflow-wrap: anywhere;
+      margin-top: 5px; font-size: 11.5px; line-height: 1.45;
+      color: #586d67; overflow-wrap: anywhere;
     }
     .ashram-course-date-range {
-      display: flex; align-items: center; gap: 7px; padding: 7px 8px;
-      margin-top: auto; border-radius: 7px; background: #f4f2e8;
-      color: #6b5934; font-weight: 650; font-size: 11.5px;
+      display: flex; align-items: center; gap: 7px; padding: 6px 8px;
+      margin-top: auto; border-radius: 8px; background: #edf5f1;
+      color: #26584c; font-weight: 650; font-size: 11.5px;
     }
     .ashram-course-date-range::before {
-      content: ""; flex: 0 0 12px; width: 12px; height: 11px;
-      border: 1.3px solid currentColor; border-top-width: 3px; border-radius: 2px;
+      content: ""; flex: 0 0 12px; width: 12px; height: 12px;
+      border: 1.25px solid currentColor; border-radius: 3px;
+      background: linear-gradient(to bottom, currentColor 0 2px, transparent 2px);
+      opacity: .85;
     }
     .ashram-course-footer {
-      display: grid; gap: 6px; padding-top: 6px;
+      display: grid; gap: 5px; padding-top: 9px;
     }
     .ashram-course-id { font-size: 11px; color: #8b7770; }
     .ashram-course-action {
       display: flex; align-items: center; justify-content: center;
-      width: 100%; min-height: 37px; padding: 8px; border-radius: 9px;
-      background: #2c6b57; color: #fff !important; font-size: 12px;
-      line-height: 1.3; font-weight: 750; text-decoration: none !important;
-      text-align: center; box-shadow: 0 2px 5px rgba(36,91,74,.15);
+      width: 100%; min-height: 34px; padding: 6px 9px; border-radius: 999px;
+      background: #16675e; color: #fff !important; font-size: 12px;
+      line-height: 1.3; font-weight: 700; text-decoration: none !important;
+      text-align: center; box-shadow: none; transition: background .15s ease, box-shadow .15s ease;
     }
-    .ashram-course-action:not(.disabled):hover { background: #1c4e3e; }
+    .ashram-course-action:not(.disabled):hover { background: #11534b; box-shadow: 0 2px 7px #16675e24; }
     .ashram-course-action.ashram-course-accommodation {
-      color: #295b4b !important; background: #f4f1e6; border: 1px solid #c1cdbf;
-      box-shadow: none; font-size: 11.5px;
+      min-height: 32px; color: #365d53 !important; background: #fff;
+      border: 1px solid #d0ded5; box-shadow: none; font-size: 11.5px;
     }
-    .ashram-course-action.ashram-course-accommodation:hover { background: #e7eee3; }
+    .ashram-course-action.ashram-course-accommodation:hover { background: #eef6f1; box-shadow: none; }
     .ashram-course-action:focus-visible { outline: 2px solid #b58030; outline-offset: 2px; }
     .ashram-course-action.disabled { background: #e9edf0; color: #52616b !important; box-shadow: none; }
     @media (max-width: 700px) {
@@ -952,38 +954,41 @@
         width: min(420px, calc(100vw - 32px)) !important;
         max-width: min(420px, calc(100vw - 32px)) !important;
       }
-      .ashram-panel-heading { padding: 12px 14px; min-height: 96px; }
-      .ashram-panel-heading--photo .ashram-panel-copy { max-width: 65%; }
-      .ashram-panel-photo { width: 47%; }
-      .ashram-panel-heading h3 { font-size: 20px; line-height: 1.12; }
-      .ashram-panel-location { font-size: 11px; margin-top: 4px; }
+      .ashram-panel-heading { padding: 13px 15px; min-height: 92px; }
+      .ashram-panel-heading--photo .ashram-panel-copy { max-width: 61%; }
+      .ashram-panel-photo { width: 46%; }
+      .ashram-panel-heading h3 { font-size: 21px; line-height: 1.15; }
+      .ashram-panel-location { font-size: 11.5px; margin-top: 4px; }
       .ashram-programme-count { font-size: 10.5px; margin-top: 6px; }
-      .ashram-panel-heading::after { left: 14px; }
       .ashram-programme-popup a.leaflet-popup-close-button {
-        top: 7px; right: 7px; width: 36px !important; height: 36px !important; line-height: 34px;
+        top: 8px; right: 8px; width: 36px !important; height: 36px !important; line-height: 34px;
       }
       .ashram-panel-list {
-        grid-template-columns: minmax(0, 1fr); gap: 7px; padding: 9px 10px 11px;
+        grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 10px 10px 13px;
         max-height: max(120px, min(49dvh, 400px, calc(100dvh - 250px)));
       }
-      .ashram-month-divider { margin: 3px 0 0; font-size: 11px; }
+      .ashram-month-divider { margin: 5px 0 1px; font-size: 11.5px; }
       .ashram-course-item {
-        display: grid; grid-template-columns: minmax(0, 1fr) 84px; align-items: center;
-        gap: 9px; padding: 9px 9px 9px 12px; border-radius: 11px;
+        display: grid; grid-template-columns: minmax(0, 1fr) 86px; align-items: center;
+        gap: 9px; padding: 11px 10px 11px 13px; border-radius: 14px;
       }
-      .ashram-course-item--dual { grid-template-columns: minmax(0, 1fr); gap: 6px; }
-      .ashram-course-text { padding-bottom: 4px; }
-      .ashram-course-item::before { top: 10px; bottom: 10px; left: 0; right: auto; height: auto; width: 3px; border-radius: 0 3px 3px 0; }
-      .ashram-course-title { font-size: 13.5px; line-height: 1.32; }
-      .ashram-course-meta { font-size: 11px; margin-top: 3px; }
+      .ashram-course-item--dual { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+      .ashram-course-text { padding-bottom: 5px; }
+      .ashram-course-item::before { top: 11px; height: 23px; }
+      .ashram-course-title { font-size: 14px; line-height: 1.3; }
+      .ashram-course-meta { font-size: 11.5px; margin-top: 3px; }
       .ashram-course-footer { grid-template-columns: minmax(0, 1fr); align-items: center; gap: 6px; padding-top: 0; }
-      .ashram-course-date-range { margin: 0; background: none; padding: 0; gap: 5px; font-size: 11px; }
-      .ashram-course-action { min-height: 44px; padding: 5px 4px; font-size: 11.5px; border-radius: 8px; overflow-wrap: anywhere; }
+      .ashram-course-date-range { margin: 0; background: none; padding: 0; gap: 5px; font-size: 11.5px; }
+      .ashram-course-action { min-height: 44px; padding: 5px 6px; font-size: 11.5px; overflow-wrap: anywhere; }
+      .ashram-course-action.ashram-course-accommodation { min-height: 44px; }
       .ashram-course-item--dual .ashram-course-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 340px) {
       .ashram-course-item:not(.ashram-course-item--dual) { grid-template-columns: minmax(0, 1fr) 76px; gap: 6px; }
       .ashram-course-action.ashram-course-accommodation { font-size: 10.5px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ashram-course-action { transition: none; }
     }
 
     .marker-cluster-small,
@@ -3018,7 +3023,7 @@
           '<div class="ashram-course-footer">' + action + '</div></article>';
       }).join("");
       const coverImage = getAshramCoverImage(first);
-      const cover = coverImage ? '<div class="ashram-panel-photo" role="img" aria-label="' + escapeHtml(ashramName + " campus") + '" style="background-image:linear-gradient(90deg,#285548 0%,rgba(40,85,72,.15) 30%,transparent 65%),url(&quot;' + escapeHtml(coverImage) + '&quot;)"></div>' : "";
+      const cover = coverImage ? '<div class="ashram-panel-photo" role="img" aria-label="' + escapeHtml(ashramName + " campus") + '" style="background-image:linear-gradient(90deg,#f8f4e9 0%,rgba(248,244,233,.9) 15%,rgba(248,244,233,.10) 55%,transparent 75%),url(&quot;' + escapeHtml(coverImage) + '&quot;)"></div>' : "";
       return '<div class="ashram-panel">' +
         '<div class="ashram-panel-heading' + (cover ? ' ashram-panel-heading--photo' : '') + '">' + cover +
         '<div class="ashram-panel-copy"><h3>' + escapeHtml(ashramName) + '</h3>' +

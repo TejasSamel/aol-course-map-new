@@ -637,3 +637,6 @@ User approved including regular-feed programmes at the exact verified VVKI campu
 
 ### Kailash accommodation links — 26 Dec 2026
 All six supplemental campus event IDs (1083235, 1085305, 1085307, 1083238, 1086435, 1086398) were checked against their VVKI accommodation endpoints: HTTP 200 with distinct event-specific redirects to the VVKI Zoho form. Direct links now replace the Linktree fallback for these IDs only. Unverified IDs retain the fallback. No booking or payment submitted. App shell cache v91. GitHub Actions run 51986306328 passed all 25 Node tests and the first three browser viewports, but timed out waiting for speech recognition initialization on the fourth viewport; browser-test reliability remains a separate issue.
+
+### Shared Ashram popup styling — 26 Dec 2026
+Refined the shared programme-panel CSS with a lighter ivory header, existing campus photography faded into the header, a saffron count capsule, teal dates and register actions, white outlined accommodation capsules, and compact course-colour side accents. Retained mobile single-column cards and 44px actions, course grouping, search, all dates and source links. App shell cache v92. No pipeline, map marker or production changes.
