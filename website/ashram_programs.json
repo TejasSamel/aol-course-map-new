@@ -7999,41 +7999,6 @@
       "source_note": "Manually added from previously verified Itanagar Ashram official programme listing. Online listings excluded."
     },
     {
-      "record_id": "arunachal:itanagar:happiness-2027-01-03",
-      "event_id": "itanagar-happiness-2027-01-03",
-      "ashram_id": "arunachal:itanagar",
-      "ashram_name": "Itanagar Ashram",
-      "ashram_slug": "itanagar",
-      "city": "Itanagar",
-      "state": "Arunachal Pradesh",
-      "address": "Art of Living Retreat Center, Jollang, Itanagar, Arunachal Pradesh, India",
-      "course_name": "Happiness Program",
-      "title": "Happiness Program",
-      "course_type": "Happiness Program",
-      "program": "HP",
-      "teacher_name": "Dopi Ji; Puranjaye Ji",
-      "course_dates": {
-        "start": "2027-01-03 18:00",
-        "end": "2027-01-06 20:00"
-      },
-      "start_date": "2027-01-03",
-      "end_date": "2027-01-06",
-      "event_start": "2027-01-03 18:00:00",
-      "event_end": "2027-01-06 20:00:00",
-      "workflow_status": "approved",
-      "visibility": "public",
-      "registration_status": "active",
-      "category": "Happiness Program",
-      "mode": "in-person",
-      "weekday_timings": "6 PM–8 PM",
-      "contribution": "INR 2000",
-      "contact": "9211322303, 8415990077",
-      "source_url": "https://artoflivingarunachal.in/Our-Ashram.aspx",
-      "ashram_page_url": "https://artoflivingarunachal.in/Our-Ashram.aspx",
-      "fetched_at": "2026-12-22T11:10:00+05:30",
-      "source_note": "Manually added from user-provided screenshot of official Itanagar listing. Non-residential in-person event; online courses excluded."
-    },
-    {
       "record_id": "7:5281",
       "event_id": "5281",
       "ashram_id": "7",
@@ -19999,41 +19964,82 @@
       "fetched_at": "2026-12-26T08:02:24+00:00"
     },
     {
-      "record_id": "artofliving:siliguri:0HL22163",
-      "event_id": "0HL22163",
-      "ashram_id": "artofliving:siliguri",
+      "record_id": "manonmani:siliguri:1084241",
+      "event_id": "manonmani-1084241",
+      "ashram_id": "manonmani:siliguri",
       "ashram_name": "Siliguri Ashram",
       "ashram_slug": "siliguri",
       "city": "Siliguri",
       "state": "West Bengal",
-      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Kawakhari, West Bengal, 734012",
       "course_name": "AMP 4 Days",
       "title": "AMP 4 Days",
       "course_type": "Advance Meditation Program",
-      "program": "AMP",
+      "program": "Advance Meditation Program",
       "teacher_name": "Amit Dhanuka",
-      "course_dates": {
-        "start": "2027-01-07 00:00",
-        "end": "2027-01-10 23:59"
-      },
       "start_date": "2027-01-07",
       "end_date": "2027-01-10",
-      "event_start": "2027-01-07 00:00:00",
-      "event_end": "2027-01-10 23:59:00",
+      "course_dates": {
+        "start": "2027-01-07",
+        "end": "2027-01-10"
+      },
+      "event_start": "2027-01-07",
+      "event_end": "2027-01-10",
       "workflow_status": "approved",
       "visibility": "public",
       "registration_status": "active",
-      "source_url": "https://artofliving.org/in-en/",
-      "ashram_page_url": "https://artofliving.org/in-en/",
-      "category": "Advanced Programs",
+      "registration_link": "https://www.artofliving.online/registration.php?event_id=1084241&ct_id=826",
+      "registration_url": "https://www.artofliving.online/registration.php?event_id=1084241&ct_id=826",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "programme_detail_url": "https://www.artofliving.org/in-en/program/1084241",
+      "category": "Advance Meditation Program",
       "mode": "in-person",
       "languages": [
         "English",
         "Hindi"
       ],
-      "contribution": "INR 3500",
-      "fetched_at": "2026-12-21T00:00:00+05:30",
-      "source_note": "Manually verified from user-provided screenshots of the official Art of Living event page. Event ID 0HL22163."
+      "contribution": "INR 3500.00",
+      "fetched_at": "2026-12-26T08:34:07+00:00"
+    },
+    {
+      "record_id": "manonmani:siliguri:1085576",
+      "event_id": "manonmani-1085576",
+      "ashram_id": "manonmani:siliguri",
+      "ashram_name": "Siliguri Ashram",
+      "ashram_slug": "siliguri",
+      "city": "Siliguri",
+      "state": "West Bengal",
+      "address": "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Kawakhari, West Bengal, 734012",
+      "course_name": "AMP 4 Days",
+      "title": "AMP 4 Days",
+      "course_type": "Advance Meditation Program",
+      "program": "Advance Meditation Program",
+      "teacher_name": "Amit Dhanuka",
+      "start_date": "2027-02-11",
+      "end_date": "2027-02-14",
+      "course_dates": {
+        "start": "2027-02-11",
+        "end": "2027-02-14"
+      },
+      "event_start": "2027-02-11",
+      "event_end": "2027-02-14",
+      "workflow_status": "approved",
+      "visibility": "public",
+      "registration_status": "active",
+      "registration_link": "https://www.artofliving.online/registration.php?event_id=1085576&ct_id=826",
+      "registration_url": "https://www.artofliving.online/registration.php?event_id=1085576&ct_id=826",
+      "source_url": "https://manonmani.org/pms/links",
+      "ashram_page_url": "https://manonmani.org/pms/links",
+      "programme_detail_url": "https://www.artofliving.org/in-en/program/1085576",
+      "category": "Advance Meditation Program",
+      "mode": "in-person",
+      "languages": [
+        "English",
+        "Hindi"
+      ],
+      "contribution": "INR 3500.00",
+      "fetched_at": "2026-12-26T08:34:08+00:00"
     },
     {
       "record_id": "24:5483",
@@ -22245,16 +22251,20 @@
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     },
     "Siliguri Ashram": {
-      "status": "failed_preserved_previous",
+      "status": "success",
       "source_url": "https://manonmani.org/pms/links",
-      "checked_at": "2026-12-26T08:02:26+00:00",
-      "error": "No upcoming dated Siliguri programme cards found on Manonmani homepage; existing verified records preserved"
+      "checked_at": "2026-12-26T08:34:08+00:00",
+      "upcoming_public_approved_records": 2,
+      "ongoing_preserved_records": 0,
+      "adapter": "manonmani_pms_links"
     },
     "Itanagar Ashram": {
-      "status": "failed_preserved_previous",
+      "status": "success",
       "source_url": "https://artoflivingarunachal.in/Program-Registration.aspx?ID=list",
-      "checked_at": "2026-12-26T08:02:28+00:00",
-      "error": "No independently parsed programme blocks found; HTTP 200, page title=Register - Art of Living, HTML bytes=112500"
+      "checked_at": "2026-12-26T08:34:13+00:00",
+      "upcoming_public_approved_records": 0,
+      "ongoing_preserved_records": 1,
+      "adapter": "arunachal_in_person_listing"
     },
     "Sri Sri University": {
       "status": "success",
@@ -22291,7 +22301,7 @@
       "note": "This Ashram uses a different website; it needs a source-specific adapter."
     }
   },
-  "updated_at": "2026-12-26T08:02:28+00:00",
+  "updated_at": "2026-12-26T08:34:13+00:00",
   "source_snapshot": {
     "workbook": "Ashram_Programme_List_Dec_2026.xlsx",
     "workbook_public_records": 564,
