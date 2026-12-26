@@ -3121,3 +3121,8 @@
 - Restored root and website Ashram snapshots to the prior 587-record Library copy.
 - Added a completeness gate so short/low-coverage shared feeds abort before writing data, and changed extraction to select the largest valid embedded event object.
 - Current limitation: the latest extraction method has not yet been proven to return the 533-event payload in Actions; do not merge the separate dataset into the final map feed.
+
+### REST fallback validation — 26 December 2026
+- Tried the page-advertised REST URL with its nonce after the HTML supplied only five events; Actions still returned five.
+- The completeness gate stopped the run without a write. Both static Ashram JSON copies remain restored at 587 records.
+- Waiting for the exact request code behind the 533-record sample before another source-specific change.
