@@ -1,0 +1,31 @@
+name: Course Finder search regression
+on:
+  push:
+    branches: [optimization]
+    paths:
+      - 'website/index.html'
+      - 'tests/**'
+      - '.github/workflows/search-regression.yml'
+  workflow_dispatch:
+    inputs:
+      full_inventory:
+        description: Run exhaustive teacher/city/campus/category inventory
+        type: boolean
+        default: true
+permissions:
+  contents: read
+jobs:
+  search:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: optimization
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*test.cjs
+      - name: Full dataset inventory (diagnostic)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_inventory }}
+        run: node tests/search_inventory_audit.cjs
