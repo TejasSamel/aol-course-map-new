@@ -1,4 +1,4 @@
-const CACHE_NAME = "aol-course-map-v81";
+const CACHE_NAME = "aol-course-map-v82";
 const CACHE_PREFIX = "aol-course-map-";
 
 // Keep installation lightweight: large course datasets are cached after
@@ -7,7 +7,6 @@ const CORE_ASSETS = [
   "/",
   "/index.html",
   "/manifest.json",
-  "/ashrams.json",
   "/ashram-landmark.jpg",
   "/icons/icon-192.png",
   "/icons/icon-512.png"
@@ -15,8 +14,7 @@ const CORE_ASSETS = [
 
 const CORE_ASSET_PATHS = new Set(CORE_ASSETS);
 const DATA_ASSET_PATHS = new Set([
-  "/courses_for_map_final.json",
-  "/ashram_programs.json",
+  "/course_map_data.json",
   "/india-boundary-simplified.geojson"
 ]);
 
