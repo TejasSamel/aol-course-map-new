@@ -27,66 +27,43 @@ jobs:
           import requests
           import json
           import re
-          import time
           from collections import Counter
 
-          base_url = "https://programs.vvmvp.org/ashrams/bangalore/"
+          url = "https://programs.vvmvp.org/ashrams/bangalore/"
 
-          urls = [
-              base_url,
-              f"{base_url}?refresh={int(time.time())}"
-          ]
+          response = requests.get(
+              url,
+              headers={"User-Agent": "Mozilla/5.0"},
+              timeout=60
+          )
+          response.raise_for_status()
 
-          for url in urls:
-              print("\nTesting:", url)
+          print("HTTP status:", response.status_code)
+          print("Cloudflare location:", response.headers.get("CF-Ray"))
 
-              response = requests.get(
-                  url,
-                  headers={"User-Agent": "Mozilla/5.0"},
-                  timeout=60
-              )
+          match = re.search(
+              r"(?:var\s+)?vvmvp_event_list\s*=\s*(\{)",
+              response.text
+          )
 
-              print("HTTP status:", response.status_code)
-              print("Response size:", len(response.content))
+          if not match:
+              raise SystemExit("VVMVP data not found")
 
-              for header in ["Age", "Cache-Control", "CF-Cache-Status", "X-Cache"]:
-                  print(header, response.headers.get(header))
+          data, _ = json.JSONDecoder().raw_decode(
+              response.text[match.start(1):]
+          )
 
-              if not response.ok:
-                  continue
+          events = data["events"]
 
-              match = re.search(
-                  r"(?:var\s+)?vvmvp_event_list\s*=\s*(\{)",
-                  response.text
-              )
+          if isinstance(events, dict):
+              events = list(events.values())
 
-              if not match:
-                  print("VVMVP data not found")
-                  continue
+          print("Total programmes:", len(events))
 
-              data, _ = json.JSONDecoder().raw_decode(
-                  response.text[match.start(1):]
-              )
+          for event in events[:10]:
+              print("Programme:", event.get("name"))
+              print("Nationality:", event.get("nationality"))
 
-              events = data["events"]
-              ashrams = data["ashrams"]
-
-              events = list(events.values()) if isinstance(events, dict) else events
-              ashrams = list(ashrams.values()) if isinstance(ashrams, dict) else ashrams
-
-              names = {
-                  str(a["id"]): a["ashram"]
-                  for a in ashrams
-              }
-
-              counts = Counter(str(e["ashram_id"]) for e in events)
-
-              print("Total programmes:", len(events))
-                            print("Cloudflare location:", response.headers.get("CF-Ray"))
-              for event in events[:10]:
-                  print(event.get("name"), "| Nationality:", event.get("nationality"))
-              print("Total Ashrams:", len(ashrams))
-
-              for aid, count in counts.most_common():
-                  print(f"{names.get(aid, 'Unknown'):40} {count:4}")
+          print("Nationality distribution:")
+          print(Counter(str(e.get("nationality")) for e in events))
           PY
