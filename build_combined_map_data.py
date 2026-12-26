@@ -1,0 +1,149 @@
+"""Package the two independently refreshed sources for one map-data request."""
+
+import json
+import math
+import re
+from collections import Counter
+from datetime import datetime
+from pathlib import Path
+
+REGULAR = Path("website/courses_for_map_final.json")
+ASHRAM = Path("ashram_programs.json")
+REGISTRY = Path("ashrams.json")
+OUTPUT = Path("website/course_map_data.json")
+
+PUBLIC_STATUSES = {"approved", "published", "active", "pushed_to_gws"}
+# The UI's existing campus identity for Swarg Dham is Ved Niketan Rishikesh.
+# Preserve that identity (search aliases, badges and paired Rishikesh markers),
+# but use the corrected curated registry coordinates and programme URL.
+DISPLAY_NAMES = {
+    "Rishikesh Swarg Dham (Ved Nikethan)": "Ved Niketan Rishikesh",
+}
+SOURCE_ALIASES = {
+    "Bodh Gaya Ashram": "Bodhgaya Ashram",
+    "Triveni Ashram": "Pune Ashram",
+    "Vidarbha Ashram": "Nagpur Ashram",
+    "Farrukhabad Ashram": "Farrukhabad Gurukul Ashram",
+    "SSU Gurukul": "Sri Sri University",
+}
+ASHRAM_FIELDS = (
+    "record_id", "event_id", "ashram_id", "ashram_name", "state",
+    "course_name", "title", "course_type", "course_dates",
+    "workflow_status", "visibility", "teacher_name", "contact",
+    "registration_link", "registration_url", "register_url",
+    "accommodation_url",
+)
+REGISTRY_FIELDS = ("name", "city", "latitude", "longitude", "programs_url")
+
+
+def read_json(path):
+    with path.open(encoding="utf-8") as file:
+        return json.load(file)
+
+
+def key(value):
+    return re.sub(r"[^a-z0-9]", "", str(value or "").split(",")[0].strip().lower())
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def combine(regular, ashram, registry):
+    require(isinstance(regular, list) and regular, "Regular feed must be a nonempty array")
+    require(all(isinstance(row, dict) and any(row.get(k) for k in ("course_id", "id", "sao_id")) for row in regular),
+            "Regular feed has a missing course identity")
+    require(isinstance(ashram, dict) and isinstance(ashram.get("records"), list),
+            "Ashram feed must contain a records array")
+    records = ashram["records"]
+    require(records and ashram.get("record_count") == len(records),
+            "Ashram record count is empty or inconsistent")
+    require(isinstance(registry, list) and registry, "Ashram registry missing")
+
+    campuses = {}
+    public_registry = []
+    for row in registry:
+        require(isinstance(row, dict) and row.get("name"), "Invalid Ashram registry row")
+        canonical = row["name"]
+        name = DISPLAY_NAMES.get(canonical, canonical)
+        active = row.get("active_for_index") is not False
+        require(key(canonical) not in campuses, f"Duplicate Ashram: {canonical}")
+        campuses[key(canonical)] = campuses[key(name)] = (name, active)
+        if active:
+            lat, lon = float(row["latitude"]), float(row["longitude"])
+            require(math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180,
+                    f"Invalid coordinates: {name}")
+            require(bool(row.get("city")) and bool(row.get("programs_url")),
+                    f"Incomplete registry fields: {name}")
+            public_registry.append({**{field: row[field] for field in REGISTRY_FIELDS}, "name": name})
+    for alias, canonical in SOURCE_ALIASES.items():
+        if key(canonical) in campuses:
+            campuses[key(alias)] = campuses[key(canonical)]
+
+    public_records = []
+    record_ids = set()
+    event_ids = set()
+    excluded = Counter()
+    for row in records:
+        require(isinstance(row, dict), "Invalid Ashram programme row")
+        if (str(row.get("workflow_status", "")).lower().strip() not in PUBLIC_STATUSES
+                or str(row.get("visibility", "")).lower().strip() != "public"):
+            excluded["not_public_approved"] += 1
+            continue
+        campus = campuses.get(key(row.get("ashram_name")))
+        require(campus is not None, f"Unknown Ashram: {row.get('ashram_name')}")
+        name, active = campus
+        if not active:
+            excluded["inactive_ashram"] += 1
+            continue
+        rid = str(row.get("record_id") or "").strip()
+        eid = str(row.get("event_id") or "").strip()
+        require(rid and eid and rid not in record_ids and eid not in event_ids,
+                f"Missing or duplicate Ashram identity: {rid} / {eid}")
+        require(bool(row.get("course_name") or row.get("course_type")), f"Missing programme title: {rid}")
+        dates = row.get("course_dates") or {}
+        try:
+            start = datetime.fromisoformat(dates["start"])
+            end = datetime.fromisoformat(dates["end"])
+            require(start <= end, f"Inverted programme dates: {rid}")
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ValueError(f"Invalid programme dates: {rid}") from exc
+        record_ids.add(rid)
+        event_ids.add(eid)
+        public_records.append({**{field: row[field] for field in ASHRAM_FIELDS if field in row},
+                               "ashram_name": name})
+    require(public_records, "No eligible public Ashram programmes; refusing to publish")
+    counts = Counter(row["ashram_name"] for row in public_records)
+    return {
+        "schema_version": 1,
+        "counts": {
+            "regular": len(regular),
+            "ashram": len(public_records),
+            "total": len(regular) + len(public_records),
+            "ashram_source": len(records),
+            "ashram_excluded": dict(excluded),
+        },
+        "ashram_source_updated_at": ashram.get("updated_at"),
+        "courses": regular,
+        "ashram_programmes": {"records": public_records},
+        "ashrams": public_registry,
+    }, counts
+
+
+def main():
+    data, counts = combine(read_json(REGULAR), read_json(ASHRAM), read_json(REGISTRY))
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    temporary = OUTPUT.with_suffix(".json.tmp")
+    with temporary.open("w", encoding="utf-8", newline="\n") as file:
+        json.dump(data, file, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+        file.write("\n")
+    temporary.replace(OUTPUT)
+    print("Combined map counts:", json.dumps(data["counts"], sort_keys=True))
+    for name, count in sorted(counts.items()):
+        print(f"  {name}: {count}")
+    print(f"Saved {OUTPUT} ({OUTPUT.stat().st_size:,} bytes)")
+
+
+if __name__ == "__main__":
+    main()
