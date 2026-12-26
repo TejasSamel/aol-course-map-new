@@ -421,3 +421,12 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ### Request method follow-up — 26 December 2026
 - [ ] Obtain the exact Python request code that produced the user's 533-record JSON and port its URL/method/headers/query into the scraper.
 - [ ] Confirm a GitHub Actions run reports all 533 source events and broad Ashram coverage before updating any partitions.
+
+## Unified pipeline follow-ups — 26 December 2026 (latest)
+- [x] Retrieve the full VVMVP payload from India (533 source events) and push 553-record Ashram snapshot from Mac.
+- [x] Keep Vasad on VVMVP, Dharamshala on Linktree, Siliguri on Manonmani; Bengal and Amravati excluded.
+- [x] Build one combined map payload from separate regular and Ashram sources; verify CI output and deployed frontend on optimization. Live Bangalore 184, Rishikesh umbrella 35, Vasad 39 verified.
+- [ ] Observe first unattended Mac refresh after the 72-hour interval and successful push-trigger bundle rebuild.
+- [ ] Fix Siliguri and Itanagar adapters, validate preserved programmes and missing registration URLs; check six Kollam numeric fallback destinations. Malformed event 5442 belongs to Moodadi.
+- [ ] Before go-live, reconcile existing Sri Sri University exclusion with desired public scope, and resolve daily regular refresh scheduling (GitHub schedules only on default branch main). Production remains untouched.
+- [ ] Run broader mobile/desktop search regression checks and test warm-cache refresh/offline behavior before go-live.
