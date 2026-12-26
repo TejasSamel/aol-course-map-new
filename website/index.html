@@ -4279,15 +4279,7 @@
       if (!search) fitIndiaOverview();
     }
 
-    async function loadAshramProgrammes() {
-      const [programmesResponse, ashramsResponse] = await Promise.all([
-        fetch("ashram_programs.json"),
-        fetch("ashrams.json")
-      ]);
-      if (!programmesResponse.ok) throw new Error("Could not load ashram_programs.json");
-      if (!ashramsResponse.ok) throw new Error("Could not load ashrams.json");
-      const payload = await programmesResponse.json();
-      const ashrams = await ashramsResponse.json();
+    function loadAshramProgrammes(payload, ashrams) {
       const normalize = value => clean(value).toLowerCase().replace(/[^a-z0-9]+/g, "");
       const coordinates = new Map();
       ashrams.forEach(ashram => {
@@ -4375,13 +4367,20 @@
 
     async function loadCourses() {
       try {
-        const response = await fetch("courses_for_map_final.json");
+        const response = await fetch("course_map_data.json");
 
         if (!response.ok) {
-          throw new Error("Could not load courses_for_map_final.json");
+          throw new Error("Could not load course_map_data.json");
         }
 
-        const fetchedCourses = await response.json();
+        const data = await response.json();
+        if (data.schema_version !== 1 ||
+            !Array.isArray(data.courses) ||
+            !Array.isArray(data.ashram_programmes?.records) ||
+            !Array.isArray(data.ashrams)) {
+          throw new Error("Invalid combined course map data");
+        }
+        const fetchedCourses = data.courses;
 
         // Verified venue correction: these two VVMVP events are hosted at
         // The Art of Living – Rishikesh Ashram, not Ved Niketan/Swarg Dham.
@@ -4398,7 +4397,7 @@
           course.final_map_longitude = verifiedLocation[1];
         }
 
-        const fetchedAshramProgrammes = await loadAshramProgrammes();
+        const fetchedAshramProgrammes = loadAshramProgrammes(data.ashram_programmes, data.ashrams);
 
         // The map is India-only. Validate plotted coordinates against the
         // actual national boundary to exclude overseas and mis-geocoded records.
