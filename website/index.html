@@ -2935,6 +2935,20 @@
       if (dmy) return new Date(Number(dmy[3]), Number(dmy[2]) - 1, Number(dmy[1]));
       return null;
     }
+    // Cached data may outlive a failed or delayed refresh. Always exclude
+    // past/invalid dates using the Indian calendar day, including offline.
+    function currentIndiaCalendarDay() {
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Kolkata", year: "numeric", month: "numeric", day: "numeric"
+      }).formatToParts(new Date());
+      const part = type => Number(parts.find(item => item.type === type).value);
+      return new Date(part("year"), part("month") - 1, part("day"));
+    }
+    function isCurrentCourse(course, today) {
+      const start = parseCourseDate(course.start_date), end = parseCourseDate(course.end_date);
+      return !!start && !!end && start <= end && end >= today;
+    }
+
     function getPresetDateRange(preset) {
       const from = new Date(); from.setHours(0,0,0,0);
       const endWeek = new Date(from); endWeek.setDate(from.getDate() + (7 - (from.getDay() || 7)));
@@ -4407,7 +4421,8 @@
         const nonAshramCourses = fetchedCourses.filter(course => !isAshramVenue(course));
         const regularIndiaCourses = nonAshramCourses.filter(isInsideIndia);
         const ashramIndiaProgrammes = fetchedAshramProgrammes.filter(isInsideIndia);
-        allCourses = [...regularIndiaCourses, ...ashramIndiaProgrammes];
+        const indiaToday = currentIndiaCalendarDay();
+        allCourses = [...regularIndiaCourses, ...ashramIndiaProgrammes].filter(course => isCurrentCourse(course, indiaToday));
 
         // Some Ashram titles contain a teacher name but omit the word "with"
         // (or contain typos such as "Wirth Manoj Rao" / "ith Prashant Rajore").
