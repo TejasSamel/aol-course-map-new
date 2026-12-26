@@ -66,3 +66,21 @@ test('Known voice transcription normalizations, without real microphone',()=>{
  assert.equal(a.normalizeVoiceCourseWords('BSNL customer care'),'BSNL customer care');
  assert.equal(a.parseSmartCourseSearch('MP in Kerala').category,'Advance Meditation Program');
 });
+test('Every indexed course alias and special programme label returns its matching records',()=>{
+ for(const term of a.knownCourseSearchTerms){
+  const expected=eligible.filter(c=>{const p=a.getCoursePresentation(c);return p.category===term.category&&p.label===term.label});
+  const found=ids(term.term);
+  for(const c of expected)assert.ok(found.has(c),term.term+' misses '+c.title);
+ }
+});
+test('Exact duplicate VVMVP events prefer the Ashram record; unrelated batches remain',()=>{
+ const sample=eligible.find(c=>c.is_ashram_programme&&String(c.register_url).includes('/events/'));
+ if(!sample)return;
+ const regular={...sample,is_ashram_programme:false,register_url:sample.register_url.replace(/\/$/,'')};
+ const different={...regular,register_url:'https://programs.vvmvp.org/events/999999999999/'};
+ assert.deepEqual(a.deduplicateCrossSourceCourses([regular,sample,different]),[sample,different]);
+ assert.deepEqual(a.deduplicateCrossSourceCourses([regular,different]),[regular,different]);
+ const key=c=>String(c.register_url).match(/^https?:\/\/programs\.vvmvp\.org\/events\/(\d+)(?:[/?#]|$)/i)?.[1];
+ const ashramKeys=new Set(eligible.filter(c=>c.is_ashram_programme).map(key).filter(Boolean));
+ assert.ok(eligible.filter(c=>!c.is_ashram_programme).every(c=>!ashramKeys.has(key(c))));
+});
