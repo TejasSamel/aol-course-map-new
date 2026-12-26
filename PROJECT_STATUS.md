@@ -546,3 +546,9 @@ This section supersedes older Ashram-exclusion and multi-request VVMVP notes abo
 - A successful VVMVP refresh replaces each curated VVMVP Ashram partition from the validated shared snapshot. This prevents old events absent from the current feed from lingering. Non-VVMVP adapter records remain independently managed.
 - The workflow still writes only the separate Ashram dataset and its website copy. Do not merge this dataset into the regular course feed until every curated Ashram source and the output have been reviewed.
 - A live workflow refresh and staging verification are still pending; no production files were changed.
+
+### Ashram source audit findings — 26 December 2026
+- The captured VVMVP payload is structurally valid: 533 events, 30 Ashram metadata entries, 533 unique IDs, every event has an ID/Ashram ID/name/start/end/status/visibility, and every event is public.
+- The source has duplicate metadata for the Kollam slug (IDs 16 and 27). The event-bearing partition is ID 16 with 6 events; the scraper now chooses a duplicate by feed event count before using retained records as a tie-breaker.
+- Event 5442 at Diphu has start 29 January 2027 and end 3 January 2027. The scraper now skips invalid ranges and exposes the skipped count in per-Ashram status.
+- Six Kollam events have no source link token. The generated numeric /events/{id}/ route is not yet independently checked; confirm those links during the Ashram-only run.
