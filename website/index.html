@@ -2694,7 +2694,18 @@
         /\bvvki art of living yoga and meditation cent(?:re|er)\b/i.test(venue);
     }
 
-    function deduplicateCrossSourceCourses(courses) {
+    function kailashRegularEventId(course) {
+      try {
+        const url = new URL(clean(course.register_url));
+        const id = url.searchParams.get("event_id");
+        return url.protocol === "https:" && !url.username && !url.password &&
+          /^(?:www\.)?artofliving\.online$/i.test(url.hostname) &&
+          url.pathname === "/registration.php" && /^\d+$/.test(id || "") &&
+          id === clean(course.sao_id) ? id : "";
+      } catch { return ""; }
+    }
+
+    function deduplicateCrossSourceCourses(courses, ashrams = []) {
       const eventKey = course => clean(course.register_url).match(/^https?:\/\/programs\.vvmvp\.org\/events\/(\d+)(?:[/?#]|$)/i)?.[1];
       const ashramEvents = new Set(courses.filter(course => course.is_ashram_programme && getCoursePresentation(course)).map(eventKey).filter(Boolean));
       // Kailash Linktree uses aolt.in IDs while the regular feed uses
@@ -2711,7 +2722,7 @@
       const matchedRegular = new Set();
       for (const course of courses) {
         if (course.is_ashram_programme) continue;
-        const id = clean(course.register_url).match(/^https?:\/\/(?:www\.)?artofliving\.online\/registration\.php\?[^#]*?\bevent_id=(\d+)(?:&|$)/i)?.[1];
+        const id = kailashRegularEventId(course);
         const preferred = kailashEvents.get(id);
         if (!preferred || id !== clean(course.sao_id)) continue;
         matchedRegular.add(course);
@@ -2721,12 +2732,36 @@
           teacherNames.set(preferred, names);
         }
       }
-      // Dharamshala's verified campus is Linktree-only, even when the regular
-      // source advertises additional batches not yet listed on Linktree.
-      // Genuine local Palampur/Dharamshala courses remain individual markers.
-      return courses.filter(course => course.is_ashram_programme ||
-        (!ashramEvents.has(eventKey(course)) && !matchedRegular.has(course) && !isKailashRegularVenue(course)))
-        .map(course => teacherNames.has(course) ? {...course, teachers: [...teacherNames.get(course)].join("; ")} : course);
+      // Linktree wins exact duplicates. Verified additional regular-feed
+      // events belong to the same campus, not a separate regular marker.
+      const kailash = ashrams.find(item => clean(item.name).toLowerCase() === "kailash ashram");
+      const promotedIds = new Set();
+      return courses.flatMap(course => {
+        if (course.is_ashram_programme) return [
+          teacherNames.has(course) ? {...course, teachers: [...teacherNames.get(course)].join("; ")} : course
+        ];
+        if (ashramEvents.has(eventKey(course)) || matchedRegular.has(course)) return [];
+        if (!isKailashRegularVenue(course)) return [course];
+        const id = kailashRegularEventId(course);
+        if (!id || promotedIds.has(id) || !kailash ||
+            !Number.isFinite(Number(kailash.latitude)) || !Number.isFinite(Number(kailash.longitude))) return [];
+        // Do not promote a regular course excluded by the existing classifier.
+        if (!getCoursePresentation(course)) return [];
+        promotedIds.add(id);
+        return [{
+          ...course,
+          is_ashram_programme: true,
+          ashram_name: kailash.name,
+          ashram_registry_name: kailash.name,
+          ashram_programs_url: kailash.programs_url,
+          ashram_source: "regular_verified_kailash",
+          event_id: id,
+          city: kailash.city,
+          state: "Himachal Pradesh",
+          final_map_latitude: kailash.latitude,
+          final_map_longitude: kailash.longitude
+        }];
+      });
     }
 
     function isAshramVenue(course) {
@@ -2854,7 +2889,9 @@
       const eventId = clean(course.event_id);
       const registration = clean(course.register_url);
       const registrationMatch = /^https:\/\/(?:www\.)?aolt\.in\/(\d+)(?:\/[^\s?#]*)?(?:[?#][^\s]*)?$/i.exec(registration);
-      const validRegister = registrationMatch && registrationMatch[1] === eventId ? registration : "";
+      const regularMatch = course.ashram_source === "regular_verified_kailash" &&
+        kailashRegularEventId(course) === eventId && !!eventId;
+      const validRegister = (registrationMatch && registrationMatch[1] === eventId) || regularMatch ? registration : "";
       const published = clean(course.accommodation_url);
       const matchAccommodation = /^https:\/\/(?:www\.)?vvki-programs\.org\/(\d+)(?:\/[^\s?#]*)?(?:[?#][^\s]*)?$/i.exec(published);
       const directAccommodation = matchAccommodation && matchAccommodation[1] === eventId
@@ -5079,7 +5116,7 @@
         const regularIndiaCourses = nonAshramCourses.filter(isInsideIndia);
         const ashramIndiaProgrammes = fetchedAshramProgrammes.filter(isInsideIndia);
         const indiaToday = currentIndiaCalendarDay();
-        allCourses = deduplicateCrossSourceCourses([...regularIndiaCourses, ...ashramIndiaProgrammes].filter(course => isCurrentCourse(course, indiaToday)));
+        allCourses = deduplicateCrossSourceCourses([...regularIndiaCourses, ...ashramIndiaProgrammes].filter(course => isCurrentCourse(course, indiaToday)), data.ashrams);
 
         // Some Ashram titles contain a teacher name but omit the word "with"
         // (or contain typos such as "Wirth Manoj Rao" / "ith Prashant Rajore").

@@ -76,6 +76,18 @@ const server = spawn('python3', ['-m', 'http.server', '8765', '--bind', '127.0.0
       await page.locator('#searchInput').fill('Bawa');
       await page.waitForFunction(()=>document.querySelector('#emptyResults').hidden && !document.querySelector('#stats').textContent.startsWith('0 of '),{},{timeout:15000});
       assert.ok(await page.evaluate(()=>allCourses.every(c=>c.is_ashram_programme || !isKailashRegularVenue(c))));
+      assert.ok(await page.evaluate(()=>{
+        const supplements=allCourses.filter(c=>c.ashram_source==="regular_verified_kailash");
+        return supplements.every(c=>{
+          const links=getKailashCourseLinks(c);
+          const wrapper=document.createElement('div');
+          wrapper.innerHTML=createAshramProgrammePanel("Kailash Ashram",[{course:c}]);
+          const register=wrapper.querySelector('a.ashram-course-action');
+          return c.is_ashram_programme && c.ashram_registry_name==="Kailash Ashram" &&
+            links.registration===c.register_url && register?.href===c.register_url && register?.textContent==="Register";
+        });
+      }));
+
       console.log('PASS',viewport.width+'x'+viewport.height);
       await page.close();
     }
