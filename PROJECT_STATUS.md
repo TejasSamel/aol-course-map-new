@@ -640,3 +640,6 @@ All six supplemental campus event IDs (1083235, 1085305, 1085307, 1083238, 10864
 
 ### Shared Ashram popup styling — 26 Dec 2026
 Refined the shared programme-panel CSS with a lighter ivory header, existing campus photography faded into the header, a saffron count capsule, teal dates and register actions, white outlined accommodation capsules, and compact course-colour side accents. Retained mobile single-column cards and 44px actions, course grouping, search, all dates and source links. App shell cache v92. No pipeline, map marker or production changes.
+
+### Regular course invitation design — 26 Dec 2026
+Regular map popups now feature a lightweight CSS sunrise illustration (no downloaded assets), warm cream header with city/PIN and code, soft teal date panel, readable venue block, full-width registration capsule and paired call/WhatsApp capsules. All underlying course information, links, map logic and data pipelines retained; app shell cache v93. JavaScript syntax checked. Visual review pending.

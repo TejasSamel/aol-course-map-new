@@ -1788,52 +1788,90 @@
     }
 
 
-    /* Regular-course detail card: clear date, readable facts, rounded actions. */
-    .popup { padding: 0 15px 14px; box-sizing: border-box; }
+    /* Course invitation — soft sunrise artwork drawn in CSS, no image requests. */
+    .regular-course-popup .leaflet-popup-content-wrapper {
+      padding: 0; overflow: hidden; border-radius: 23px;
+      box-shadow: 0 16px 46px #1a453b30, 0 2px 8px #18372e12;
+    }
+    .regular-course-popup .leaflet-popup-content {
+      max-height: min(460px, calc(100dvh - 110px)); scrollbar-width: thin;
+      scrollbar-color: #c1d4cd transparent;
+    }
+    .popup { padding: 0 15px 9px; box-sizing: border-box; color: #273e3b; background: #fff; }
     .course-popup-header {
+      position: relative; isolation: isolate; overflow: hidden;
       display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
-      gap: 5px 10px; padding: 16px 24px 12px 0; border-bottom: 1px solid #e5ece8;
+      gap: 5px 10px; margin: 0 -15px; padding: 18px 18px 12px;
+      background: linear-gradient(120deg,#fffaf0 4%,#fff2dc 55%,#eaf3eb 100%);
+    }
+    .course-popup-header::before {
+      content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: 45%;
+      background:
+        radial-gradient(circle at 76% 27%,#efb66b 0 15px, #f6d6a2 15px 20px, transparent 20px),
+        radial-gradient(ellipse at 100% 113%,#c7ddd0 0 46%,transparent 47%),
+        radial-gradient(ellipse at 10% 130%,#dce9d5 0 53%,transparent 54%);
+      opacity: .65; pointer-events: none;
+      mask-image: linear-gradient(to right,transparent,#000 38%);
     }
     .popup .course-popup-header h3 {
-      grid-column: 1/-1; padding: 0; margin: 0; font-size: 19px;
-      line-height: 1.23; font-weight: 800; color: #134f49; overflow-wrap: anywhere;
+      grid-column: 1/-1; padding: 0 31px 0 0; margin: 0; font-size: 23px;
+      line-height: 1.17; letter-spacing: -.045em; font-weight: 780;
+      color: #164c43; overflow-wrap: anywhere;
+    }
+    .course-popup-location {
+      grid-column: 1/-1; margin: 0; color: #47655b; font-size: 12.5px;
+      font-weight: 650; line-height: 1.35; overflow-wrap: anywhere;
     }
     .popup .course-popup-header .course-code {
       position: static; justify-self: start; grid-column: 1; padding: 3px 9px;
-      background: #f1f4ef; color: #53675e; font-size: 11px;
+      border: 1px solid #ebdbbe; background: #fffcf5; color: #81633a;
+      font-size: 10.5px; font-weight: 700;
     }
     .popup .course-popup-header a.course-share {
-      grid-column: 2; grid-row: 2; position: static; float: none; margin: 0;
-      width: 34px; height: 34px; justify-self: end;
+      grid-column: 2; position: static; float: none; margin: 0;
+      width: 36px; height: 36px; justify-self: end; background: #ffffffd9;
+      border: 1px solid #d6e6dd; color: #27685c;
+    }
+    .regular-course-popup a.leaflet-popup-close-button {
+      top: 7px !important; right: 7px !important; background: #ffffffe6;
+      border-radius: 50%; color: #3e655b !important;
     }
     .course-popup-schedule {
-      background: #fff6e7; border: 1px solid #f5e1bc; border-radius: 15px;
-      padding: 10px 11px; margin: 10px 0 9px; color: #604316;
+      background: #f0f7f3; border: 1px solid #e0eee6; border-radius: 13px;
+      padding: 10px; margin: 12px 0 9px; color: #244f44;
     }
-    .course-popup-date { display: flex; align-items: center; gap: 7px; font-size: 14px; font-weight: 800; line-height: 1.35; }
-    .course-popup-calendar { position: relative; display: inline-block; width: 19px; height: 19px; flex: 0 0 19px; box-sizing: border-box; border: 1.5px solid #b76f17; border-radius: 4px; margin: 2px; }
-    .course-popup-calendar::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 1.5px solid #b76f17; }
-    .course-popup-calendar::after { content: ""; position: absolute; top: -3px; left: 4px; width: 2px; height: 5px; background: #b76f17; border-radius: 2px; box-shadow: 7px 0 #b76f17; }
+    .course-popup-date { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 750; line-height: 1.35; }
+    .course-popup-calendar { position: relative; display: inline-block; width: 18px; height: 18px; flex: 0 0 18px; border: 1.5px solid #438477; border-radius: 4px; margin: 2px; }
+    .course-popup-calendar::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 1.5px solid #438477; }
+    .course-popup-calendar::after { content: ""; position: absolute; top: -3px; left: 4px; width: 2px; height: 5px; background: #438477; border-radius: 2px; box-shadow: 6px 0 #438477; }
     .course-popup-time { margin-top: 4px; padding-left: 30px; font-size: 12px; line-height: 1.4; }
-    .course-popup-time .label { color: #806236; margin-right: 4px; }
-    .popup .summary { gap: 8px; margin: 10px 0; }
-    .popup .summary .row { display: grid; grid-template-columns: 65px minmax(0,1fr); gap: 7px; align-items: baseline; line-height: 1.4; font-size: 12.5px; }
-    .popup .summary .label { color: #627771; font-weight: 600; font-size: 11.5px; }
-    .course-popup-contribution { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; border-top: 1px solid #e5ece8; padding: 10px 0 0; color: #586d64; font-size: 12px; }
-    .course-popup-contribution strong { color: #134f49; font-size: 16px; font-weight: 800; }
-    .regular-course-popup .leaflet-popup-content { max-height: min(460px, calc(100dvh - 110px)); }
-    .popup .buttons { margin-top: 10px; gap: 6px; position: sticky; bottom: 0; background: #fff; padding: 6px 0 3px; z-index: 1; }
-    .popup a.btn { min-height: 44px; border-radius: 999px; padding: 6px 4px; }
+    .course-popup-time .label { color: #4b7166; margin-right: 4px; }
+    .popup .summary { gap: 8px; margin: 10px 0 11px; }
+    .popup .summary .row { display: grid; grid-template-columns: 53px minmax(0,1fr); gap: 6px; align-items: baseline; line-height: 1.42; font-size: 12.5px; }
+    .popup .summary .label { color: #62766e; font-weight: 650; font-size: 11.5px; }
+    .popup .summary .course-popup-venue { display: flex; flex-direction: column; gap: 3px; padding-bottom: 8px; border-bottom: 1px solid #edf0ec; }
+    .popup .summary .course-popup-venue .label { color: #2b6256; font-weight: 740; }
+    .course-popup-contribution { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; border-top: 1px solid #e7eee8; padding: 9px 0 0; color: #586d64; font-size: 12px; }
+    .course-popup-contribution strong { color: #164c43; font-size: 17px; font-weight: 780; letter-spacing: -.02em; }
+    .popup .buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 8px; gap: 6px; position: sticky; bottom: 0; background: #fff; padding: 5px 0 3px; z-index: 1; }
+    .popup a.btn { min-height: 40px; height: auto; border-radius: 999px; padding: 7px 5px; flex-direction: row; gap: 6px; font-weight: 700; }
+    .popup .buttons a:first-child { grid-column: 1/-1; min-height: 42px; font-size: 13px; }
+    .popup .buttons a:first-child .btn-icon, .popup .buttons a:nth-child(2) .btn-icon { display: none; }
+    .popup .buttons a:first-child:not(.disabled)::after { content: "→"; font-size: 16px; font-weight: 500; margin-left: 3px; }
+    .popup a.register:not(.disabled) { background: linear-gradient(105deg,#196c5e,#14584e); box-shadow: 0 3px 9px #206b5b24; }
+    .popup a.call:not(.disabled) { background: #fff; color: #285b51; border-color: #cfdfd7; }
+    .popup a.whatsapp:not(.disabled) { background: #eef7f0; color: #206344; border-color: #d6e9da; }
+    .popup a.btn:not(.disabled):hover { filter: brightness(.96); }
+    .popup a.btn:focus-visible, .popup a.course-share:focus-visible { outline: 2px solid #b58030; outline-offset: 2px; }
     @media (max-width: 800px) {
-      .popup { padding: 0 12px 12px; }
-      .popup .course-popup-header h3 { font-size: 18px; }
-      .popup .summary .row { grid-template-columns: 59px minmax(0,1fr); gap: 6px; }
-      .popup a.btn { height: 44px; flex-direction: row; }
+      .popup { padding: 0 12px 8px; }
+      .course-popup-header { margin: 0 -12px; padding: 15px 14px 11px; }
+      .popup .course-popup-header h3 { font-size: 21px; }
+      .popup .summary .row { grid-template-columns: 50px minmax(0,1fr); gap: 5px; }
+      .popup a.btn { min-height: 44px; flex-direction: row; }
+      .popup .buttons a:first-child { min-height: 44px; }
       .popup a.btn .btn-icon { font-size: 12px; }
-      .popup a.btn .btn-text { font-size: 10.5px; }
-    }
-    @media (max-width: 360px) {
-      .popup a.btn { flex-direction: column; gap: 3px; height: 48px; }
+      .popup a.btn .btn-text { font-size: 12px; }
     }
 
 </style>
@@ -2392,6 +2430,7 @@
         <div class="popup">
           <div class="course-popup-header">
             <h3>${title}</h3>
+            ${city || pincode ? `<div class="course-popup-location">${city}${city && pincode ? " · " : ""}${pincode}</div>` : ""}
             ${courseCode ? `<div class="course-code">${courseCode}</div>` : ""}
           <a class="course-share" href="${shareUrl}" target="_blank" rel="noopener noreferrer" onclick="trackEvent('course_share_click', { course_id: '${escapeHtml(course.course_id || course.id || course.sao_id || '')}' })" aria-label="Share this course on WhatsApp" title="Share course on WhatsApp">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2409,8 +2448,7 @@
           </div>` : ""}
           <div class="summary">
             ${course.is_ashram_programme ? `<div class="row"><span class="label">Programme</span><span>Ashram programme</span></div>` : ""}
-            ${address ? `<div class="row"><span class="label">Address</span><span>${address}</span></div>` : ""}
-            ${city ? `<div class="row"><span class="label">City</span><span>${city}${pincode ? " · " + pincode : ""}</span></div>` : ""}
+            ${address ? `<div class="row course-popup-venue"><span class="label">Venue</span><span>${address}</span></div>` : ""}
             ${teachers ? `<div class="row"><span class="label">Teacher</span><span>${teachers}</span></div>` : ""}
             ${phone ? `<div class="row"><span class="label">Phone</span><span>${phone}</span></div>` : ""}
           </div>
