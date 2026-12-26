@@ -82,6 +82,9 @@ jobs:
               counts = Counter(str(e["ashram_id"]) for e in events)
 
               print("Total programmes:", len(events))
+                            print("Cloudflare location:", response.headers.get("CF-Ray"))
+              for event in events[:10]:
+                  print(event.get("name"), "| Nationality:", event.get("nationality"))
               print("Total Ashrams:", len(ashrams))
 
               for aid, count in counts.most_common():
