@@ -559,3 +559,7 @@ This section supersedes older Ashram-exclusion and multi-request VVMVP notes abo
 - Added a fail-closed completeness gate: a 5-event/1-Ashram response now stops before any dataset write. The subsequent workflow failed at this gate, so it did not commit data.
 - The page can contain more than one embedded event-list object; the scraper now scans all of them and chooses the largest valid one. This newest extraction path still needs a live workflow result proving it sees the 533-record feed.
 - Do not merge the Ashram snapshot into the regular map until the live fetch returns the complete shared feed and adapter/link audits pass.
+
+### REST fallback did not retrieve the full feed — 26 December 2026
+- The newest Actions attempt also received 5 events covering only Bangalore after trying the page's advertised REST URL with its nonce. The fail-closed gate stopped the run; the restored 587-record root and website snapshots were unchanged.
+- The local test's 533-record JSON remains the authoritative comparison sample, but its request method is still unknown. Do not call the scraper integration complete until that exact request is available and reproduced in Actions.
