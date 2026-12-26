@@ -1,4 +1,4 @@
-const CACHE_NAME = "aol-course-map-v82";
+const CACHE_NAME = "aol-course-map-v83";
 const CACHE_PREFIX = "aol-course-map-";
 
 // Keep installation lightweight: large course datasets are cached after
@@ -61,7 +61,28 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  // Large datasets use stale-while-revalidate: show the last cached copy
+  // Course locations can change materially between refreshes. Online visitors
+  // must see the latest feed on this visit, not the next visit.
+  if (requestUrl.pathname === "/course_map_data.json") {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(event.request, {cache: "no-cache"});
+        if (!response.ok || response.type === "opaque") throw new Error("Map feed unavailable");
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(event.request, response.clone());
+        } catch (_) { /* Storage failure must not discard fresh data. */ }
+        return response;
+      } catch (error) {
+        const cached = await caches.match(event.request);
+        if (cached) return cached;
+        throw error;
+      }
+    })());
+    return;
+  }
+
+  // Other large datasets use stale-while-revalidate: show the last cached copy
   // immediately on repeat visits while refreshing it for the next visit.
   if (DATA_ASSET_PATHS.has(requestUrl.pathname)) {
     const refreshPromise = fetch(event.request).then(async response => {

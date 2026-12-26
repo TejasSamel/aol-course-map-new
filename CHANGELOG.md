@@ -3161,3 +3161,5 @@
 - Added 58 manual corrections, preserving previous CSV rows. Applied them when building the unified feed, including push-only updates; exact verified full address + PIN matches can correct recurring courses with new IDs only when >15 km away. Explicit manual overrides take precedence; conflicting addresses are excluded from venue reuse.
 - Added automated nationwide geography diagnostics and five regression tests. No changes to UI/search, regular schedule, Mac Ashram refresh or unified JSON architecture.
 
+
+- Changed combined course data service-worker caching to network-first with offline fallback so verified coordinates appear on the next online visit instead of a subsequent reload. Other assets are unchanged.
