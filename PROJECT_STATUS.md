@@ -552,3 +552,10 @@ This section supersedes older Ashram-exclusion and multi-request VVMVP notes abo
 - The source has duplicate metadata for the Kollam slug (IDs 16 and 27). The event-bearing partition is ID 16 with 6 events; the scraper now chooses a duplicate by feed event count before using retained records as a tie-breaker.
 - Event 5442 at Diphu has start 29 January 2027 and end 3 January 2027. The scraper now skips invalid ranges and exposes the skipped count in per-Ashram status.
 - Six Kollam events have no source link token. The generated numeric /events/{id}/ route is not yet independently checked; confirm those links during the Ashram-only run.
+
+### Fail-closed live feed check — 26 December 2026
+- The first automatic Ashram workflow run on the edited scraper received only 5 VVMVP events, covering Bangalore alone (1 of 21 active VVMVP Ashrams). It incorrectly reported empty partitions as success and reduced the separate snapshot from 587 to 27 records.
+- Restored both root and website Ashram snapshots to the prior 587-record copy supplied in Library.
+- Added a fail-closed completeness gate: a 5-event/1-Ashram response now stops before any dataset write. The subsequent workflow failed at this gate, so it did not commit data.
+- The page can contain more than one embedded event-list object; the scraper now scans all of them and chooses the largest valid one. This newest extraction path still needs a live workflow result proving it sees the 533-record feed.
+- Do not merge the Ashram snapshot into the regular map until the live fetch returns the complete shared feed and adapter/link audits pass.
