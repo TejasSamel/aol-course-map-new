@@ -25,7 +25,7 @@ MIN_SHARED_VVMVP_ASHRAM_COVERAGE = 0.5
 def extract_event_list(html: str) -> dict[str, Any]:
     """Read every embedded feed object and choose the most complete snapshot."""
     candidates = []
-    for marker in re.finditer(r"\\bvar\\s+vvmvp_event_list\\s*=\\s*", html):
+    for marker in re.finditer(r"\bvar\s+vvmvp_event_list\s*=\s*", html):
         start = html.find("{", marker.end())
         if start < 0:
             continue
@@ -35,7 +35,7 @@ def extract_event_list(html: str) -> dict[str, Any]:
             if in_string:
                 if escaped:
                     escaped = False
-                elif char == "\\\\":
+                elif char == "\\":
                     escaped = True
                 elif char == '"':
                     in_string = False
