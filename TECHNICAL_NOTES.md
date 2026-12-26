@@ -167,3 +167,9 @@ This section supersedes the earlier note that treated the embedded feed as poten
 - The portal has duplicate metadata for slug kollam: ID 16 carries the 6 listed events, while ID 27 carries none. Resolve duplicate slugs by current feed event count first, then previous record count; still fail when both signals tie.
 - Skip public eligible events with missing or inverted date ranges and record the count in the Ashram status. Current captured event 5442 at Diphu is malformed (2027-01-29 start; 2027-01-03 end).
 - Six Kollam records have an empty source link token. The current numeric event URL fallback remains provisional until checked against the live destination.
+
+### Fail-closed handling of a short VVMVP response — 2026-12-26
+- One GitHub Actions run parsed only 5 events from the Bangalore HTML and covered 1/21 active curated VVMVP Ashrams. That response was not a complete shared snapshot; the run replaced prior partitions and produced 27 total records.
+- Root and website JSON snapshots were restored from the user's prior 587-record Library copy.
+- The scraper now aborts before writes unless the shared feed has at least 20 events and covers at least half of active VVMVP Ashram slugs. This is a safety floor, not proof that the feed is complete.
+- Scan every vvmvp_event_list declaration in the fetched HTML and select the largest structurally valid payload. Verify the next Actions run returns the known 533-event payload before treating VVMVP refresh as working.
