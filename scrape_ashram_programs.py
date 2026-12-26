@@ -79,6 +79,46 @@ def extract_event_list(html: str) -> dict[str, Any]:
     candidates.sort(key=lambda item: (item[0], item[1]))
     return candidates[-1][2]
 
+def fetch_shared_feed(session: requests.Session) -> dict[str, Any]:
+    """Fetch the page bootstrap, then its advertised REST endpoint if the page is partial."""
+    response = session.get(SHARED_SOURCE_URL, timeout=TIMEOUT)
+    response.raise_for_status()
+    page_payload = extract_event_list(response.text)
+    best_payload = page_payload
+    endpoint = str(page_payload.get("url") or "").strip()
+    nonce = str(page_payload.get("nonce") or "").strip()
+    if len(page_payload["events"]) >= MIN_SHARED_VVMVP_EVENTS:
+        return page_payload
+    if not endpoint.startswith(BASE_URL + "/wp-json/"):
+        return page_payload
+
+    api_headers = {
+        "Accept": "application/json",
+        "Referer": SHARED_SOURCE_URL,
+    }
+    if nonce:
+        api_headers["X-WP-Nonce"] = nonce
+    try:
+        api_response = session.get(endpoint, headers=api_headers, timeout=TIMEOUT)
+        api_response.raise_for_status()
+        api_data = api_response.json()
+        candidates = [api_data]
+        if isinstance(api_data, dict):
+            for key in ("data", "payload", "result"):
+                if isinstance(api_data.get(key), dict):
+                    candidates.append(api_data[key])
+        for candidate in candidates:
+            wrapped = "var vvmvp_event_list = " + json.dumps(candidate, ensure_ascii=False) + ";"
+            try:
+                candidate_payload = extract_event_list(wrapped)
+            except ValueError:
+                continue
+            if len(candidate_payload["events"]) > len(best_payload["events"]):
+                best_payload = candidate_payload
+    except (requests.RequestException, ValueError, json.JSONDecodeError) as exc:
+        print(f"VVMVP REST fallback unavailable; keeping embedded page feed: {exc}", file=sys.stderr)
+    return best_payload
+
 
 def parse_dt(value: Any) -> datetime | None:
     if not value:
@@ -683,9 +723,7 @@ def main():
     # no minimum event-count requirement. Fetch it once, then partition by the
     # official ashram_id. Updates are merged non-destructively because the list
     # may be partial and must not erase existing active/future records.
-    shared_response = session.get(SHARED_SOURCE_URL, timeout=TIMEOUT)
-    shared_response.raise_for_status()
-    shared_payload = extract_event_list(shared_response.text)
+    shared_payload = fetch_shared_feed(session)
     active_vvmvp = [
         item for item in registry
         if item.get("active_for_index", True)
