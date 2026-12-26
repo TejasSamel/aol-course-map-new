@@ -474,3 +474,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ### Voice sunrise follow-up
 - [x] Implement approved half-sun and isolated interim transcript; run local regression suite (20 passed).
 - [ ] Confirm real speech with microphone permission on physical Android/iOS and desktop, including PWA and recognition interruption. Automated recognition simulation does not exercise speech-engine accuracy.
+
+- [x] Browser verification at desktop, two narrow phones and landscape via Chromium simulated speech; 23 Node tests and four viewport checks passed (run 51984274874). Live preview idle state verified.

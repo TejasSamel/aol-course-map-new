@@ -3173,3 +3173,5 @@
 ### 26 Dec 2026 — Half-sun voice feedback
 - Added listening-only sunrise and floating interim transcript without changing capsules, aliases, recognition language, silence duration or normal auto-search. Removed competing microphone pulse while retaining the listening indicator. Handles failed restart without leaving listening state stuck; reduced-motion users see static rays.
 - Added five deterministic voice tests and desktop, narrow mobile and landscape browser viewport checks; bumped the app-shell cache to v85, leaving the combined data caching and pipelines unchanged.
+
+Verification: GitHub Actions run 51984274874 passed all 23 Node regressions and real Chromium viewport checks at 1440×900, 390×844, 320×568 and 844×390 with simulated speech. Published coursefinder2.pages.dev browser inspection confirmed the overlay is hidden by default, seven rays, 3s animation duration and 5,683 visible programmes at 1363×936. Real microphone/physical-device verification remains pending. Original production was not modified.
