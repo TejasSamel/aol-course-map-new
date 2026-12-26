@@ -3166,3 +3166,5 @@
 
 ### 26 Dec 2026 — Responsive Course Finder interface
 - New compact map control dock, high-contrast search/filter, larger location and Ashram controls, refined cluster counts and programme popups, safe-area/keyboard/landscape layout. Retained the unified search capsule, existing photo markers and all popup actions. Mobile country framing and search viewport padding refined. Bumped PWA shell cache to v84; network-first combined JSON still unchanged.
+
+- Follow-up visual preference: removed the enclosing rectangular dock; search, course filter, Near Me, Ashram switch and programme count are independent floating capsules. Round controls and popup action pills retain the existing handlers, colours, map and responsive behaviour.
