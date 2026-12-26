@@ -173,3 +173,8 @@ This section supersedes the earlier note that treated the embedded feed as poten
 - Root and website JSON snapshots were restored from the user's prior 587-record Library copy.
 - The scraper now aborts before writes unless the shared feed has at least 20 events and covers at least half of active VVMVP Ashram slugs. This is a safety floor, not proof that the feed is complete.
 - Scan every vvmvp_event_list declaration in the fetched HTML and select the largest structurally valid payload. Verify the next Actions run returns the known 533-event payload before treating VVMVP refresh as working.
+
+### Full-feed request still unresolved — 2026-12-26
+- The page-plus-advertised-REST fallback still returned only the 5-event subset in GitHub Actions. The completeness gate failed before writing either dataset.
+- The 533-record sample was supplied as JSON, without the request code that retrieved it. Reuse that exact URL/method/headers/query from the user's test script when available; avoid further endpoint guessing.
+- Current root and website snapshots are both restored to 587 records.
