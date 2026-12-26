@@ -462,7 +462,7 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 
 
 ### Geographical follow-up (26 Dec 2026)
-- [ ] Independently verify remaining 339 >50 km PIN-reference discrepancies (including 35 possible state mismatches, overlapping categories); prioritize wrong-state and missing/invalid coordinates.
+- [ ] Independently verify remaining 339 >50 km PIN-reference discrepancies and 35 possible state mismatches (9 overlap); prioritize wrong-state and missing/invalid coordinates.
 - [ ] Investigate 179 no-reference and 6 invalid regular coordinates, and address/PIN conflicts. Do not guess or snap to unreliable PIN centroids; resolve the Sonarpur source venue conflict with organizer.
 - [ ] Improve postal reference accuracy and replace outdated state polygons (Telangana split); 15–50 km cases require locality corroboration before correction.
 
