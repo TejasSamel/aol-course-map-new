@@ -3132,3 +3132,8 @@
 - Added validated combined data builder and optimization workflow push trigger; independently refreshed sources now produce one map feed. First CI build #22 passed: 6,162 regular + 553 Ashram records, 6,715 combined.
 - Website now fetches only course_map_data.json for all course and Ashram data; cache v82. Corrected public registry source URLs, kept existing Rishikesh campus display/search identity and existing SSU exclusion. Existing search, course filters and coordinates retained.
 - Verified live preview fetch calls and search counts: Bangalore 184, both Rishikesh campuses 35, Vasad 39. Production and main untouched.
+
+### Finish source adapter validation — 26 December 2026
+- Corrected Siliguri Manonmani adapter to follow official external Art of Living event detail links and validate structured event metadata. Two dated AMPs with Amit Dhanuka (7–10 Jan and 11–14 Feb 2027); both registration links work.
+- Fixed Itanagar structured programme parser; distinguished actual venues from repeated organizer address, excluded Tezu/Naharlagun and online events. Zero newly scheduled campus courses, retained one ongoing Dec 24–27 AMP until expiry. No invented registration link.
+- Independently refreshed both sources successfully; all 550 other records intact, total 553. All six Kollam numeric event links validated. Combined workflow #23 succeeded. Optimization only, production untouched.
