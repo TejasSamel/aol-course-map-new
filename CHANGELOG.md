@@ -3126,3 +3126,9 @@
 - Tried the page-advertised REST URL with its nonce after the HTML supplied only five events; Actions still returned five.
 - The completeness gate stopped the run without a write. Both static Ashram JSON copies remain restored at 587 records.
 - Waiting for the exact request code behind the 533-record sample before another source-specific change.
+
+### Mac India refresh and unified map data — 26 December 2026
+- Confirmed India-side shared VVMVP extraction, 533 source events; Mac refresh uploaded 553 public Ashram records including 184 Bangalore and 39 Vasad. Two adapters retained previous records on failure. Installed network-aware 72-hour Mac refresh; first unattended upload pending.
+- Added validated combined data builder and optimization workflow push trigger; independently refreshed sources now produce one map feed. First CI build #22 passed: 6,162 regular + 553 Ashram records, 6,715 combined.
+- Website now fetches only course_map_data.json for all course and Ashram data; cache v82. Corrected public registry source URLs, kept existing Rishikesh campus display/search identity and existing SSU exclusion. Existing search, course filters and coordinates retained.
+- Verified live preview fetch calls and search counts: Bangalore 184, both Rishikesh campuses 35, Vasad 39. Production and main untouched.
