@@ -53,6 +53,26 @@ const server = spawn('python3', ['-m', 'http.server', '8765', '--bind', '127.0.0
       assert.equal(await page.locator('.voice-sun-ray').first().evaluate(el=>getComputedStyle(el).animationName),'none');
       await page.locator('#voiceSearchBtn').click();
       assert.equal(await page.locator('#voiceSun').isVisible(),false);
+      // Use a real current regular-course marker. Its popup must keep all
+      // actions and fit the viewport, even on a narrow phone.
+      const code=await page.evaluate(()=>courseMarkerEntries.find(e=>e.marker && e.course.course_id && e.course.course_fee && e.course.phone && e.course.register_url)?.course.course_id);
+      assert.ok(code,'regular course fixture');
+      await page.locator('#searchInput').fill(code);
+      await page.waitForFunction(()=>document.querySelector('#stats').textContent.startsWith('1 of '),{},{timeout:15000});
+      await page.evaluate(code=>courseMarkerEntries.find(e=>e.course.course_id===code).marker.openPopup(),code);
+      await page.locator('.course-popup-schedule').waitFor({state:'visible'});
+      assert.ok(await page.locator('.course-popup-contribution').isVisible());
+      assert.equal(await page.locator('.popup .buttons a').count(),3);
+      assert.ok(await page.locator('.popup .course-share').isVisible());
+      assert.ok(await page.locator('.popup').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'popup does not overflow horizontally');
+      await page.evaluate(()=>map.closePopup());
+      await page.locator('#searchInput').fill('zzzzzzzzzz');
+      await page.locator('#emptyResults').waitFor({state:'visible'});
+      assert.equal(await page.locator('#emptyResultsOptions button').count(),0);
+      assert.equal(await page.locator('#emptyResultsNearbyHint').isVisible(),false);
+      await page.locator('#searchInput').fill('Bawa');
+      await page.waitForFunction(()=>document.querySelector('#emptyResults').hidden && !document.querySelector('#stats').textContent.startsWith('0 of '),{},{timeout:15000});
+      assert.ok(await page.evaluate(()=>allCourses.every(c=>c.is_ashram_programme || !isKailashRegularVenue(c))));
       console.log('PASS',viewport.width+'x'+viewport.height);
       await page.close();
     }

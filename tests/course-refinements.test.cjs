@@ -1,0 +1,34 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const a=require('./search_harness.cjs');
+const html=fs.readFileSync('website/index.html','utf8');
+test('Kailash uses Linktree only; same event enriches teacher names and genuine Palampur courses remain',()=>{
+ const campus={is_ashram_programme:true,ashram_registry_name:'Kailash Ashram',register_url:'https://aolt.in/1070078/info',teachers:'Bawa & Dinesh Ji'};
+ const regular={is_ashram_programme:false,address:'VVKI Art of Living Yoga and Meditation Centre, Near Zen Tea Estate, Village Gujrehra, Gopalpur, Palampur',sao_id:'1070078',register_url:'https://www.artofliving.online/registration.php?event_id=1070078&ct_id=826',teachers:'Khurshed Batliwala, Dinesh Ghodke'};
+ const unmatched={...regular,sao_id:'1234567',register_url:'https://www.artofliving.online/registration.php?event_id=1234567&ct_id=826'};
+ const local={...regular,sao_id:'1234568',address:'PWD Residence, Palampur, Himachal Pradesh'};
+ const result=a.deduplicateCrossSourceCourses([regular,campus,unmatched,local]);
+ assert.equal(result.length,2);
+ assert.ok(result.some(c=>c===local));
+ const preferred=result.find(c=>c.is_ashram_programme);
+ assert.equal(preferred.register_url,campus.register_url);
+ assert.match(preferred.teachers,/Khurshed Batliwala; Dinesh Ghodke/);
+ assert.equal(campus.teachers,'Bawa & Dinesh Ji','do not mutate input');
+ const bawa=a.run('Bawa').rows.filter(c=>c.ashram_registry_name==='Kailash Ashram' || /vvki art of living yoga and meditation cent/i.test(c.address));
+ assert.ok(bawa.length<=1);
+ assert.ok(bawa.every(c=>c.is_ashram_programme));
+ assert.ok(a.allCourses.every(c=>c.is_ashram_programme||!/vvki art of living yoga and meditation cent/i.test(c.address)));
+});
+test('restored orange clusters, clearer popup and no nationwide empty-search actions',()=>{
+ assert.match(html,/background: linear-gradient\(135deg, #ffd54f, #ff9f43\)/);
+ assert.doesNotMatch(html,/background: #f6cc88/);
+ assert.match(html,/class="course-popup-schedule"/);
+ assert.match(html,/class="course-popup-contribution"/);
+ assert.match(html,/class="course-share"/);assert.match(html,/class="btn register"/);assert.match(html,/class="btn call"/);assert.match(html,/class="btn whatsapp"/);
+ const alternatives=html.slice(html.indexOf('function renderEmptySearchAlternatives'),html.indexOf('function matchesCourseTypeSelection'));
+ assert.doesNotMatch(alternatives,/Show all courses|across India|Clear the search and filters/);
+ assert.match(alternatives,/km > 200/);
+ assert.match(alternatives,/nearby cities/);
+ assert.match(alternatives,/hint.hidden = !options.childElementCount/);
+});
