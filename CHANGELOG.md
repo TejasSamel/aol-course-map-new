@@ -3137,3 +3137,8 @@
 - Corrected Siliguri Manonmani adapter to follow official external Art of Living event detail links and validate structured event metadata. Two dated AMPs with Amit Dhanuka (7–10 Jan and 11–14 Feb 2027); both registration links work.
 - Fixed Itanagar structured programme parser; distinguished actual venues from repeated organizer address, excluded Tezu/Naharlagun and online events. Zero newly scheduled campus courses, retained one ongoing Dec 24–27 AMP until expiry. No invented registration link.
 - Independently refreshed both sources successfully; all 550 other records intact, total 553. All six Kollam numeric event links validated. Combined workflow #23 succeeded. Optimization only, production untouched.
+
+### Regular data publication safeguards — 26 December 2026
+- Added regular completeness guard (empty or >50% shrink rejected); preserves previous snapshot on failure. Added duplicate regular identity rejection and exact shared official registration event-ID dedup. Filters invalid/inverted/expired regular rows and expired Ashram rows in combined output; raw inputs retained. Frontend filters current dates on load including stale cached map data.
+- Local tests passed; GitHub combined publication #24 succeeded: 6,153 current regular + 553 Ashram = 6,706, from 6,162 + 553 raw records. Only optimization modified; Mac 72h refresh and combined JSON architecture unchanged.
+- Daily 08:00 IST scheduling remains pending verified deployment/default-branch settings and first full manual/scheduled regular fetch. GitHub default still main as at audit. Original production repo and deployment untouched.
