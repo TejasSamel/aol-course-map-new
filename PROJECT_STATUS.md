@@ -646,3 +646,6 @@ Regular map popups now feature a lightweight CSS sunrise illustration (no downlo
 
 ### Compact Ashram popup header — 26 Dec 2026
 All Ashram programme panels now use a centered name-only header, approximately 52–54px high for a single-line title. Removed location, count and cover photo from the popup header; count remains on campus markers. Course cards, month groups and actions unchanged. App shell v94; syntax checked.
+
+### Popup typography refinement — 26 Dec 2026
+Kept the approved regular-course sunrise header and refined regular/Ashram popup typography using platform-native system UI fonts and lighter weights. Regular popup now uses a compact date range with raw dates retained in the tooltip, clearer teacher-first details, subtler time and venue styling, balanced capsule actions. No new assets or font requests, app shell v95; limited syntax and sample checks only.

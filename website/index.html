@@ -1776,11 +1776,18 @@
       max-height: min(460px, calc(100dvh - 110px)); scrollbar-width: thin;
       scrollbar-color: #c1d4cd transparent;
     }
-    .popup { padding: 0 15px 9px; box-sizing: border-box; color: #273e3b; background: #fff; }
+    .popup, .ashram-panel {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased; font-weight: 400;
+    }
+    .popup { padding: 0 16px 12px; box-sizing: border-box; color: #303b38; background: #fff; }
+    .ashram-panel-heading h3 { font-weight: 650; letter-spacing: -.025em; }
+    .ashram-course-title { font-weight: 600; letter-spacing: -.01em; }
+    .ashram-month-divider, .ashram-course-date-range, .ashram-course-action { font-weight: 550; }
     .course-popup-header {
       position: relative; isolation: isolate; overflow: hidden;
       display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center;
-      gap: 5px 10px; margin: 0 -15px; padding: 18px 18px 12px;
+      gap: 5px 10px; margin: 0 -16px; padding: 18px 18px 12px;
       background: linear-gradient(120deg,#fffaf0 4%,#fff2dc 55%,#eaf3eb 100%);
     }
     .course-popup-header::before {
@@ -1794,17 +1801,17 @@
     }
     .popup .course-popup-header h3 {
       grid-column: 1/-1; padding: 0 31px 0 0; margin: 0; font-size: 23px;
-      line-height: 1.17; letter-spacing: -.045em; font-weight: 780;
+      line-height: 1.22; letter-spacing: -.035em; font-weight: 650;
       color: #164c43; overflow-wrap: anywhere;
     }
     .course-popup-location {
       grid-column: 1/-1; margin: 0; color: #47655b; font-size: 12.5px;
-      font-weight: 650; line-height: 1.35; overflow-wrap: anywhere;
+      font-weight: 450; line-height: 1.4; overflow-wrap: anywhere;
     }
     .popup .course-popup-header .course-code {
       position: static; justify-self: start; grid-column: 1; padding: 3px 9px;
       border: 1px solid #ebdbbe; background: #fffcf5; color: #81633a;
-      font-size: 10.5px; font-weight: 700;
+      font-size: 10.5px; font-weight: 550; letter-spacing: .02em;
     }
     .popup .course-popup-header a.course-share {
       grid-column: 2; position: static; float: none; margin: 0;
@@ -1816,37 +1823,53 @@
       border-radius: 50%; color: #3e655b !important;
     }
     .course-popup-schedule {
-      background: #f0f7f3; border: 1px solid #e0eee6; border-radius: 13px;
-      padding: 10px; margin: 12px 0 9px; color: #244f44;
+      display: grid; grid-template-columns: 34px minmax(0,1fr);
+      align-items: center; column-gap: 10px;
+      background: #f8faf8; border: 1px solid #e8eee9; border-radius: 12px;
+      padding: 10px 11px; margin: 14px 0 13px; color: #244d44;
     }
-    .course-popup-date { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 750; line-height: 1.35; }
-    .course-popup-calendar { position: relative; display: inline-block; width: 18px; height: 18px; flex: 0 0 18px; border: 1.5px solid #438477; border-radius: 4px; margin: 2px; }
-    .course-popup-calendar::before { content: ""; position: absolute; left: 0; right: 0; top: 5px; border-top: 1.5px solid #438477; }
-    .course-popup-calendar::after { content: ""; position: absolute; top: -3px; left: 4px; width: 2px; height: 5px; background: #438477; border-radius: 2px; box-shadow: 6px 0 #438477; }
-    .course-popup-time { margin-top: 4px; padding-left: 30px; font-size: 12px; line-height: 1.4; }
-    .course-popup-time .label { color: #4b7166; margin-right: 4px; }
-    .popup .summary { gap: 8px; margin: 10px 0 11px; }
-    .popup .summary .row { display: grid; grid-template-columns: 53px minmax(0,1fr); gap: 6px; align-items: baseline; line-height: 1.42; font-size: 12.5px; }
-    .popup .summary .label { color: #62766e; font-weight: 650; font-size: 11.5px; }
-    .popup .summary .course-popup-venue { display: flex; flex-direction: column; gap: 3px; padding-bottom: 8px; border-bottom: 1px solid #edf0ec; }
-    .popup .summary .course-popup-venue .label { color: #2b6256; font-weight: 740; }
-    .course-popup-contribution { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; border-top: 1px solid #e7eee8; padding: 9px 0 0; color: #586d64; font-size: 12px; }
-    .course-popup-contribution strong { color: #164c43; font-size: 17px; font-weight: 780; letter-spacing: -.02em; }
-    .popup .buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 8px; gap: 6px; position: sticky; bottom: 0; background: #fff; padding: 5px 0 3px; z-index: 1; }
-    .popup a.btn { min-height: 40px; height: auto; border-radius: 999px; padding: 7px 5px; flex-direction: row; gap: 6px; font-weight: 700; }
-    .popup .buttons a:first-child { grid-column: 1/-1; min-height: 42px; font-size: 13px; }
+    .course-popup-calendar-tile {
+      width: 34px; height: 34px; border-radius: 10px; background: #e7f1eb;
+      display: grid; place-items: center;
+    }
+    .course-popup-date { font-size: 15px; font-weight: 600; letter-spacing: -.015em; line-height: 1.35; overflow-wrap: anywhere; }
+    .course-popup-calendar { position: relative; display: inline-block; width: 15px; height: 16px; border: 1.5px solid #40806f; border-radius: 3px; }
+    .course-popup-calendar::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; border-top: 1.5px solid #40806f; }
+    .course-popup-calendar::after { content: ""; position: absolute; top: -3px; left: 3px; width: 2px; height: 5px; background: #40806f; border-radius: 2px; box-shadow: 6px 0 #40806f; }
+    .course-popup-time { margin-top: 3px; font-size: 12.5px; line-height: 1.4; color: #566c64; font-weight: 400; }
+    .course-popup-time .label { color: #52675f; margin-right: 4px; font-weight: 500; }
+    .popup .summary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0 0 13px; }
+    .popup .summary .row {
+      display: flex; flex-direction: column; gap: 3px;
+      align-items: flex-start; color: #394641; line-height: 1.5; font-size: 13px;
+    }
+    .popup .summary .label { color: #61766d; font-weight: 550; font-size: 10.5px; letter-spacing: .055em; text-transform: uppercase; }
+    .popup .summary .course-popup-teacher > span:last-child { color: #254b42; font-weight: 550; font-size: 14px; line-height: 1.4; }
+    .popup .summary .course-popup-venue { padding: 0; border: 0; }
+    .popup .summary .course-popup-phone { flex-direction: row; align-items: baseline; gap: 8px; }
+    .popup .summary .course-popup-phone .label { min-width: 44px; }
+    .course-popup-contribution {
+      display: flex; justify-content: space-between; gap: 8px; align-items: baseline;
+      border-top: 1px solid #edf0ed; padding: 10px 0 0; color: #61766d; font-size: 12px;
+    }
+    .course-popup-contribution strong { color: #164c43; font-size: 16px; font-weight: 650; letter-spacing: -.015em; }
+    .popup .buttons { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 8px; gap: 7px; position: sticky; bottom: 0; background: #fff; padding: 5px 0 3px; z-index: 1; }
+    .popup a.btn { min-height: 40px; height: auto; border-radius: 999px; padding: 8px 7px; flex-direction: row; gap: 6px; font-weight: 550; font-size: 12px; letter-spacing: .005em; }
+    .popup .buttons a:first-child { grid-column: 1/-1; min-height: 43px; font-size: 13.5px; font-weight: 600; }
     .popup .buttons a:first-child .btn-icon, .popup .buttons a:nth-child(2) .btn-icon { display: none; }
     .popup .buttons a:first-child:not(.disabled)::after { content: "→"; font-size: 16px; font-weight: 500; margin-left: 3px; }
-    .popup a.register:not(.disabled) { background: linear-gradient(105deg,#196c5e,#14584e); box-shadow: 0 3px 9px #206b5b24; }
+    .popup a.register:not(.disabled) { background: linear-gradient(105deg,#196c5e,#14584e); box-shadow: none; }
     .popup a.call:not(.disabled) { background: #fff; color: #285b51; border-color: #cfdfd7; }
-    .popup a.whatsapp:not(.disabled) { background: #eef7f0; color: #206344; border-color: #d6e9da; }
+    .popup a.whatsapp:not(.disabled) { background: #fff; color: #206344; border-color: #cfdfd7; }
     .popup a.btn:not(.disabled):hover { filter: brightness(.96); }
     .popup a.btn:focus-visible, .popup a.course-share:focus-visible { outline: 2px solid #b58030; outline-offset: 2px; }
     @media (max-width: 800px) {
       .popup { padding: 0 12px 8px; }
       .course-popup-header { margin: 0 -12px; padding: 15px 14px 11px; }
       .popup .course-popup-header h3 { font-size: 21px; }
-      .popup .summary .row { grid-template-columns: 50px minmax(0,1fr); gap: 5px; }
+      .popup .summary { gap: 10px; }
+      .popup .summary .row { gap: 3px; }
+      .popup .summary .course-popup-phone { gap: 8px; }
       .popup a.btn { min-height: 44px; flex-direction: row; }
       .popup .buttons a:first-child { min-height: 44px; }
       .popup a.btn .btn-icon { font-size: 12px; }
@@ -2367,6 +2390,18 @@
       return lines.filter((line, index) => line || (index > 0 && lines[index - 1] && lines.slice(index + 1).some(Boolean))).join("\n");
     }
 
+    function compactPopupDateRange(start, end) {
+      const rawStart = clean(start), rawEnd = clean(end);
+      if (!rawStart || !rawEnd || rawStart === rawEnd) return rawStart || rawEnd;
+      const pattern = /^(\d{1,2})\s+([A-Za-z]{3})\s+(\d{4})$/;
+      const first = rawStart.match(pattern), last = rawEnd.match(pattern);
+      if (!first || !last || first[3] !== last[3]) return rawStart + " – " + rawEnd;
+      if (first[2].toLowerCase() === last[2].toLowerCase()) {
+        return Number(first[1]) + "–" + Number(last[1]) + " " + last[2] + " " + last[3];
+      }
+      return Number(first[1]) + " " + first[2] + " – " + Number(last[1]) + " " + last[2] + " " + last[3];
+    }
+
     function createPopup(course) {
       const titleRaw = clean(course.title || getCourseType(course));
 		const title = escapeHtml(titleRaw);
@@ -2421,15 +2456,18 @@
           </a>
           </div>
           ${startDate || endDate || weekday || weekend ? `<div class="course-popup-schedule">
-            ${startDate || endDate ? `<div class="course-popup-date"><span class="course-popup-calendar" aria-hidden="true"></span><span>${startDate}${endDate && endDate !== startDate ? " – " + endDate : ""}</span></div>` : ""}
-            ${weekday ? `<div class="course-popup-time"><span class="label">Time</span> ${weekday}</div>` : ""}
-            ${weekend && weekend !== weekday ? `<div class="course-popup-time"><span class="label">Weekend</span> ${weekend}</div>` : ""}
+            <span class="course-popup-calendar-tile" aria-hidden="true"><span class="course-popup-calendar"></span></span>
+            <div>
+              ${startDate || endDate ? `<div class="course-popup-date" title="${startDate}${endDate && endDate !== startDate ? " – " + endDate : ""}">${escapeHtml(compactPopupDateRange(course.start_date, course.end_date))}</div>` : ""}
+              ${weekday ? `<div class="course-popup-time">${weekday}</div>` : ""}
+              ${weekend && weekend !== weekday ? `<div class="course-popup-time"><span class="label">Weekend</span> ${weekend}</div>` : ""}
+            </div>
           </div>` : ""}
           <div class="summary">
             ${course.is_ashram_programme ? `<div class="row"><span class="label">Programme</span><span>Ashram programme</span></div>` : ""}
+            ${teachers ? `<div class="row course-popup-teacher"><span class="label">Teacher</span><span>${teachers}</span></div>` : ""}
             ${address ? `<div class="row course-popup-venue"><span class="label">Venue</span><span>${address}</span></div>` : ""}
-            ${teachers ? `<div class="row"><span class="label">Teacher</span><span>${teachers}</span></div>` : ""}
-            ${phone ? `<div class="row"><span class="label">Phone</span><span>${phone}</span></div>` : ""}
+            ${phone ? `<div class="row course-popup-phone"><span class="label">Phone</span><span>${phone}</span></div>` : ""}
           </div>
           ${fee ? `<div class="course-popup-contribution"><span>Contribution</span><strong>${currency} ${fee}</strong></div>` : ""}
           <div class="buttons">
