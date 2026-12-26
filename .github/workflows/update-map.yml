@@ -46,6 +46,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Preserve previous regular snapshot for completeness check
+        if: github.event_name != 'push'
+        run: cp website/courses_for_map_final.json "$RUNNER_TEMP/previous-regular-map-data.json"
+
       - name: Fetch all in-person program types across India
         if: github.event_name != 'push'
         run: python fetch_all_india_hp.py
@@ -61,6 +65,21 @@ jobs:
       - name: Build minimized public map data
         if: github.event_name != 'push'
         run: python build_public_map_data.py
+
+      - name: Reject suspicious regular snapshot shrinkage
+        if: github.event_name != 'push'
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          previous = json.loads((Path(os.environ["RUNNER_TEMP"]) / "previous-regular-map-data.json").read_text())
+          current = json.loads(Path("website/courses_for_map_final.json").read_text())
+          if not isinstance(previous, list) or not previous or not isinstance(current, list) or not current:
+              raise SystemExit("Invalid regular snapshot; refusing publication")
+          if len(current) * 2 < len(previous):
+              raise SystemExit(f"Regular snapshot shrank by more than 50% ({len(previous)} to {len(current)}); inspect the source before publishing")
+          print(f"Regular snapshot guard passed: {len(previous)} -> {len(current)}")
+          PY
 
       - name: Get course count
         if: github.event_name != 'push'
