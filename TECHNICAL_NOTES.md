@@ -161,3 +161,9 @@ This section supersedes the earlier note that treated the embedded feed as poten
 - On successful parse, replace that Ashram's VVMVP records from the current snapshot, including replacing with an empty current partition. A failed fetch/parse keeps previous records.
 - Vasad's official VVMVP URL is /ashrams/vasad/; it does not use Ekam. Bengal and Amravati are excluded from indexing using active_for_index: false. Existing Linktree, Manonmani and Arunachal adapters remain separate.
 - This remains a separate Ashram dataset. It is not yet an input to build_public_map_data.py or the regular course workflow. Confirm live counts and map fields before joining it to the final map payload.
+
+### Source consistency checks — 2026-12-26
+- The captured payload has 533 unique event IDs, 30 metadata entries, no missing event identity/title/date/status/visibility fields, and all 533 records carry public visibility.
+- The portal has duplicate metadata for slug kollam: ID 16 carries the 6 listed events, while ID 27 carries none. Resolve duplicate slugs by current feed event count first, then previous record count; still fail when both signals tie.
+- Skip public eligible events with missing or inverted date ranges and record the count in the Ashram status. Current captured event 5442 at Diphu is malformed (2027-01-29 start; 2027-01-03 end).
+- Six Kollam records have an empty source link token. The current numeric event URL fallback remains provisional until checked against the live destination.
