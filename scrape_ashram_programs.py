@@ -325,372 +325,288 @@ def scrape_kailash_linktree(session, target, now):
 
 
 
-def scrape_arunachal_programmes(session, target, now):
-    """Extract Itanagar in-person events from the actual HTML programme cards."""
-    from hashlib import sha1
-    from urllib.parse import urljoin
+def arunachal_campus_venue(venue):
+    """Only the actual venue, never the repeated organizer address, qualifies."""
+    return bool(re.search(
+        r"\bitanagar\s+ashram\b|\bj[ou]ll?ang\b|\bjully\s+basti\b|\bpagatara\b"
+        r"|\bart\s+of\s+living\s+retreat\s+cent(?:er|re)\b.*\bitanagar\b",
+        venue, re.I
+    ))
 
+
+def arunachal_date(text, year=None):
+    match = re.fullmatch(r"(\d{1,2})\s+([A-Za-z]{3,9})(?:\s+(\d{4}))?", text.strip())
+    if not match:
+        raise ValueError(f"Unrecognized Arunachal date: {text!r}")
+    day, month, explicit_year = match.groups()
+    return datetime(int(explicit_year or year), MONTHS[month.lower()], int(day)).date()
+
+
+def scrape_arunachal_programmes(session, target, now):
+    """Read the ASP.NET repeater's actual per-programme fields."""
+    from hashlib import sha1
     response = session.get(target["programs_url"], timeout=TIMEOUT)
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
+    prefix = "MainContent_rptPrograms_"
+    titles = soup.select(f'[id^="{prefix}lblProgramName_"]')
+    if not titles:
+        raise ValueError("Arunachal programme repeater not found; preserving previous records")
 
-    date_pattern = re.compile(
-        r"\b(\d{1,2})\s+([A-Za-z]{3,9})\s*[-–]\s*"
-        r"(\d{1,2})\s+([A-Za-z]{3,9})\s+(\d{4})\b", re.I
-    )
-    # Parse each numbered programme independently from the rendered page text.
-    # Ancestor-based card detection is unreliable on this site's nested layout:
-    # it can group several programmes together, so one online listing then causes
-    # valid in-person programmes in the same wrapper to be discarded.
-    text = "\\n".join(
-        line.strip()
-        for line in soup.get_text("\\n").splitlines()
-        if line.strip()
-    )
-    headings = list(re.finditer(r"(?m)^\\s*\\d+\\.\\s*", text))
-    cards = []
-    for index, heading in enumerate(headings):
-        block_end = headings[index + 1].start() if index + 1 < len(headings) else len(text)
-        block = text[heading.end():block_end].strip()
-        if (date_pattern.search(block)
-                and re.search(r"Instructor\\s*\\(s\\)", block, re.I)
-                and re.search(r"Program\\s+Type", block, re.I)
-                and re.search(r"Address", block, re.I)):
-            cards.append((None, block))
+    refreshed, seen = [], set()
+    off_campus = online = expired = 0
+    for node in titles:
+        suffix = node["id"].rsplit("_", 1)[-1]
 
-    if not cards:
-        raise ValueError(
-            f"No independently parsed programme blocks found; HTTP {response.status_code}, "
-            f"page title={soup.title.get_text(' ', strip=True) if soup.title else 'unknown'}, "
-            f"HTML bytes={len(response.content)}"
-        )
+        def field(name):
+            element = soup.find(id=f"{prefix}{name}_{suffix}")
+            return " ".join(element.get_text(" ", strip=True).split()) if element else ""
 
-    refreshed = []
-    for card, block in cards:
-        lines = [line.strip() for line in block.splitlines() if line.strip()]
-        if not lines:
+        title = node.get_text(" ", strip=True)
+        venue = field("Label1")
+        if not title or not venue:
+            raise ValueError(f"Incomplete Arunachal programme/venue fields in card {suffix}")
+        if re.search(r"\bonline\b|\bzoom\b|\bvirtual\b", title + " " + venue, re.I):
+            online += 1
+            continue
+        if not arunachal_campus_venue(venue):
+            off_campus += 1
             continue
 
-        # The source marks online events in the title and/or venue ("On Zoom App").
-        if re.search(r"\bonline\b|\bzoom\b", block, re.I):
+        start_text, end_text = field("lblStartDate"), field("lblEndDate")
+        end_date = arunachal_date(end_text)
+        start_date = arunachal_date(start_text, end_date.year)
+        if not re.search(r"\b\d{4}\b", start_text) and start_date.month > end_date.month:
+            start_date = arunachal_date(start_text, end_date.year - 1)
+        if start_date > end_date:
+            raise ValueError(f"Invalid Arunachal programme date range in card {suffix}")
+        if end_date < now.date():
+            expired += 1
             continue
 
-        date_match = date_pattern.search(block)
-        if not date_match:
-            continue
-        start_day, start_month_name, end_day, end_month_name, end_year = date_match.groups()
-        start_month = MONTHS.get(start_month_name.lower())
-        end_month = MONTHS.get(end_month_name.lower())
-        if not start_month or not end_month:
-            continue
-        try:
-            end_date = datetime(int(end_year), end_month, int(end_day)).date()
-            start_year = int(end_year) - (1 if start_month > end_month else 0)
-            start_date = datetime(start_year, start_month, int(start_day)).date()
-        except ValueError:
-            continue
-        if end_date < now.date() or end_date < start_date:
-            continue
+        def valid_time(value):
+            return value if re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", value) else ""
 
-        def field(pattern):
-            match = re.search(pattern + r"\s*:?\s*([^\r\n]+)", block, re.I)
-            return " ".join(match.group(1).split()) if match else ""
-
-        instructor = field(r"Instructor\s*\(s\)")
-        time_text = field(r"Time")
-        duration = field(r"Duration")
-        programme_type = field(r"Program\s+Type")
-        address = field(r"Address")
-        contact = field(r"Contact")
-        donation = field(r"(?:Donation|Contribution)")
-
-        # Remove list numbering from the first title line. Some site versions
-        # render the title without a numeric prefix, so use a conservative
-        # course-title fallback if the card starts with decorative text.
-        title = re.sub(r"^\s*\d+\.\s*", "", lines[0]).strip()
-        if not re.search(r"happiness|meditation|sahaj|dsn|yoga|wellness|intuition|course|program", title, re.I):
-            title = next((line for line in lines
-                          if re.search(r"happiness|meditation|sahaj|dsn|yoga|wellness|intuition|course|program", line, re.I)), title)
-        date_line_index = next((i for i, line in enumerate(lines) if date_pattern.search(line)), len(lines))
-        venue = next((line for line in lines[1:date_line_index]
-                      if not re.search(r"^(Instructor|Time|Duration|Program Type|Address|Contact|Donation|Contribution)\b", line, re.I)), "")
-
-        location_context = " ".join([venue, address, block])
-        if not re.search(r"Itanagar|Jollang|Naharlagun|Arunachal Pradesh", location_context, re.I):
-            continue
-
-        stable = "|".join([title.casefold(), start_date.isoformat(), end_date.isoformat(), venue.casefold()])
-        event_id = "arunachal-" + sha1(stable.encode("utf-8")).hexdigest()[:12]
+        start_time = valid_time(field("lblStartTime"))
+        end_time = valid_time(field("lblEndTime"))
+        start = start_date.isoformat() + (" " + start_time if start_time else "")
+        end = end_date.isoformat() + (" " + end_time if end_time else "")
         course_type = title
         if re.search(r"happiness", title, re.I):
             course_type = "Happiness Program"
-        elif re.search(r"advanced meditation|\bAMC\b|\bAMP\b", title, re.I):
+        elif re.search(r"advanc(?:ed|e) meditation|\bAMC\b|\bAMP\b", title, re.I):
             course_type = "Advance Meditation Program"
         elif re.search(r"\bDSN\b|dynamism", title, re.I):
             course_type = "DSN"
         elif re.search(r"sahaj", title, re.I):
             course_type = "Sahaj Samadhi"
+        stable = "|".join([title.casefold(), start_date.isoformat(), end_date.isoformat(), venue.casefold()])
+        event_id = "arunachal-" + sha1(stable.encode("utf-8")).hexdigest()[:12]
+        if event_id in seen:
+            continue
+        seen.add(event_id)
 
-        registration_url = target["programs_url"]
-        if card is not None:
-            for link in card.find_all("a", href=True):
-                if re.search(r"register|payment|checkout", link.get_text(" ", strip=True), re.I):
-                    registration_url = urljoin(target["programs_url"], link["href"])
-                    break
-
+        contact = ", ".join(filter(None, [field("lblContact1"), field("lblContact2")]))
+        programme_type = field("lblProgramType")
+        # Register is an ASP.NET POST button, not a static per-event URL.
+        # Never invent a direct registration address; the map has the official
+        # listing as its separate Ashram details link.
         refreshed.append({
             "record_id": f"arunachal:itanagar:{event_id}",
-            "event_id": event_id,
-            "ashram_id": "arunachal:itanagar",
-            "ashram_name": "Itanagar Ashram, Itanagar, Arunachal Pradesh",
-            "ashram_slug": "itanagar",
-            "city": "Itanagar",
-            "state": "Arunachal Pradesh",
-            "address": venue or address or "Itanagar Ashram, Jollang Road, Itanagar, Arunachal Pradesh",
-            "course_name": title,
-            "title": title,
-            "course_type": course_type,
-            "program": course_type,
-            "teacher_name": instructor,
-            "teachers": instructor,
-            "start_date": start_date.isoformat(),
-            "end_date": end_date.isoformat(),
-            "course_dates": {"start": f"{start_date.isoformat()} 00:00", "end": f"{end_date.isoformat()} 23:59"},
-            "event_start": f"{start_date.isoformat()} 00:00",
-            "event_end": f"{end_date.isoformat()} 23:59",
-            "workflow_status": "approved",
-            "visibility": "public",
-            "registration_status": "active",
-            "registration_link": registration_url,
-            "registration_url": registration_url,
-            "register_url": registration_url,
-            "source_url": target["programs_url"],
-            "ashram_page_url": target["programs_url"],
+            "event_id": event_id, "ashram_id": "arunachal:itanagar",
+            "ashram_name": "Itanagar Ashram", "ashram_slug": "itanagar",
+            "city": "Itanagar", "state": "Arunachal Pradesh", "address": venue,
+            "course_name": title, "title": title, "course_type": course_type,
+            "program": course_type, "teacher_name": field("Label3"),
+            "start_date": start_date.isoformat(), "end_date": end_date.isoformat(),
+            "course_dates": {"start": start, "end": end},
+            "event_start": start, "event_end": end,
+            "workflow_status": "approved", "visibility": "public",
+            "registration_status": "active", "registration_link": "", "registration_url": "",
+            "source_url": target["programs_url"], "ashram_page_url": target["programs_url"],
             "category": course_type,
-            "mode": "residential" if re.search(r"\bresidential\b", programme_type, re.I) and not re.search(r"\bnon-residential\b", programme_type, re.I) else "in-person",
+            "mode": "residential" if programme_type.casefold() == "residential" else "in-person",
             "programme_type_source": programme_type,
-            "weekday_timings": time_text,
-            "duration": duration,
-            "contact": contact,
-            "phone": re.sub(r"[^0-9, +]", "", contact),
-            "course_fee": re.sub(r"[^0-9.]", "", donation),
-            "currency": "INR",
+            "weekday_timings": " – ".join(filter(None, [start_time, end_time])),
+            "duration": field("lblDuration"), "contact": contact, "currency": "INR",
             "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         })
-
-    if not refreshed:
-        raise ValueError("No upcoming in-person Itanagar programmes found after excluding online/Zoom events")
+    print(f"Arunachal listing: {len(titles)} cards; {online} online, {off_campus} off campus, {expired} expired, {len(refreshed)} campus programmes")
+    # A correctly parsed listing with no actual Ashram courses is a valid
+    # zero, unlike an unrecognized/missing listing which raises above.
     return refreshed
 
 
 def scrape_siliguri_manonmani(session, target, now):
-    """Extract individual dated programme cards from the Manonmani homepage."""
-    from hashlib import sha1
+    """Use the Manonmani on-campus cards and their official event detail pages."""
     from urllib.parse import parse_qs, urljoin, urlparse
 
     hub_url = target["programs_url"]
     response = session.get(hub_url, timeout=TIMEOUT)
     response.raise_for_status()
     soup = BeautifulSoup(response.text, "html.parser")
-    hub_host = urlparse(hub_url).netloc.casefold()
+    cards = soup.select("section#programs article.pc")
+    if not cards:
+        raise ValueError("Manonmani campus programme cards not found; previous records preserved")
 
-    # The PMS homepage is a carousel: the event title/date/venue may live in
-    # the card wrapper, while the anchor contains only "Reserve your place".
-    # Inspect each linked card rather than treating CTA text as the title.
-    cards = []
-    seen_links = set()
-    for anchor in soup.find_all("a", href=True):
-        # A navigation or language link must never inherit the course title
-        # and dates from a shared page ancestor. Only programme CTAs qualify.
-        cta = " ".join(anchor.get_text(" ", strip=True).split())
-        if not re.search(r"\b(?:register(?:\s+now)?|registration|reserve(?:\s+your)?\s+(?:place|seat|spot)|book(?:\s+your)?\s+(?:place|seat|spot))\b", cta, re.I):
-            continue
-        if anchor.find_parent(["nav", "header", "footer"]):
-            continue
-        raw_href = anchor["href"].strip()
-        if not raw_href or raw_href.startswith("#"):
-            continue
-        href = urljoin(hub_url, raw_href)
-        if not href.startswith(("http://", "https://")):
-            continue
-        parsed = urlparse(href)
-        query = parse_qs(parsed.query)
-        if parsed.netloc.casefold() != hub_host or href.rstrip("/") == hub_url.rstrip("/"):
-            continue
-        if parsed.fragment or "lang" in query or "course_interest" in query.get("page", []):
-            continue
-        if href in seen_links:
+    refreshed, seen = [], set()
+    for card in cards:
+        heading = card.find("h3")
+        date_node = card.select_one("[data-start][data-end]")
+        anchor = card.select_one("a.cta[href]")
+        if not heading or not date_node or not anchor:
+            raise ValueError("Incomplete Manonmani campus card")
+        heading_text = heading.get_text(" ", strip=True)
+        # The wellness card advertises several optional 5/7/10-day stays;
+        # the yoga conclave is a conference, not a course. Neither should be
+        # represented as one dated AMP/SSY course.
+        if re.search(r"winter\s+wellness\s+retreat|\bconclave\b", heading_text, re.I):
             continue
 
-        node = anchor
-        best_text = ""
-        for _ in range(5):
-            if node is None or node.name in ("html", "body", "main", "nav", "header", "footer"):
+        link = urljoin(hub_url, anchor["href"])
+        parsed = urlparse(link)
+        path_match = re.fullmatch(r"/in-en/program/(\d+)/?", parsed.path)
+        if (parsed.scheme != "https" or parsed.hostname not in {"www.artofliving.org", "artofliving.org"}
+                or not path_match):
+            # Unknown dated course card: fail closed, do not silently discard
+            # a future same-host registration format or an unrelated link.
+            raise ValueError(f"Unrecognized Manonmani course destination: {heading_text}")
+        program_id = path_match.group(1)
+        if program_id in seen:
+            continue
+        seen.add(program_id)
+        start_date = datetime.fromisoformat(date_node["data-start"]).date()
+        end_date = datetime.fromisoformat(date_node["data-end"]).date()
+        if end_date < start_date:
+            raise ValueError(f"Invalid Manonmani date range for {program_id}")
+        if end_date < now.date():
+            continue
+
+        detail = session.get(link, timeout=TIMEOUT)
+        detail.raise_for_status()
+        detail_soup = BeautifulSoup(detail.text, "html.parser")
+        events = []
+        for script in detail_soup.find_all("script", type="application/ld+json"):
+            try:
+                obj = json.loads(script.string or script.get_text())
+            except (TypeError, ValueError):
+                continue
+            nodes = obj if isinstance(obj, list) else [obj]
+            for item in nodes:
+                if not isinstance(item, dict):
+                    continue
+                graph = item.get("@graph")
+                for candidate in ([item] + graph if isinstance(graph, list) else [item]):
+                    if isinstance(candidate, dict) and candidate.get("@type") == "Event":
+                        events.append(candidate)
+        matching = [event for event in events if
+                    str(event.get("startDate", ""))[:10] == start_date.isoformat()
+                    and str(event.get("endDate", ""))[:10] == end_date.isoformat()]
+        if len(matching) != 1:
+            raise ValueError(f"Could not verify event dates against official detail page {program_id}")
+        event = matching[0]
+        if str(event.get("eventStatus", "")).endswith("EventCancelled"):
+            continue
+        if (not str(event.get("eventStatus", "")).endswith("EventScheduled") or
+                not str(event.get("eventAttendanceMode", "")).endswith("OfflineEventAttendanceMode")):
+            raise ValueError(f"Event {program_id} is not verified as scheduled/in-person")
+        location = event.get("location") or {}
+        postal = location.get("address") or {}
+        venue = str(location.get("name") or postal.get("streetAddress") or "")
+        if not re.search(r"siliguri\s+ashram|manonmani\s+mantap", venue, re.I):
+            raise ValueError(f"Event {program_id} is not verified at Siliguri Ashram")
+        address = ", ".join(filter(None, [venue, postal.get("addressLocality"),
+                                          postal.get("addressRegion"), postal.get("postalCode")]))
+        title = str(event.get("name") or "").strip()
+        if not title:
+            raise ValueError(f"Missing official event title {program_id}")
+        course_type = "Advance Meditation Program" if re.search(r"\bAMP\b|advanc(?:ed|e) meditation", title, re.I) else title
+        performers = event.get("performer") or []
+        if isinstance(performers, dict):
+            performers = [performers]
+        teacher = "; ".join(str(person["name"]) for person in performers
+                            if isinstance(person, dict) and person.get("name"))
+        registration_url = ""
+        for a in detail_soup.find_all("a", href=True):
+            url = urljoin(link, a["href"])
+            reg = urlparse(url)
+            if (reg.scheme == "https" and reg.hostname in {"www.artofliving.online", "artofliving.online"}
+                    and reg.path == "/registration.php"
+                    and parse_qs(reg.query).get("event_id") == [program_id]):
+                registration_url = url
                 break
-            text = " ".join(node.get_text(" ", strip=True).split())
-            # Prefer the smallest ancestor that contains a dated course title.
-            if text and re.search(
-                r"\b20\d{2}\b", text
-            ) and re.search(
-                r"advanced meditation|happiness|sahaj|blessings|sri sri yoga|"
-                r"\bamp\b|\bdsn\b|medha|utkarsh|intuition|art excel|"
-                r"\bkyc\b|\bkyt\b|\byltp\b|\bwltp\b",
-                text, re.I
-            ):
-                best_text = text
-                break
-            node = node.parent
-        if best_text:
-            seen_links.add(href)
-            cards.append((href, best_text))
-
-    # Parse explicit date ranges in card text. Do not infer dates from unrelated
-    # page-wide text (the hub also contains non-event copy and other sections).
-    date_re = re.compile(
-        r"\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s+"
-        r"(January|February|March|April|May|June|July|August|September|October|November|December)"
-        r"\s+(20\d{2})\b", re.I
-    )
-    date_re_long = re.compile(
-        r"\b(\d{1,2})\s*[-–]\s*(\d{1,2})\s+"
-        r"(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*"
-        r"\s+(20\d{2})\b", re.I
-    )
-    month_map = {name.casefold(): number for number, name in enumerate(
-        ["", "January", "February", "March", "April", "May", "June",
-         "July", "August", "September", "October", "November", "December"]
-    ) if name}
-
-    refreshed, seen_events = [], set()
-    for href, card_text in cards:
-        match = date_re.search(card_text) or date_re_long.search(card_text)
-        if not match:
-            continue
-        first, last, month_text, year = match.groups()
-        month_key = month_text[:3].casefold()
-        month_number = next((n for name, n in month_map.items() if name.startswith(month_key)), None)
-        if not month_number:
-            continue
-        try:
-            start_date = datetime(int(year), month_number, int(first)).date()
-            end_date = datetime(int(year), month_number, int(last)).date()
-        except ValueError:
-            continue
-        if end_date < start_date or end_date < now.date():
-            continue
-
-        # Course title is extracted from the card, not from the CTA label.
-        title_match = re.search(
-            r"(Advanced\s+Meditation\s+Program|AMP(?:\s+4\s+Days)?|"
-            r"Happiness\s+Program|Sahaj\s+Samadhi(?:\s+Dhyan\s+Yoga)?|"
-            r"DSN|Dynamism\s+for\s+Self\s+and\s+Nation|"
-            r"Sri\s+Sri\s+Yoga|Blessings(?:\s+Program)?|Medha|Utkarsh|"
-            r"Intuition\s+Process|Art\s+Excel|KYC|KYT|YLTP|WLTP)",
-            card_text, re.I
-        )
-        if not title_match:
-            continue
-        title = " ".join(title_match.group(0).split())
-        if re.search(r"advanced\s+meditation|\bamp\b", title, re.I):
-            course_type = "Advance Meditation Program"
-            title = "AMP 4 Days" if "4 days" in card_text.casefold() else "AMP"
-        elif re.search(r"happiness", title, re.I):
-            course_type, title = "Happiness Program", "Happiness Program"
-        elif re.search(r"sahaj", title, re.I):
-            course_type, title = "Sahaj Samadhi", "Sahaj Samadhi"
-        elif re.search(r"\bdsn\b|dynamism", title, re.I):
-            course_type, title = "DSN", "DSN"
-        elif re.search(r"sri sri yoga", title, re.I):
-            course_type, title = "Sri Sri Yoga", "Sri Sri Yoga"
-        elif re.search(r"blessings", title, re.I):
-            course_type, title = "Blessings Program", "Blessings Program"
-        else:
-            course_type = title
-
-        # Follow the event URL to collect venue, teacher, languages, price and
-        # any explicit registration destination. The card remains the source
-        # of the date/title if the detail page is unavailable.
-        detail_text = ""
-        detail_soup = None
-        try:
-            detail = session.get(href, timeout=TIMEOUT)
-            detail.raise_for_status()
-            detail_soup = BeautifulSoup(detail.text, "html.parser")
-            detail_text = detail_soup.get_text("\n", strip=True)
-        except Exception:
-            pass
-        combined = card_text + "\n" + detail_text
-        if re.search(r"\bonline\b|\bzoom\b|\bvirtual\b", combined, re.I):
-            continue
-
-        def field(pattern):
-            m = re.search(pattern + r"\s*:?\s*([^\r\n]+)", detail_text, re.I)
-            return " ".join(m.group(1).split()) if m else ""
-
-        venue = field(r"(?:Venue|Location|Address)")
-        if not venue:
-            venue = "Art of Living Siliguri Ashram, Chhotu Paturam Jote, Siliguri, Kawakhari, West Bengal, India, 734012"
-        if not re.search(r"siliguri", venue, re.I):
-            continue
-
-        teacher = field(r"(?:Teacher|Instructor|Facilitator)")
-        if not teacher:
-            teacher_match = re.search(r"\bWith\s+([A-Z][A-Za-z .'-]{2,50})", card_text)
-            teacher = teacher_match.group(1).strip() if teacher_match else ""
+        if not registration_url:
+            raise ValueError(f"Official registration link missing for Siliguri {program_id}")
         languages = []
-        for lang in ("English", "Hindi", "Bengali", "Nepali"):
-            if re.search(r"\b" + lang + r"\b", combined, re.I):
+        lang_codes = {"EN": "English", "हि": "Hindi", "ব": "Bengali", "ने": "Nepali"}
+        for item in card.select(".langs span"):
+            lang = lang_codes.get(item.get_text(strip=True))
+            if lang and lang not in languages:
                 languages.append(lang)
-        price_match = re.search(r"(?:INR|₹)\s*([\d,]+(?:\.\d{1,2})?)", combined, re.I)
-        contribution = "INR " + price_match.group(1).replace(",", "") if price_match else ""
-
-        # Only use a distinct event/detail URL as a registration destination.
-        registration_url = href
-        stable = "|".join([course_type.casefold(), start_date.isoformat(), end_date.isoformat(), href])
-        event_id = "manonmani-" + sha1(stable.encode("utf-8")).hexdigest()[:12]
-        if event_id in seen_events:
-            continue
-        seen_events.add(event_id)
-
+        offer = event.get("offers") or {}
+        contribution = f"{offer.get('priceCurrency', 'INR')} {offer['price']}" if isinstance(offer, dict) and offer.get("price") else ""
+        event_id = f"manonmani-{program_id}"
         refreshed.append({
-            "record_id": f"manonmani:siliguri:{event_id}",
-            "event_id": event_id,
-            "ashram_id": "manonmani:siliguri",
-            "ashram_name": "Siliguri Ashram",
-            "ashram_slug": "siliguri",
-            "city": "Siliguri",
-            "state": "West Bengal",
-            "address": venue,
-            "course_name": title,
-            "title": title,
-            "course_type": course_type,
-            "program": course_type,
-            "teacher_name": teacher,
-            "start_date": start_date.isoformat(),
-            "end_date": end_date.isoformat(),
-            "course_dates": {"start": f"{start_date.isoformat()} 00:00", "end": f"{end_date.isoformat()} 23:59"},
-            "event_start": f"{start_date.isoformat()} 00:00:00",
-            "event_end": f"{end_date.isoformat()} 23:59:00",
-            "workflow_status": "approved",
-            "visibility": "public",
-            "registration_status": "active",
-            "registration_link": registration_url,
-            "registration_url": registration_url,
-            "source_url": hub_url,
-            "ashram_page_url": hub_url,
-            "category": course_type,
-            "mode": "in-person",
-            "languages": languages,
-            "contribution": contribution,
-            "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "record_id": f"manonmani:siliguri:{program_id}",
+            "event_id": event_id, "ashram_id": "manonmani:siliguri",
+            "ashram_name": "Siliguri Ashram", "ashram_slug": "siliguri",
+            "city": "Siliguri", "state": "West Bengal", "address": address,
+            "course_name": title, "title": title, "course_type": course_type,
+            "program": course_type, "teacher_name": teacher,
+            "start_date": start_date.isoformat(), "end_date": end_date.isoformat(),
+            "course_dates": {"start": start_date.isoformat(), "end": end_date.isoformat()},
+            "event_start": start_date.isoformat(), "event_end": end_date.isoformat(),
+            "workflow_status": "approved", "visibility": "public",
+            "registration_status": "active", "registration_link": registration_url,
+            "registration_url": registration_url, "source_url": hub_url,
+            "ashram_page_url": hub_url, "programme_detail_url": link,
+            "category": course_type, "mode": "in-person", "languages": languages,
+            "contribution": contribution, "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         })
-
-    if not refreshed:
-        raise ValueError(
-            "No upcoming dated Siliguri programme cards found on Manonmani homepage; "
-            "existing verified records preserved"
-        )
+    print(f"Manonmani campus listing: {len(cards)} cards; {len(refreshed)} verified dated in-person courses")
     return refreshed
+
+
+def is_ongoing_record(record, now):
+    """Keep a previously verified on-campus event through its active end date."""
+    try:
+        dates = record["course_dates"]
+        start = datetime.fromisoformat(dates["start"])
+        end = datetime.fromisoformat(dates["end"])
+        if len(dates["end"]) == 10:
+            end = end.replace(hour=23, minute=59, second=59)
+        start = start.replace(tzinfo=IST) if start.tzinfo is None else start
+        end = end.replace(tzinfo=IST) if end.tzinfo is None else end
+        return start <= now <= end
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def same_course_dates(left, right):
+    if left.get("record_id") == right.get("record_id"):
+        return True
+    left_teacher = str(left.get("teacher_name") or "").strip().casefold()
+    right_teacher = str(right.get("teacher_name") or "").strip().casefold()
+    return (
+        (not left_teacher or not right_teacher or left_teacher == right_teacher)
+        and str(left.get("course_type") or "").casefold() == str(right.get("course_type") or "").casefold()
+        and all(str(left.get("course_dates", {}).get(k, ""))[:10] ==
+                str(right.get("course_dates", {}).get(k, ""))[:10] for k in ("start", "end"))
+    )
+
+
+def replace_source_partition(existing, refreshed, name, now, venue_check=None):
+    """Replace one verified campus snapshot, retaining an already-running course."""
+    previous = [r for r in existing if str(r.get("ashram_name", "")).split(",")[0].strip().casefold() == name.casefold()]
+    other = [r for r in existing if r not in previous]
+    ongoing = [
+        r for r in previous
+        if is_ongoing_record(r, now)
+        and (venue_check is None or venue_check(str(r.get("address", ""))))
+        and not any(same_course_dates(r, candidate) for candidate in refreshed)
+    ]
+    return other + refreshed + ongoing, len(ongoing)
+
 
 def main():
     parser = argparse.ArgumentParser()
@@ -719,91 +635,71 @@ def main():
     now = datetime.now(IST)
     successes = failures = skipped = 0
 
-    # VVMVP embeds the event list in the page HTML. Its size can vary; there is
-    # no minimum event-count requirement. Fetch it once, then partition by the
-    # official ashram_id. Updates are merged non-destructively because the list
-    # may be partial and must not erase existing active/future records.
-    shared_payload = fetch_shared_feed(session)
-    active_vvmvp = [
-        item for item in registry
-        if item.get("active_for_index", True)
-        and item.get("programs_url", "").startswith(BASE_URL + "/ashrams/")
-    ]
-    metadata_by_slug = {}
-    for item in shared_payload["ashrams"]:
-        metadata_by_slug.setdefault(str(item.get("slug") or "").strip().casefold(), []).append(item)
-    event_ashram_ids = {
-        str(event.get("ashram_id") or "").strip()
-        for event in shared_payload["events"]
-        if isinstance(event, dict)
-    }
-    covered_slugs = set()
-    for target in active_vvmvp:
-        slug = slug_from_url(target["programs_url"]).casefold()
-        candidates = metadata_by_slug.get(slug, [])
-        if any(str(candidate.get("id") or "").strip() in event_ashram_ids for candidate in candidates):
-            covered_slugs.add(slug)
-    required_coverage = max(
-        2,
-        int(len(active_vvmvp) * MIN_SHARED_VVMVP_ASHRAM_COVERAGE + 0.999),
-    )
-    if len(shared_payload["events"]) < MIN_SHARED_VVMVP_EVENTS or len(covered_slugs) < required_coverage:
-        raise ValueError(
-            "Shared VVMVP feed is incomplete; refusing to replace any Ashram data. "
-            f"Received {len(shared_payload['events'])} events covering {len(covered_slugs)} "
-            f"of {len(active_vvmvp)} active VVMVP Ashrams; require at least "
-            f"{MIN_SHARED_VVMVP_EVENTS} events and {required_coverage} Ashrams."
+    # Standalone source adapters may be refreshed without contacting VVMVP.
+    # A full run still validates the complete shared feed before any writes.
+    if any(t.get("programs_url", "").startswith(BASE_URL + "/ashrams/") for t in targets):
+        shared_payload = fetch_shared_feed(session)
+        active_vvmvp = [
+            item for item in registry
+            if item.get("active_for_index", True)
+            and item.get("programs_url", "").startswith(BASE_URL + "/ashrams/")
+        ]
+        metadata_by_slug = {}
+        for item in shared_payload["ashrams"]:
+            metadata_by_slug.setdefault(str(item.get("slug") or "").strip().casefold(), []).append(item)
+        event_ashram_ids = {
+            str(event.get("ashram_id") or "").strip()
+            for event in shared_payload["events"]
+            if isinstance(event, dict)
+        }
+        covered_slugs = set()
+        for target in active_vvmvp:
+            slug = slug_from_url(target["programs_url"]).casefold()
+            candidates = metadata_by_slug.get(slug, [])
+            if any(str(candidate.get("id") or "").strip() in event_ashram_ids for candidate in candidates):
+                covered_slugs.add(slug)
+        required_coverage = max(
+            2,
+            int(len(active_vvmvp) * MIN_SHARED_VVMVP_ASHRAM_COVERAGE + 0.999),
         )
-    shared_programs = {
-        str(item.get("id")): item
-        for item in (shared_payload.get("programs") or [])
-        if isinstance(item, dict)
-    }
-    shared_languages = {
-        str(item.get("id")): str(item.get("language"))
-        for item in (shared_payload.get("languages") or [])
-        if isinstance(item, dict)
-    }
-    print(
-        f"Loaded shared VVMVP feed: {len(shared_payload['events'])} events, "
-        f"{len(shared_payload['ashrams'])} Ashrams"
-    )
+        if len(shared_payload["events"]) < MIN_SHARED_VVMVP_EVENTS or len(covered_slugs) < required_coverage:
+            raise ValueError(
+                "Shared VVMVP feed is incomplete; refusing to replace any Ashram data. "
+                f"Received {len(shared_payload['events'])} events covering {len(covered_slugs)} "
+                f"of {len(active_vvmvp)} active VVMVP Ashrams; require at least "
+                f"{MIN_SHARED_VVMVP_EVENTS} events and {required_coverage} Ashrams."
+            )
+        shared_programs = {
+            str(item.get("id")): item
+            for item in (shared_payload.get("programs") or [])
+            if isinstance(item, dict)
+        }
+        shared_languages = {
+            str(item.get("id")): str(item.get("language"))
+            for item in (shared_payload.get("languages") or [])
+            if isinstance(item, dict)
+        }
+        print(
+            f"Loaded shared VVMVP feed: {len(shared_payload['events'])} events, "
+            f"{len(shared_payload['ashrams'])} Ashrams"
+        )
 
     for target in targets:
         name, page_url = target["name"], target["programs_url"]
         if "manonmani.org/pms/links" in page_url.casefold():
             try:
                 refreshed = scrape_siliguri_manonmani(session, target, now)
-                existing = [
-                    record for record in existing
-                    if not str(record.get("record_id", "")).startswith("manonmani:siliguri:")
-                ]
-                # Retain verified records instead of adding another card for
-                # the same programme when the new source has no distinct teacher.
-                def same_verified_programme(candidate, record):
-                    if str(record.get("ashram_name", "")).casefold() != "siliguri ashram":
-                        return False
-                    if not all(str(candidate.get(k, "")).strip().casefold() == str(record.get(k, "")).strip().casefold()
-                               for k in ("course_type", "start_date", "end_date")):
-                        return False
-                    candidate_teacher = str(candidate.get("teacher_name") or "").strip().casefold()
-                    verified_teacher = str(record.get("teacher_name") or "").strip().casefold()
-                    return not candidate_teacher or candidate_teacher == verified_teacher
-
-                refreshed = [
-                    candidate for candidate in refreshed
-                    if not any(same_verified_programme(candidate, record) for record in existing)
-                ]
-                existing.extend(refreshed)
+                existing, ongoing_count = replace_source_partition(existing, refreshed, name, now)
                 statuses[name] = {
                     "status": "success",
                     "source_url": page_url,
                     "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                     "upcoming_public_approved_records": len(refreshed),
+                    "ongoing_preserved_records": ongoing_count,
                     "adapter": "manonmani_pms_links",
                 }
                 successes += 1
-                print(f"OK {name}: {len(refreshed)} upcoming in-person programmes")
+                print(f"OK {name}: {len(refreshed)} upcoming in-person programmes; {ongoing_count} ongoing preserved")
             except Exception as exc:
                 failures += 1
                 statuses[name] = {
@@ -818,20 +714,19 @@ def main():
         if "artoflivingarunachal.in" in page_url.casefold():
             try:
                 refreshed = scrape_arunachal_programmes(session, target, now)
-                existing = [
-                    record for record in existing
-                    if not str(record.get("record_id", "")).startswith("arunachal:itanagar:")
-                ]
-                existing.extend(refreshed)
+                existing, ongoing_count = replace_source_partition(
+                    existing, refreshed, name, now, arunachal_campus_venue
+                )
                 statuses[name] = {
                     "status": "success",
                     "source_url": page_url,
                     "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                     "upcoming_public_approved_records": len(refreshed),
+                    "ongoing_preserved_records": ongoing_count,
                     "adapter": "arunachal_in_person_listing",
                 }
                 successes += 1
-                print(f"OK {name}: {len(refreshed)} upcoming in-person programmes")
+                print(f"OK {name}: {len(refreshed)} upcoming in-person programmes; {ongoing_count} ongoing preserved")
             except Exception as exc:
                 failures += 1
                 statuses[name] = {
