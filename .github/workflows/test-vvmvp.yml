@@ -28,7 +28,8 @@ jobs:
           import re
           from collections import Counter
 
-          url = "https://programs.vvmvp.org/ashrams/bangalore/"
+        import time
+url = f"https://programs.vvmvp.org/ashrams/bangalore/?refresh={int(time.time())}"
 
           response = requests.get(
               url,
