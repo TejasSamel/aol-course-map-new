@@ -411,3 +411,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Verify the generated registration destination for the six Kollam events with blank source link tokens: 5345, 4862, 5437, 5107, 4890, and 5020.
 - [ ] Recheck event 5442 at Diphu after the source owner corrects its inverted date range; until then it is skipped from valid map output.
 - [ ] Inspect Kollam ID 16/27 disambiguation in the live index status and confirm six ID 16 records are retained.
+
+### Restore complete live VVMVP ingestion — 26 December 2026
+- [ ] Verify the latest scraper run selects the 533-event embedded payload, rather than the 5-event page subset.
+- [ ] If it still sees 5, inspect the user-captured page's loaded data request and reproduce that exact request in the one-fetch scraper.
+- [ ] Confirm the 587-record snapshot remains intact after any failed/incomplete fetch.
+- [ ] Only after a complete run, audit each VVMVP partition and the source-specific adapter statuses before final-pipeline merge.
