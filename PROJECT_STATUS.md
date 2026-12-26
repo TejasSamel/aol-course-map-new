@@ -532,3 +532,17 @@ Use the user's exact instruction:
 - Verified four previously missed title-only cases: Supriya Khule (4085), Manoj Rao (4086; title typo "Wirth"), Sunil Gambhir (4849), and Prashant Rajore (3775; title typo "ith").
 - This is deliberately conservative: requires an exact multi-word canonical teacher name and does not infer from a common single surname.
 - HTML copies synchronized; cache v77. Production untouched.
+
+
+## Ashram feed consolidation update — 26 December 2026
+
+This section supersedes older Ashram-exclusion and multi-request VVMVP notes above for the separate Ashram dataset work. The regular course pipeline and production remain untouched.
+
+- A single fetch of the Bangalore VVMVP page supplies the shared embedded feed. The standalone validation received 533 event records across 30 portal Ashram entries; those counts include past/closed-date records and are not the map's upcoming-course count.
+- The scraper now accepts the feed's event collection as either an array or keyed object, checks event IDs, and partitions events by VVMVP Ashram ID.
+- Public records with statuses approved, published, active, and pushed_to_gws are eligible, subject to the existing upcoming-start-date rule. The VVMVP enabled field is not used as a filter.
+- Output Ashram names come from the curated registry, so metadata naming differences do not create inconsistent labels. Vasad now uses its VVMVP Ashram URL.
+- Bengal and Amravati remain in the registry for reference but are marked inactive for indexing. Dharamshala, Siliguri and Itanagar continue using their source-specific adapters.
+- A successful VVMVP refresh replaces each curated VVMVP Ashram partition from the validated shared snapshot. This prevents old events absent from the current feed from lingering. Non-VVMVP adapter records remain independently managed.
+- The workflow still writes only the separate Ashram dataset and its website copy. Do not merge this dataset into the regular course feed until every curated Ashram source and the output have been reviewed.
+- A live workflow refresh and staging verification are still pending; no production files were changed.
