@@ -45,8 +45,24 @@ def extract_event_list(html: str) -> dict[str, Any]:
     if end is None:
         raise ValueError("Embedded event-list object is incomplete")
     payload = json.loads(html[start:end])
-    if not isinstance(payload, dict) or not isinstance(payload.get("events"), list) or not isinstance(payload.get("ashrams"), list):
-        raise ValueError("Event-list payload missing events or Ashram registry")
+    if not isinstance(payload, dict) or not isinstance(payload.get("ashrams"), list):
+        raise ValueError("Event-list payload missing Ashram registry")
+    raw_events = payload.get("events")
+    if isinstance(raw_events, dict):
+        events = list(raw_events.values())
+    elif isinstance(raw_events, list):
+        events = raw_events
+    else:
+        raise ValueError("Event-list payload has no event list/object")
+    events = [event for event in events if isinstance(event, dict)]
+    if not events:
+        raise ValueError("Event-list payload contains no event records")
+    event_ids = [str(event.get("id") or "").strip() for event in events]
+    if any(not event_id for event_id in event_ids):
+        raise ValueError("Event-list payload contains an event without an ID")
+    if len(event_ids) != len(set(event_ids)):
+        raise ValueError("Event-list payload contains duplicate event IDs")
+    payload["events"] = events
     return payload
 
 
@@ -88,7 +104,7 @@ def clean_record(event, ashram, programs, languages, source_url, page_url):
     registration_url = f"{BASE_URL}/events/{event_id}/"
     return {
         "record_id": f"{ashram_id}:{event_id}", "event_id": event_id, "ashram_id": ashram_id,
-        "ashram_name": ashram.get("ashram") or event.get("ashramName") or "",
+        "ashram_name": ashram.get("_canonical_name") or ashram.get("ashram") or event.get("ashramName") or "",
         "ashram_slug": ashram.get("slug") or "",
         "city": ashram.get("city") or "", "state": ashram.get("state") or "",
         "address": ashram.get("address") or "",
@@ -632,9 +648,10 @@ def main():
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     targets = [
         item for item in registry
-        if args.all
+        if item.get("active_for_index", True)
+        and (args.all
         or (args.ashrams and item["name"] in args.ashrams)
-        or (not args.ashrams and not args.all and item["name"] in PILOT_NAMES)
+        or (not args.ashrams and not args.all and item["name"] in PILOT_NAMES))
     ]
     if not targets:
         print("No matching Ashram registry entries selected.", file=sys.stderr)
@@ -813,7 +830,8 @@ def main():
                 metadata = [scored[0][1]]
             if not metadata:
                 raise ValueError(f"No Ashram metadata record found for slug {slug!r}")
-            ashram = metadata[0]
+            ashram = dict(metadata[0])
+            ashram["_canonical_name"] = target["name"]
             aid = str(ashram.get("id") or "").strip()
             if not aid:
                 raise ValueError(f"Ashram metadata for {slug!r} has no ID")
@@ -823,26 +841,10 @@ def main():
                 if isinstance(event, dict)
                 and str(event.get("ashram_id") or "").strip() == aid
             ]
-            # A valid page with no current events is acceptable only if it is
-            # not about to erase a previously populated Ashram feed.
             previous_for_ashram = [
                 record for record in existing
                 if str(record.get("ashram_id") or "").strip() == aid
             ]
-            if not source_events:
-                if previous_for_ashram:
-                    statuses[name] = {
-                        "status": "no_events_in_source_preserved_previous",
-                        "ashram_id": aid,
-                        "slug": slug,
-                        "source_url": page_url,
-                        "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                        "previous_records_preserved": len(previous_for_ashram),
-                        "note": "The current embedded event list did not include this Ashram; existing records were retained.",
-                    }
-                    skipped += 1
-                    print(f"SKIP {name}: no events in this feed; preserved {len(previous_for_ashram)} existing records")
-                    continue
 
             programs = shared_programs
             languages = shared_languages
@@ -855,7 +857,7 @@ def main():
                 if str(event.get("visibility_mode") or "").strip().casefold() != "public":
                     continue
                 status = str(event.get("last_status") or "").strip().casefold()
-                if status not in {"approved", "published", "active"}:
+                if status not in {"approved", "published", "active", "pushed_to_gws"}:
                     continue
                 record = clean_record(
                     event, ashram, programs, languages, page_url, page_url
@@ -864,25 +866,10 @@ def main():
                     seen.add(record["record_id"])
                     refreshed.append(record)
 
-            # The embedded VVMVP event list can be partial. Treat it as an update
-            # feed, not an authoritative replacement: upsert incoming events by ID
-            # and retain previous future/undated events that were absent from it.
-            retained_for_ashram = []
-            for old_record in previous_for_ashram:
-                if args.include_past:
-                    retained_for_ashram.append(old_record)
-                    continue
-                old_end = parse_dt(old_record.get("event_end"))
-                if old_end is None or old_end >= now:
-                    retained_for_ashram.append(old_record)
-
-            merged_by_id = {
-                str(record.get("record_id") or f"{aid}:{record.get('event_id')}"): record
-                for record in retained_for_ashram
-            }
-            for record in refreshed:
-                merged_by_id[record["record_id"]] = record
-
+            # The validated shared VVMVP payload is the current snapshot for all
+            # Ashrams. Replace this Ashram partition so disappeared/expired events
+            # do not linger as stale map records. Other-source Ashrams are untouched.
+            merged_by_id = {record["record_id"]: record for record in refreshed}
             existing = [
                 record for record in existing
                 if str(record.get("ashram_id") or "").strip() != aid
@@ -896,7 +883,7 @@ def main():
                 "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "events_seen_for_ashram": len(source_events),
                 "incoming_upcoming_public_approved_records": len(refreshed),
-                "retained_previous_records": len(retained_for_ashram),
+                "replaced_previous_records": len(previous_for_ashram),
                 "merged_upcoming_public_approved_records": len(merged_by_id),
                 "page_event_count": len(payload["events"]),
                 "page_ashram_count": len(payload["ashrams"]),
