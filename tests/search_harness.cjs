@@ -25,7 +25,7 @@ const regularIndiaCourses=fetchedCourses.filter(c=>!isAshramVenue(c)).filter(inI
 const ashramIndiaProgrammes=fetchedAshramProgrammes.filter(inIndia);
 const indiaToday=currentIndiaCalendarDay();
 const finite=c=>Number.isFinite(Number(c.final_map_latitude))&&Number.isFinite(Number(c.final_map_longitude));
-allCourses=[...regularIndiaCourses,...ashramIndiaProgrammes].filter(c=>finite(c)&&isCurrentCourse(c,indiaToday));
+allCourses=deduplicateCrossSourceCourses([...regularIndiaCourses,...ashramIndiaProgrammes].filter(c=>finite(c)&&isCurrentCourse(c,indiaToday)));
 `+html.slice(html.indexOf('        const canonicalTeacherNames ='),html.indexOf('        const outsideIndiaCount ='))+`
 isInsideIndia=inIndia;
 buildCitySuggestionIndex(); buildPincodeSearchIndex(); prepareSearchIndexes();
@@ -39,5 +39,5 @@ function run(q,point,selected) {
  selectedCourseCategories=initial;
  return {smart:smartSearch,rows:resultEntries.map(e=>e.course),nearby:usedNearbyFallback};
 }
-return {allCourses,run,knownTeacherSearchNames,citySuggestionIndex,knownCourseSearchTerms,COURSE_CATEGORY_ORDER,getCoursePresentation,canonicalCityName,courseMatchesSearchLocation,normalizeVoiceCourseWords,parseSmartCourseSearch,parseCourseDate,parseSearchDate,distanceBetweenCoordinatesKm, getSearchCityCentre,courseMatchesPincode,getCoursePincode,courseMatches, isCurrentCourse,normalizeTeacherSearchName};`;
+return {allCourses,run,knownTeacherSearchNames,citySuggestionIndex,knownCourseSearchTerms,COURSE_CATEGORY_ORDER,getCoursePresentation,canonicalCityName,courseMatchesSearchLocation,normalizeVoiceCourseWords,parseSmartCourseSearch,parseCourseDate,parseSearchDate,distanceBetweenCoordinatesKm, getSearchCityCentre,courseMatchesPincode,getCoursePincode,courseMatches, isCurrentCourse,normalizeTeacherSearchName,deduplicateCrossSourceCourses};`;
 module.exports=new Function('payload','L','console','inIndia',script+voice+boot)(data,{divIcon:x=>x},{info(){},warn(){},error(){}},inIndia);
