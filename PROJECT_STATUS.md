@@ -614,3 +614,7 @@ Screened all 5,780 regular source records (5,773 public) and 553 Ashram programm
 
 ### 26 Dec 2026 — Visual map interface refinement
 Optimization preview now uses one floating control dock with title, live count, unified search/filter, full-width Near Me and Ashram toggle buttons, and consistent accessible focus states. The map remains the dominant visual, with quieter tiles, category colours preserved and refined cluster/regular popup styling. Narrow screens start at zoom 4 for national framing; searches reserve room for the bottom dock. The data, search logic and automation are unchanged. Existing 13 search tests and two layout-contract tests pass locally.
+
+
+### 26 Dec 2026 — Voice listening sunrise
+Approved compact half-sun implemented above the independent floating capsules: stationary 38×19px golden semicircle, seven 10px rays travelling radially outward with a three-second opacity cycle, raw interim speech displayed separately. Only visible during recognition; stop, timeout, errors and engine end hide it. Reduced motion supported. Twenty local search/layout/voice regression tests passed. Browser viewport regression added to the isolated search workflow; real microphone and physical-device verification remain distinct from simulated recognition.

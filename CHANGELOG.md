@@ -3168,3 +3168,8 @@
 - New compact map control dock, high-contrast search/filter, larger location and Ashram controls, refined cluster counts and programme popups, safe-area/keyboard/landscape layout. Retained the unified search capsule, existing photo markers and all popup actions. Mobile country framing and search viewport padding refined. Bumped PWA shell cache to v84; network-first combined JSON still unchanged.
 
 - Follow-up visual preference: removed the enclosing rectangular dock; search, course filter, Near Me, Ashram switch and programme count are independent floating capsules. Round controls and popup action pills retain the existing handlers, colours, map and responsive behaviour.
+
+
+### 26 Dec 2026 — Half-sun voice feedback
+- Added listening-only sunrise and floating interim transcript without changing capsules, aliases, recognition language, silence duration or normal auto-search. Removed competing microphone pulse while retaining the listening indicator. Handles failed restart without leaving listening state stuck; reduced-motion users see static rays.
+- Added five deterministic voice tests and desktop, narrow mobile and landscape browser viewport checks; bumped the app-shell cache to v85, leaving the combined data caching and pipelines unchanged.

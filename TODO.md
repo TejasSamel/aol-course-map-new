@@ -469,3 +469,8 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 
 ### UI follow-up
 - [ ] Review physical Android/iOS keyboard, location permission and installed-PWA behaviour for the refined control dock; desktop browser and automated layout contract are separate from real-device testing.
+
+
+### Voice sunrise follow-up
+- [x] Implement approved half-sun and isolated interim transcript; run local regression suite (20 passed).
+- [ ] Confirm real speech with microphone permission on physical Android/iOS and desktop, including PWA and recognition interruption. Automated recognition simulation does not exercise speech-engine accuracy.

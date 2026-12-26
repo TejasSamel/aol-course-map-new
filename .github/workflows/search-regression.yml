@@ -29,3 +29,9 @@ jobs:
       - name: Full dataset inventory (diagnostic)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.full_inventory }}
         run: node tests/search_inventory_audit.cjs
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Voice sunrise desktop and mobile browser regression
+        run: node tests/voice-sun.browser.cjs

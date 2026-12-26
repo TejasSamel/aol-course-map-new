@@ -222,3 +222,7 @@ The deployed browser initially displayed a stale Tamil Nadu marker after the cor
 
 ### Responsive control dock (26 Dec 2026)
 Presentation rules live at the end of website/index.html to supersede prior layout variants. Control IDs and handlers are preserved, including goToMyLocation and showAshramCourses; stats has a polite live-region. On <=600px use overview zoom 4; mobile result fit reserves bottom dock padding. Service worker v84 changes only cache version; course data remains network-first. The static layout contract is tested by tests/layout.test.cjs. No fetch, dataset, search parser, or Mac refresh changes.
+
+
+### Voice listening sunrise (26 Dec 2026)
+The absolutely positioned, pointer-events-none #voiceSun is independent of the search capsule and hidden by default. Seven rotated axes each contain a fixed 3×10px ray; voiceSunRise translates the rays 58px from within the stationary semicircle over 3s with opacity fading, no scaling. The visible transcript uses textContent and combines final hypotheses with current interim words; it never submits interim speech. Existing en-IN recognition, scoring, aliases, 2500ms silence and complete-query logic remain. The overlay hides on end, errors and stop, and reappears on successful engine restart. Reduced motion disables movement. Run node --test tests/*test.cjs; optional Playwright check tests/voice-sun.browser.cjs runs against a local website server using fake SpeechRecognition at 1440×900, 390×844, 320×568 and 844×390. Search CI only; no data or Mac schedule changes.
