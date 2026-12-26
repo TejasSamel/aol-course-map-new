@@ -55,11 +55,14 @@ const server = spawn('python3', ['-m', 'http.server', '8765', '--bind', '127.0.0
       assert.equal(await page.locator('#voiceSun').isVisible(),false);
       // Use a real current regular-course marker. Its popup must keep all
       // actions and fit the viewport, even on a narrow phone.
-      const code=await page.evaluate(()=>courseMarkerEntries.find(e=>e.marker && e.course.course_id && e.course.course_fee && e.course.phone && e.course.register_url)?.course.course_id);
-      assert.ok(code,'regular course fixture');
-      await page.locator('#searchInput').fill(code);
-      await page.waitForFunction(()=>document.querySelector('#stats').textContent.startsWith('1 of '),{},{timeout:15000});
-      await page.evaluate(code=>courseMarkerEntries.find(e=>e.course.course_id===code).marker.openPopup(),code);
+      await page.locator('#clearSearchBtn').click();
+      await page.waitForFunction(()=>{const [shown,total]=document.querySelector('#stats').textContent.match(/\d+/g)||[];return shown && shown===total;},{},{timeout:15000});
+      await page.evaluate(()=>{
+        const e=courseMarkerEntries.find(e=>e.marker && e.course.course_id && e.course.course_fee && e.course.phone && e.course.register_url && activeMapMarkers.has(e.marker));
+        if(!e)throw Error('regular course fixture missing');
+        map.setView([e.lat,e.lng],16,{animate:false});
+        markerCluster.zoomToShowLayer(e.marker,()=>e.marker.openPopup());
+      });
       await page.locator('.course-popup-schedule').waitFor({state:'visible'});
       assert.ok(await page.locator('.course-popup-contribution').isVisible());
       assert.equal(await page.locator('.popup .buttons a').count(),3);

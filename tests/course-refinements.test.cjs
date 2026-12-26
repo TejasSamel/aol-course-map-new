@@ -32,4 +32,5 @@ test('restored orange clusters, clearer popup and no nationwide empty-search act
  assert.match(alternatives,/nearby cities/);
  assert.match(alternatives,/hint.hidden = !options.childElementCount/);
  assert.match(html, /id="emptyResultsNearbyHint" hidden/);
+ assert.match(html, /className: "regular-course-popup"/);
 });

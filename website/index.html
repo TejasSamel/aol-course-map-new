@@ -1816,7 +1816,8 @@
     .popup .summary .label { color: #627771; font-weight: 600; font-size: 11.5px; }
     .course-popup-contribution { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; border-top: 1px solid #e5ece8; padding: 10px 0 0; color: #586d64; font-size: 12px; }
     .course-popup-contribution strong { color: #134f49; font-size: 16px; font-weight: 800; }
-    .popup .buttons { margin-top: 10px; gap: 6px; }
+    .regular-course-popup .leaflet-popup-content { max-height: min(460px, calc(100dvh - 110px)); }
+    .popup .buttons { margin-top: 10px; gap: 6px; position: sticky; bottom: 0; background: #fff; padding: 6px 0 3px; z-index: 1; }
     .popup a.btn { min-height: 44px; border-radius: 999px; padding: 6px 4px; }
     @media (max-width: 800px) {
       .popup { padding: 0 12px 12px; }
@@ -3192,7 +3193,8 @@
             18,
             window.matchMedia("(max-width: 700px)").matches ? 250 : 24
           ],
-          maxHeight: 360
+          maxHeight: Math.max(180, Math.min(460, window.innerHeight - (window.matchMedia("(max-width: 700px)").matches ? 190 : 110))),
+          className: "regular-course-popup"
         });
         marker.on("popupopen", () => {
           trackEvent("course_view", {
