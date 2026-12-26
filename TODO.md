@@ -398,3 +398,11 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ## Conservative teacher extraction — 21 December 2026
 - [ ] Verify searches for Supriya Khule, Manoj Rao, Sunil Gambhir, and Prashant Rajore return the matching Ashram events.
 - [ ] Continue reviewing the remaining Ashram titles with blank teacher fields; only add inference where a full canonical teacher match is unambiguous.
+
+
+## Ashram shared-feed integration — 26 December 2026
+- [ ] Run the Ashram-only index workflow on optimization and inspect per-Ashram status/counts from the one-feed VVMVP refresh.
+- [ ] Compare the updated upcoming records with the live Ashram pages, especially Bangalore's full feed and Vasad's VVMVP source.
+- [ ] Confirm canonical Ashram names, dates, public visibility, status handling and registration destinations for all retained records.
+- [ ] Review Dharamshala Linktree, Siliguri Manonmani and Itanagar adapter results; keep Bengal and Amravati excluded.
+- [ ] Only after the source audit, plan the separate Ashram dataset merge into the final map pipeline. Do not merge during this validation stage.
