@@ -814,18 +814,22 @@ def main():
                 scored = []
                 for candidate in metadata:
                     candidate_id = str(candidate.get("id") or "").strip()
+                    feed_count = sum(
+                        1 for event in payload["events"]
+                        if str(event.get("ashram_id") or "").strip() == candidate_id
+                    )
                     known_count = sum(
                         1 for record in existing
                         if str(record.get("ashram_id") or "").strip() == candidate_id
                     )
-                    scored.append((known_count, candidate))
+                    scored.append(((feed_count, known_count), candidate))
                 scored.sort(key=lambda item: item[0], reverse=True)
-                if not scored or scored[0][0] == 0 or (
+                if not scored or scored[0][0] == (0, 0) or (
                     len(scored) > 1 and scored[0][0] == scored[1][0]
                 ):
                     raise ValueError(
                         f"Ambiguous Ashram metadata for slug {slug!r}; "
-                        f"existing records do not identify one clear ID."
+                        f"the shared feed and existing records do not identify one clear ID."
                     )
                 metadata = [scored[0][1]]
             if not metadata:
@@ -850,6 +854,7 @@ def main():
             languages = shared_languages
 
             refreshed, seen = [], set()
+            invalid_date_records = 0
             for event in source_events:
                 start_dt = parse_dt(event.get("event_start"))
                 if not args.include_past and (start_dt is None or start_dt < now):
@@ -858,6 +863,10 @@ def main():
                     continue
                 status = str(event.get("last_status") or "").strip().casefold()
                 if status not in {"approved", "published", "active", "pushed_to_gws"}:
+                    continue
+                end_dt = parse_dt(event.get("event_end"))
+                if start_dt is None or end_dt is None or end_dt < start_dt:
+                    invalid_date_records += 1
                     continue
                 record = clean_record(
                     event, ashram, programs, languages, page_url, page_url
@@ -883,6 +892,7 @@ def main():
                 "checked_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "events_seen_for_ashram": len(source_events),
                 "incoming_upcoming_public_approved_records": len(refreshed),
+                "invalid_date_records_skipped": invalid_date_records,
                 "replaced_previous_records": len(previous_for_ashram),
                 "merged_upcoming_public_approved_records": len(merged_by_id),
                 "page_event_count": len(payload["events"]),
