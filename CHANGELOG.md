@@ -3110,3 +3110,8 @@
 - Replaced each successful VVMVP Ashram partition from the current shared snapshot so stale records absent from the source do not remain in the separate dataset.
 - Marked Bengal and Amravati inactive for indexing. Dharamshala, Siliguri and Itanagar keep their source-specific adapters.
 - Kept the Ashram dataset separate from the regular course feed; live workflow refresh and staging validation remain pending. Production untouched.
+
+### VVMVP source validation — 26 December 2026
+- Resolved duplicate Kollam portal metadata using current feed event counts before prior-record counts; the uploaded feed shows ID 16 has six events and ID 27 has none.
+- Skip eligible records with missing or inverted event dates and report the count per Ashram. This excludes malformed Diphu event 5442 until the source dates are fixed.
+- Flagged six Kollam events with empty link tokens for destination verification; their generated numeric event URLs have not been live-checked.
