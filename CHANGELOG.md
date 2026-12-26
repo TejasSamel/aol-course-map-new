@@ -3101,3 +3101,12 @@
 - Single-token searches use OR matching across those teacher identities; multi-teacher aliases such as Bawa Dinesh retain their existing AND semantics.
 - "Rajendran" now matches Anand Rajendran, Meenaka Rajendran, T K Rajendran, and any other catalogue teacher with that surname, instead of arbitrarily returning one teacher's programmes.
 - Service-worker cache advanced to v81. Production untouched.
+
+
+### One-fetch VVMVP Ashram indexing — 26 December 2026
+- Normalized the embedded shared VVMVP event collection as either an array or keyed object and added checks for missing/duplicate event IDs.
+- Standardized VVMVP output names from the curated Ashram registry; corrected Vasad to use its VVMVP Ashram page.
+- Added public pushed_to_gws events to the eligible workflow statuses while retaining visibility and upcoming-start filtering; the source enabled flag remains ignored.
+- Replaced each successful VVMVP Ashram partition from the current shared snapshot so stale records absent from the source do not remain in the separate dataset.
+- Marked Bengal and Amravati inactive for indexing. Dharamshala, Siliguri and Itanagar keep their source-specific adapters.
+- Kept the Ashram dataset separate from the regular course feed; live workflow refresh and staging validation remain pending. Production untouched.
