@@ -1758,10 +1758,35 @@
       return null;
     }
 
+    // Use the source's published programme type when an Ashram title is
+    // localized, abbreviated, or branded differently from the regular catalogue.
+    // Unknown Ashram types remain searchable without expanding the regular-course whitelist.
+    function ashramProgrammeTitleStem(course) {
+      return clean(compactAshramCourseTitle(course))
+        .replace(/\b(?:with|by)\s+.+$/i, "")
+        .replace(/\s*\([^)]*\d[^)]*\)\s*$/, "")
+        .trim();
+    }
+
+    function getAshramPresentation(course) {
+      const type = clean(course.ctype);
+      const t = type.toLowerCase();
+      if (/^intuition process\s*(?:for\s+)?kids\b/.test(t)) return { category: "Intuition Process", label: "IP Kids" };
+      if (/^intuition process\s*(?:for\s+)?teens\b/.test(t)) return { category: "Intuition Process", label: "IP Teens" };
+      if (/^intuition process\s*(?:for\s+)?junior\b/.test(t)) return { category: "Intuition Process", label: "IP Junior" };
+      if (/^intuition process\s*[-–]?\s*(?:ii|2)\b/.test(t)) return { category: "Intuition Process", label: "IP2" };
+      if (/^intuition process\b/.test(t)) return { category: "Intuition Process", label: "IP" };
+      if (/^volunteer training program(?:me)?\b/.test(t)) return { category: "VTP", label: "VTP" };
+      const classifiedType = classifyCourseTitle(type);
+      if (classifiedType) return classifiedType;
+      const genericType = !t || /^(?:others?|ashram programmes?|general|miscellaneous|special events?|special programmes?)$/.test(t);
+      return { category: "Ashram Programmes", label: (genericType ? ashramProgrammeTitleStem(course) : type) || "Ashram Programme" };
+    }
+
     function getCoursePresentation(course) {
       if (coursePresentationCache.has(course)) return coursePresentationCache.get(course);
       const presentation = classifyCourseTitle(course && course.title) ||
-        (course && course.is_ashram_programme ? { category: "Ashram Programmes", label: "Ashram Programme" } : null);
+        (course && course.is_ashram_programme ? getAshramPresentation(course) : null);
       coursePresentationCache.set(course, presentation);
       return presentation;
     }
@@ -2109,6 +2134,7 @@
           course.id,
           course.sao_id,
           course.title,
+          course.is_ashram_programme ? course.ctype : "",
           course.city,
           course.center_name,
           course.address,
@@ -2129,14 +2155,29 @@
       // controls map grouping. Search therefore stays aligned with the full
       // regular + Ashram programme catalogue.
       const courseTerms = new Map();
+      const addTerm = (value, presentation) => {
+        const term = clean(value).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+        if (term.length < 2 || term === "ashram programme" || term === "ashram programmes") return;
+        const key = term + "|" + presentation.category + "|" + presentation.label;
+        if (!courseTerms.has(key)) courseTerms.set(key, { term, category: presentation.category, label: presentation.label });
+      };
       allCourses.forEach(course => {
         const presentation = getCoursePresentation(course);
         if (!presentation || !presentation.label) return;
-        const normalized = clean(presentation.label).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-        if (normalized.length >= 2 && !courseTerms.has(normalized)) courseTerms.set(normalized, presentation);
+        addTerm(presentation.label, presentation);
+        // Only use unique, meaningful title stems for otherwise uncategorized
+        // Ashram programmes. Teacher/date qualifiers are parsed separately.
+        if (course.is_ashram_programme && presentation.category === "Ashram Programmes") {
+          addTerm(ashramProgrammeTitleStem(course), presentation);
+        }
       });
-      knownCourseSearchTerms = [...courseTerms.entries()]
-        .map(([term, presentation]) => ({ term, category: presentation.category, label: presentation.label }))
+      const labelsByTerm = new Map();
+      for (const item of courseTerms.values()) {
+        if (!labelsByTerm.has(item.term)) labelsByTerm.set(item.term, new Set());
+        labelsByTerm.get(item.term).add(item.category + "|" + item.label);
+      }
+      knownCourseSearchTerms = [...courseTerms.values()]
+        .filter(item => item.category !== "Ashram Programmes" || labelsByTerm.get(item.term).size === 1)
         .sort((a, b) => b.term.length - a.term.length);
     }
 
@@ -3014,8 +3055,8 @@
       // The branded variants are derived systematically from the classified
       // labels so future catalogue entries are searchable without new rules.
       knownCourseSearchTerms.forEach(({ term, category, label }) => {
-        if (category === "Ashram Programmes") return;
         add(term, category, label);
+        if (category === "Ashram Programmes") return;
         if (category === "Sri Sri Yoga Courses" && term !== "sri sri yoga") {
           const short = term.replace(/^yoga\s+|\s+yoga$/g, "").replace(/\s+training$/, "");
           const variants = new Set([term, short]);
@@ -3164,7 +3205,7 @@
         { category: "Happiness Program", terms: ["happiness programme", "happiness program", "breath meditation workshop", "part 1 course", "basic course", "happiness", "bmw", "hp"] },
         { category: "Sahaj Samadhi", terms: ["sahaj samadhi dhyan yoga", "sahaj samadhi dhyana yoga", "sahaj samadhi", "mantra meditation", "dhyana yoga", "dhyan yoga", "sahaj"] },
         { category: "DSN", terms: ["dynamism for self and nation", "dsn"] },
-        { category: "VTP", terms: ["vtp"] },
+        { category: "VTP", terms: ["volunteer training program", "volunteer training programme", "vtp"] },
         { category: "Intuition Process", terms: ["intuition process", "intution process", "intuition programme", "intuition program", "intuition course", "prajna yoga", "intuition", "ip"] },
         { category: "Kids Programs", terms: ["kids programmes", "kids programs", "kids courses"] },
         { category: "Sri Sri Yoga Courses", terms: ["sri sri yoga courses", "sri sri yoga", "yoga teacher training", "yoga ttc", "ssy", "yoga"] },
@@ -3238,6 +3279,97 @@
       // teacher matching, including combined queries such as "AMP in all ashrams".
       if (isAshramSearch) {
         remaining = remaining.replace(/\b(?:ashram(?:am)?s?|art of living|aol|all|the|in india|across india)\b/gi, " ");
+      }
+
+      // Parse date qualifiers before teacher matching; month names and dates
+      // must never be mistaken for an instructor name.
+      let dateRange = null;
+      let dateStartOnly = false;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const addDays = (date, days) => { const next = new Date(date); next.setDate(next.getDate() + days); return next; };
+
+      // Holi 2027 falls on 22 March. "After Holi week" means courses
+      // starting after the following seven-day celebration window (from 28 March).
+      const holiWeekMatch = remaining.match(/\b(?:after|post)\\s+holi(?:\\s+week)?\\b/);
+      if (holiWeekMatch) {
+        const holiWeekEnd = new Date(2027, 2, 27);
+        const firstDayAfterHoliWeek = addDays(holiWeekEnd, 1);
+        dateRange = { from: firstDayAfterHoliWeek, to: new Date(2099, 11, 31) };
+        dateStartOnly = true;
+        remaining = remaining.replace(holiWeekMatch[0], " ");
+      }
+
+      // Parse week ranges before individual weekdays. "Next week" is the
+      // next Monday through Sunday in the visitor's local calendar.
+      const nextWeekMatch = remaining.match(/\bnext\s+week\b/i);
+      const thisWeekMatch = remaining.match(/\bthis\s+week\b/i);
+      if (!dateRange && nextWeekMatch) {
+        const daysUntilMonday = (8 - today.getDay()) % 7 || 7;
+        const monday = addDays(today, daysUntilMonday);
+        dateRange = { from: monday, to: addDays(monday, 6) };
+        remaining = remaining.replace(nextWeekMatch[0], " ");
+      } else if (!dateRange && thisWeekMatch) {
+        const daysSinceMonday = (today.getDay() + 6) % 7;
+        const monday = addDays(today, -daysSinceMonday);
+        dateRange = { from: today, to: addDays(monday, 6) };
+        remaining = remaining.replace(thisWeekMatch[0], " ");
+      }
+
+      const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+      const weekdayMatch = remaining.match(/\b(?:(starting|starts?|from)\s+)?(?:(next|coming|this)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
+      if (weekdayMatch) {
+        const prefix = weekdayMatch[1] || "";
+        const qualifier = weekdayMatch[2] || "";
+        const targetDay = weekdayNames.indexOf(weekdayMatch[3]);
+        let offset = (targetDay - today.getDay() + 7) % 7;
+        if (qualifier === "next") offset = offset === 0 ? 7 : offset + (offset < 7 ? 0 : 0);
+        else if (qualifier === "coming" || (!qualifier && offset === 0)) offset = offset || 7;
+        const targetDate = addDays(today, offset);
+        dateStartOnly = !!prefix;
+        dateRange = { from: targetDate, to: dateStartOnly ? new Date(2099, 11, 31) : targetDate };
+        remaining = remaining.replace(weekdayMatch[0], " ");
+      }
+      if (!dateRange && /\btomorrow\b/.test(remaining)) {
+        const d = addDays(today, 1); dateRange = { from: d, to: d };
+        remaining = remaining.replace(/\btomorrow\b/, " ");
+      } else if (!dateRange && /\btoday\b/.test(remaining)) {
+        dateRange = { from: today, to: today };
+        remaining = remaining.replace(/\btoday\b/, " ");
+      } else if (!dateRange && /\bthis weekend\b/.test(remaining)) {
+        const daysToSaturday = (6 - today.getDay() + 7) % 7;
+        const saturday = addDays(today, daysToSaturday);
+        dateRange = { from: saturday, to: addDays(saturday, 1) };
+        remaining = remaining.replace(/\bthis weekend\b/, " ");
+      } else if (!dateRange && /\bnext month\b/.test(remaining)) {
+        const first = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+        dateRange = { from: first, to: new Date(first.getFullYear(), first.getMonth() + 1, 0) };
+        remaining = remaining.replace(/\bnext month\b/, " ");
+      }
+
+      if (!dateRange) {
+        // A specific day must win over a whole-month match ("30 January").
+        const dateMatch = remaining.match(/\b(?:from|starting|starts?)?\s*(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?\b/i);
+        const monthNames = ["january","february","march","april","may","june","july","august","september","october","november","december"];
+        if (dateMatch) {
+          const monthIndex = monthNames.findIndex(name => name.slice(0, 3) === dateMatch[2].slice(0, 3).toLowerCase());
+          let year = dateMatch[3] ? Number(dateMatch[3]) : today.getFullYear();
+          let d = new Date(year, monthIndex, Number(dateMatch[1]));
+          if (!dateMatch[3] && d < today) d = new Date(year + 1, monthIndex, Number(dateMatch[1]));
+          dateStartOnly = /^(?:from|starting|starts?)\s+/i.test(dateMatch[0].trim());
+          dateRange = { from: d, to: dateStartOnly ? new Date(2099, 11, 31) : d };
+          remaining = remaining.replace(dateMatch[0], " ");
+        } else {
+          const monthIndex = monthNames.findIndex(name => new RegExp("\\b" + name + "\\b", "i").test(remaining));
+          if (monthIndex >= 0) {
+            const monthPattern = new RegExp("\\b" + monthNames[monthIndex] + "\\b(?:\\s+(\\d{4}))?", "i");
+            const match = remaining.match(monthPattern);
+            let year = match[1] ? Number(match[1]) : today.getFullYear();
+            if (!match[1] && monthIndex < today.getMonth()) year++;
+            dateRange = { from: new Date(year, monthIndex, 1), to: new Date(year, monthIndex + 1, 0) };
+            remaining = remaining.replace(monthPattern, " ");
+          }
+        }
       }
 
       let teacher = "";
@@ -3381,92 +3513,6 @@
         }
       }
 
-      let dateRange = null;
-      let dateStartOnly = false;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const addDays = (date, days) => { const next = new Date(date); next.setDate(next.getDate() + days); return next; };
-
-      // Holi 2027 falls on 22 March. "After Holi week" means courses
-      // starting after the following seven-day celebration window (from 28 March).
-      const holiWeekMatch = remaining.match(/\b(?:after|post)\\s+holi(?:\\s+week)?\\b/);
-      if (holiWeekMatch) {
-        const holiWeekEnd = new Date(2027, 2, 27);
-        const firstDayAfterHoliWeek = addDays(holiWeekEnd, 1);
-        dateRange = { from: firstDayAfterHoliWeek, to: new Date(2099, 11, 31) };
-        dateStartOnly = true;
-        remaining = remaining.replace(holiWeekMatch[0], " ");
-      }
-
-      // Parse week ranges before individual weekdays. "Next week" is the
-      // next Monday through Sunday in the visitor's local calendar.
-      const nextWeekMatch = remaining.match(/\bnext\s+week\b/i);
-      const thisWeekMatch = remaining.match(/\bthis\s+week\b/i);
-      if (!dateRange && nextWeekMatch) {
-        const daysUntilMonday = (8 - today.getDay()) % 7 || 7;
-        const monday = addDays(today, daysUntilMonday);
-        dateRange = { from: monday, to: addDays(monday, 6) };
-        remaining = remaining.replace(nextWeekMatch[0], " ");
-      } else if (!dateRange && thisWeekMatch) {
-        const daysSinceMonday = (today.getDay() + 6) % 7;
-        const monday = addDays(today, -daysSinceMonday);
-        dateRange = { from: today, to: addDays(monday, 6) };
-        remaining = remaining.replace(thisWeekMatch[0], " ");
-      }
-
-      const weekdayNames = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
-      const weekdayMatch = remaining.match(/\b(?:(starting|starts?|from)\s+)?(?:(next|coming|this)\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/);
-      if (weekdayMatch) {
-        const prefix = weekdayMatch[1] || "";
-        const qualifier = weekdayMatch[2] || "";
-        const targetDay = weekdayNames.indexOf(weekdayMatch[3]);
-        let offset = (targetDay - today.getDay() + 7) % 7;
-        if (qualifier === "next") offset = offset === 0 ? 7 : offset + (offset < 7 ? 0 : 0);
-        else if (qualifier === "coming" || (!qualifier && offset === 0)) offset = offset || 7;
-        const targetDate = addDays(today, offset);
-        dateStartOnly = !!prefix;
-        dateRange = { from: targetDate, to: dateStartOnly ? new Date(2099, 11, 31) : targetDate };
-        remaining = remaining.replace(weekdayMatch[0], " ");
-      }
-      if (!dateRange && /\btomorrow\b/.test(remaining)) {
-        const d = addDays(today, 1); dateRange = { from: d, to: d };
-        remaining = remaining.replace(/\btomorrow\b/, " ");
-      } else if (!dateRange && /\btoday\b/.test(remaining)) {
-        dateRange = { from: today, to: today };
-        remaining = remaining.replace(/\btoday\b/, " ");
-      } else if (!dateRange && /\bthis weekend\b/.test(remaining)) {
-        const daysToSaturday = (6 - today.getDay() + 7) % 7;
-        const saturday = addDays(today, daysToSaturday);
-        dateRange = { from: saturday, to: addDays(saturday, 1) };
-        remaining = remaining.replace(/\bthis weekend\b/, " ");
-      } else if (!dateRange && /\bnext month\b/.test(remaining)) {
-        const first = new Date(today.getFullYear(), today.getMonth() + 1, 1);
-        dateRange = { from: first, to: new Date(first.getFullYear(), first.getMonth() + 1, 0) };
-        remaining = remaining.replace(/\bnext month\b/, " ");
-      }
-
-      if (!dateRange) {
-        const monthNames = ["january","february","march","april","may","june","july","august","september","october","november","december"];
-        const monthIndex = monthNames.findIndex(name => new RegExp("\\b" + name + "\\b", "i").test(remaining));
-        if (monthIndex >= 0) {
-          let year = today.getFullYear();
-          if (monthIndex < today.getMonth()) year++;
-          dateRange = { from: new Date(year, monthIndex, 1), to: new Date(year, monthIndex + 1, 0) };
-          remaining = remaining.replace(new RegExp("\\b" + monthNames[monthIndex] + "\\b", "i"), " ");
-        } else {
-          const dateMatch = remaining.match(/\b(?:from|starting|starts?)?\s*(\d{1,2})\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)(?:\s+(\d{4}))?\b/i);
-          if (dateMatch) {
-            const monthShort = dateMatch[2].slice(0,3).toLowerCase();
-            const monthIndex2 = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(monthShort);
-            let year = dateMatch[3] ? Number(dateMatch[3]) : today.getFullYear();
-            let d = new Date(year, monthIndex2, Number(dateMatch[1]));
-            if (!dateMatch[3] && d < today) d = new Date(year + 1, monthIndex2, Number(dateMatch[1]));
-            dateStartOnly = /^(?:from|starting|starts?)\s+/i.test(dateMatch[0].trim());
-            dateRange = { from: d, to: dateStartOnly ? new Date(2099, 11, 31) : d };
-            remaining = remaining.replace(dateMatch[0], " ");
-          }
-        }
-      }
 
       // An explicit Ashram query means the Ashram itself, not every course
       // in the surrounding city. Keep this intent for the marker filter below.
@@ -3923,6 +3969,15 @@
       panel.hidden = false;
     }
 
+    function matchesCourseTypeSelection(course, smartSearch, allCourseTypesSelected) {
+      const presentation = getCoursePresentation(course);
+      if (!presentation) return false;
+      // A typed course retains the existing priority over dropdown selection.
+      if (smartSearch?.category || !selectedCourseCategories.size) return true;
+      if (course.is_ashram_programme && allCourseTypesSelected) return true;
+      return selectedCourseCategories.has(presentation.category);
+    }
+
     function renderMarkers() {
       const searchInput = document.getElementById("searchInput");
       const clearBtn = document.getElementById("clearSearchBtn");
@@ -3969,16 +4024,7 @@
         selectedCourseCategories.has(category) ||
         !allCourses.some(course => getCoursePresentation(course)?.category === category)
       );
-      const matchesCourseTypeSelection = course => {
-        const presentation = getCoursePresentation(course);
-        if (!presentation) return false;
-        // Preserve the existing priority of an explicitly typed course name.
-        if (smartSearch?.category || !selectedCourseCategories.size) return true;
-        if (course.is_ashram_programme && allCourseTypesSelected &&
-            (smartSearch?.isAshramSearch || smartSearch?.ashramCampus ||
-             smartSearch?.ashramState || searchLocations.length || smartSearch?.state)) return true;
-        return selectedCourseCategories.has(presentation.category);
-      };
+      const matchesSelectedTypes = course => matchesCourseTypeSelection(course, smartSearch, allCourseTypesSelected);
 
       const baseCandidates = courseMarkerEntries.filter(entry => {
         // Campus/state identity narrows the location, but course-type,
@@ -3992,7 +4038,7 @@
           // rather than returning every Ashram programme in that state.
           if (!courseMatches(entry.course, searchTerm, smartSearch, true)) return false;
           if (!dateFilterMatches(entry.course)) return false;
-          return matchesCourseTypeSelection(entry.course);
+          return matchesSelectedTypes(entry.course);
         }
         if (smartSearch?.ashramCampus) {
           if (!entry.course.is_ashram_programme) return false;
@@ -4010,7 +4056,7 @@
           // course/teacher filters in a combined query such as "DSN Bangalore Ashram".
           if (!courseMatches(entry.course, searchTerm, smartSearch, true)) return false;
           if (!dateFilterMatches(entry.course)) return false;
-          return matchesCourseTypeSelection(entry.course);
+          return matchesSelectedTypes(entry.course);
         }
         if (smartSearch?.isAshramSearch) {
           const ashramVenueText = [
@@ -4023,7 +4069,7 @@
         }
         if (!courseMatches(entry.course, searchTerm, smartSearch, searchLocations.length > 0)) return false;
         if (!dateFilterMatches(entry.course)) return false;
-        return matchesCourseTypeSelection(entry.course);
+        return matchesSelectedTypes(entry.course);
       });
 
       let resultEntries = [];
@@ -4323,6 +4369,9 @@
         const ashram = getAshram(record);
         // Temporarily exclude Sri Sri University from the public course list.
         if (!ashram || normalize(ashram.name) === "srisriuniversity") return [];
+        // A literal test placeholder is not a real programme; keep its raw
+        // source record untouched but do not advertise it in the map.
+        if (/^test$/i.test(clean(record.course_name || record.title))) return [];
         const start = clean(record.course_dates?.start);
         const end = clean(record.course_dates?.end);
         return [{
@@ -4343,7 +4392,7 @@
           // teacher searches exactly like regular course records.
           teachers: clean(record.teacher_name || (() => {
             const titleTeachers = (
-              (clean(record.course_name || record.title).match(/\bwith\s+(.+?)\s*$/i) || [])[1] || ""
+              (clean(record.course_name || record.title).replace(/\([^)]*\)/g, " ").match(/\bwith\s+(.+?)\s*$/i) || [])[1] || ""
             ).split(/\s*&\s*|\s+and\s+/i)
               .map(name => name
                 .replace(/\([^)]*\)/g, " ")
