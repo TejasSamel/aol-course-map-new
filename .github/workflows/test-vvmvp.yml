@@ -2,7 +2,11 @@ name: Test VVMVP Live Feed
 
 on:
   workflow_dispatch:
-
+  push:
+    branches:
+      - optimization
+    paths:
+      - '.github/workflows/test-vvmvp.yml'
 jobs:
   test:
     runs-on: ubuntu-latest
