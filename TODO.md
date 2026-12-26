@@ -457,3 +457,5 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [x] Inventory audit of every indexed teacher, city, populated campus, classified category and indexed special/alias term; fix verified search defects and exact cross-feed duplicates. Added 12 passing automated tests and separate optimization search CI.
 - [ ] Review the five Pune source-label/coordinate discrepancies separately if the user wants to change the existing 25 km city policy; do not silently expand Pune.
 - [ ] On-device real microphone recognition, mobile viewport and warm-cache verification; cloud tests cover normalization strings and search logic, not speech engines. Existing Mac unattended checks and pending source-specific integrations remain unchanged.
+
+- [x] Exact full title regression for 461 distinctive Ashram programme titles; 13 automated tests pass. Initial GitHub Actions regression job successful.
