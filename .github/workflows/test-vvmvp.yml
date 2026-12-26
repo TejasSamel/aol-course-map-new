@@ -29,7 +29,7 @@ jobs:
           from collections import Counter
 
         import time
-url = f"https://programs.vvmvp.org/ashrams/bangalore/?refresh={int(time.time())}"
+        url = f"https://programs.vvmvp.org/ashrams/bangalore/?refresh={int(time.time())}"
 
           response = requests.get(
               url,
