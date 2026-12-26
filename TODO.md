@@ -440,3 +440,10 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Decide whether separately scheduled 5/7/10-day Winter Wellness Retreat batches at Siliguri belong in the course map; do not treat the full availability window as one course.
 - [ ] Resolve regular-course daily scheduling on optimization/default branch and confirm desired SSU display scope before go-live.
 - [ ] Complete broader search/mobile and warm-cache regression checks.
+
+### Daily scheduling readiness — 26 December 2026
+- [x] Audit expiry, inverted dates and registration identities; implement combined-feed date filtering, exact dedup and regular count guard. Test real and synthetic records and browser-side date logic.
+- [x] Verify optimization push-trigger combined publication (#24 success; 6,706 valid records).
+- [ ] In signed-in Cloudflare dashboard verify coursefinder2 Git repository, production branch and output directory; independently confirm original production project/repo untouched. Then change new repo default from main to optimization (if safe); verify via GitHub metadata. Do not modify main.
+- [ ] Run full regular workflow via workflow_dispatch on optimization, confirm source guard, build, push and deployed combined JSON; observe first scheduled 08:00 IST run after switch. Cron may be delayed.
+- [ ] Observe first unattended Mac 72h refresh and combined data push; retain source-specific failure handling. Confirm stale cached/map load and midnight reload behavior in actual browser.
