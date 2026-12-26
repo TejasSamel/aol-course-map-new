@@ -3115,3 +3115,9 @@
 - Resolved duplicate Kollam portal metadata using current feed event counts before prior-record counts; the uploaded feed shows ID 16 has six events and ID 27 has none.
 - Skip eligible records with missing or inverted event dates and report the count per Ashram. This excludes malformed Diphu event 5442 until the source dates are fixed.
 - Flagged six Kollam events with empty link tokens for destination verification; their generated numeric event URLs have not been live-checked.
+
+### Fail closed on partial VVMVP HTML — 26 December 2026
+- The first automatic Actions run revealed that Python's page fetch saw only 5 VVMVP events covering 1/21 active Ashrams. The output was reduced to 27 records.
+- Restored root and website Ashram snapshots to the prior 587-record Library copy.
+- Added a completeness gate so short/low-coverage shared feeds abort before writing data, and changed extraction to select the largest valid embedded event object.
+- Current limitation: the latest extraction method has not yet been proven to return the 533-event payload in Actions; do not merge the separate dataset into the final map feed.
