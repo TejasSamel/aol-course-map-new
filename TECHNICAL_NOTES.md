@@ -219,3 +219,6 @@ Run python -m unittest discover -s tests -p test_geography.py, python build_comb
 
 
 The deployed browser initially displayed a stale Tamil Nadu marker after the corrected JSON was live. Service worker v83 uses network-first (HTTP revalidation) for course_map_data.json, falling back to the cached feed only if the online request fails. Other assets retain their previous strategy. Three Node regressions cover fresh data, offline/server fallback and cache-write failure.
+
+### Responsive control dock (26 Dec 2026)
+Presentation rules live at the end of website/index.html to supersede prior layout variants. Control IDs and handlers are preserved, including goToMyLocation and showAshramCourses; stats has a polite live-region. On <=600px use overview zoom 4; mobile result fit reserves bottom dock padding. Service worker v84 changes only cache version; course data remains network-first. The static layout contract is tested by tests/layout.test.cjs. No fetch, dataset, search parser, or Mac refresh changes.

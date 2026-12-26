@@ -3163,3 +3163,6 @@
 
 
 - Changed combined course data service-worker caching to network-first with offline fallback so verified coordinates appear on the next online visit instead of a subsequent reload. Other assets are unchanged.
+
+### 26 Dec 2026 — Responsive Course Finder interface
+- New compact map control dock, high-contrast search/filter, larger location and Ashram controls, refined cluster counts and programme popups, safe-area/keyboard/landscape layout. Retained the unified search capsule, existing photo markers and all popup actions. Mobile country framing and search viewport padding refined. Bumped PWA shell cache to v84; network-first combined JSON still unchanged.

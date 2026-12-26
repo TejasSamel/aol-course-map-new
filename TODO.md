@@ -466,3 +466,6 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Investigate 179 no-reference and 6 invalid regular coordinates, and address/PIN conflicts. Do not guess or snap to unreliable PIN centroids; resolve the Sonarpur source venue conflict with organizer.
 - [ ] Improve postal reference accuracy and replace outdated state polygons (Telangana split); 15–50 km cases require locality corroboration before correction.
 
+
+### UI follow-up
+- [ ] Review physical Android/iOS keyboard, location permission and installed-PWA behaviour for the refined control dock; desktop browser and automated layout contract are separate from real-device testing.

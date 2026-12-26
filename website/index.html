@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Course Finder</title>
 	<link rel="manifest" href="manifest.json" />
-	<meta name="theme-color" content="#1d7ed0" />
+	<meta name="theme-color" content="#f3f7f5" />
 	<meta name="mobile-web-app-capable" content="yes" />
 	<meta name="apple-mobile-web-app-capable" content="yes" />
 	<meta name="apple-mobile-web-app-title" content="Course Finder" />
@@ -1372,6 +1372,274 @@
       .search-combo .course-filter-card { flex-basis:108px; width:108px; }
       .search-combo .course-filter-trigger { padding:0 7px; column-gap:4px; font-size:11px; }
     }
+
+    /* Refined map interface: one compact, safe-area-aware control dock. */
+    :root {
+      --ui-ink: #203b43;
+      --ui-muted: #586d72;
+      --ui-accent: #16675e;
+      --ui-line: #dce7e4;
+      --ui-surface: #f3f7f5;
+      --ui-shadow: 0 12px 32px rgba(28,53,57,.18), 0 2px 8px rgba(28,53,57,.08);
+    }
+    html, body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+    #map { background: #e0e9e7; }
+    /* Quiet the basemap slightly, retaining road labels and the India outline. */
+    .leaflet-tile-pane { filter: saturate(.77); }
+
+    .top-panel {
+      left: max(18px, env(safe-area-inset-left, 0px));
+      right: auto;
+      bottom: calc(18px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px)) !important;
+      width: 446px !important;
+      max-width: calc(100vw - 36px) !important;
+      transform: none;
+      grid-template-areas: "head" "search" "actions" "credit" !important;
+      gap: 9px !important;
+      padding: 12px;
+      border: 1px solid rgba(213,227,222,.95);
+      border-radius: 23px;
+      background: rgba(255,255,255,.97);
+      box-shadow: var(--ui-shadow);
+      pointer-events: auto;
+      color: var(--ui-ink);
+    }
+    .dock-heading {
+      grid-area: head; display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; min-width: 0; padding: 0 3px 1px;
+    }
+    .dock-title {
+      display: flex; align-items: center; gap: 7px; flex: 0 0 auto; margin: 0;
+      color: var(--ui-ink); font-size: 15px; font-weight: 800; letter-spacing: -.35px;
+      line-height: 1.2;
+    }
+    .dock-title::before {
+      content: ""; display: block; width: 10px; height: 10px; border-radius: 50%;
+      background: #e8a34d; box-shadow: 0 0 0 3px #f9ebd7;
+    }
+    .top-panel .count-pill {
+      height: auto; min-height: 0; width: auto; max-width: 65%; padding: 0;
+      background: transparent; border: 0; border-radius: 0; box-shadow: none;
+      color: var(--ui-muted); font-size: 11px; font-weight: 650; line-height: 1.3;
+      font-variant-numeric: tabular-nums; white-space: normal; text-align: right;
+      justify-content: flex-end;
+    }
+    .top-panel .credit-text {
+      display: block; width: 100%; text-align: center; padding: 0;
+      font-size: 9px; font-weight: 500; text-shadow: none; color: #73817e;
+    }
+    .search-combo {
+      height: 54px; border: 1px solid var(--ui-line); border-radius: 14px;
+      background: var(--ui-surface); box-shadow: none; align-items: stretch;
+    }
+    .search-combo:focus-within { border-color: #72afa2; box-shadow: 0 0 0 3px rgba(22,103,94,.10); }
+    .search-combo .search-card { flex: 1 1 auto; border-radius: 14px; background: transparent; }
+    .search-row { padding: 0 8px 0 12px; gap: 7px; min-height: 0; }
+    .search-icon {
+      width: 23px; height: 23px; flex: 0 0 23px; color: #54726f;
+      background: none; position: relative; font-size: 0; border-radius: 0;
+    }
+    .search-icon::before {
+      content:""; width: 11px; height: 11px; border: 2px solid currentColor;
+      border-radius: 50%; position: absolute; left: 3px; top: 3px;
+    }
+    .search-icon::after {
+      content:""; width: 7px; height: 2px; background: currentColor; border-radius: 2px;
+      position: absolute; left: 14px; top: 16px; transform: rotate(45deg);
+    }
+    #searchInput { flex: 1 1 0; width: 0; min-width: 0; font-size: 15px; font-weight: 550; color: var(--ui-ink); padding: 5px 0; }
+    #searchInput::placeholder { font-family: inherit; font-weight: 450; color: #728580; letter-spacing: 0; }
+    .clear-search { width: 30px; height: 30px; flex: 0 0 30px; font-size: 20px; color: #5a706c; background: #e5ede9; font-weight: 500; line-height: 1; }
+    .voice-search {
+      width: 42px; height: 42px; flex: 0 0 42px; position: relative; border-radius: 10px;
+      background: #e5efeb; color: var(--ui-accent); font-size: 0; 
+    }
+    .voice-search::before {
+      content: ""; position: absolute; left: 17px; top: 8px; width: 8px;
+      height: 15px; background: currentColor; border-radius: 7px;
+    }
+    .voice-search::after {
+      content: ""; position: absolute; left: 13px; top: 14px; width: 16px; height: 15px;
+      border: 1.8px solid currentColor; border-top: 0; border-radius: 0 0 10px 10px;
+      box-shadow: 0 5px 0 -3px currentColor;
+    }
+    .voice-search:hover { background: #d8e9e3; }
+    .voice-search.listening { color: #b42318; background: #fee4e2; }
+    .search-combo .course-filter-card {
+      flex: 0 0 135px; width: 135px; min-width: 0; padding: 4px; border: 0;
+      border-radius: 14px; background: transparent; box-shadow: none;
+    }
+    .search-combo .course-filter-trigger {
+      display: grid; grid-template-columns: 18px minmax(0,1fr) 7px; gap: 7px;
+      width: 100%; height: 100%; min-height: 0; padding: 0 10px;
+      border-radius: 10px; background: var(--ui-accent); color: white;
+      font-size: 12px; font-weight: 700; box-shadow: none; line-height: 1.2;
+    }
+    .search-combo .course-filter-trigger:hover { background: #10564e; }
+    .search-combo .course-filter-trigger::before {
+      content: ""; width: 16px; height: 15px; border-radius: 0; margin: 0;
+      background: linear-gradient(currentColor,currentColor) 0 2px/16px 1.5px no-repeat,
+        linear-gradient(currentColor,currentColor) 0 7px/16px 1.5px no-repeat,
+        linear-gradient(currentColor,currentColor) 0 12px/16px 1.5px no-repeat,
+        linear-gradient(currentColor,currentColor) 4px 0/2px 5px no-repeat,
+        linear-gradient(currentColor,currentColor) 11px 5px/2px 5px no-repeat,
+        linear-gradient(currentColor,currentColor) 6px 10px/2px 5px no-repeat;
+      color: white;
+    }
+    .search-combo .course-filter-trigger::after,
+    .search-combo .course-filter-card.menu-open .course-filter-trigger::after {
+      border-color: currentColor; width: 6px; height: 6px;
+    }
+    .search-combo .course-filter-trigger:focus-visible { outline: 2px solid white; outline-offset: -4px; }
+
+    .top-panel .map-actions {
+      display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr);
+      gap: 8px; justify-self: stretch !important; width: 100%; margin: 0;
+    }
+    .top-panel .map-action {
+      position: relative; display: flex; flex-direction: row; align-items: center;
+      justify-content: center; gap: 8px; min-width: 0; width: 100%; min-height: 46px;
+      padding: 5px 10px; border: 1px solid var(--ui-line); border-radius: 12px;
+      box-shadow: none; color: var(--ui-ink); background: #fff; cursor: pointer;
+      font: inherit; font-weight: 700; transition: background .15s ease, border-color .15s ease;
+    }
+    .top-panel .map-action:hover { background: #f1f7f4; border-color: #9ec4b8; }
+    .top-panel .map-action:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+    .top-panel .map-action .map-action-btn {
+      display: grid; place-items: center; width: 28px; height: 28px;
+      flex: 0 0 28px; padding: 0; border: 0; border-radius: 50%;
+      background: #e8f2ff; box-shadow: none; color: #3067a8;
+    }
+    .top-panel .map-action .map-action-label {
+      min-width: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+      font-size: 13px; line-height: 1.15; color: inherit; font-weight: 700;
+      white-space: nowrap; gap: 7px;
+    }
+    .top-panel .near-me-blue-dot {
+      width: 18px; height: 18px; border-radius: 50%; border: 1.7px solid currentColor;
+      color: #3067a8; background: transparent; position: relative; box-shadow: none;
+    }
+    .top-panel .near-me-blue-dot::after {
+      content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+      transform: translate(-50%,-50%); border-radius: 50%; background: currentColor;
+    }
+    .top-panel .map-action-shortcut .map-action-btn { background: #eff5ef; }
+    .top-panel .map-action-shortcut .ashram-map-marker-pin {
+      width: 26px; height: 26px; border: 2px solid white; box-shadow: 0 0 0 1px #b7cfc2;
+    }
+    .top-panel .ashram-mode-switch { width: 29px; height: 17px; flex: 0 0 29px; background: #a3b1ab; }
+    .top-panel .ashram-mode-switch::after { width: 13px; height: 13px; }
+    .top-panel .map-action-shortcut[data-active="true"] {
+      border-color: #6da698; background: #e8f3ed; color: #12584c;
+    }
+    .top-panel .map-action-shortcut[data-active="true"] .map-action-btn { border: 0; background: transparent; }
+    .top-panel .map-action-shortcut[data-active="true"] .ashram-mode-switch { background: var(--ui-accent); }
+    .top-panel .map-action-shortcut[data-active="true"] .ashram-mode-switch::after { transform: translateX(12px); }
+
+    .city-suggestions, .course-filter-menu, .empty-results {
+      border: 1px solid var(--ui-line); border-radius: 16px; background: #fff; box-shadow: var(--ui-shadow);
+    }
+    .city-suggestions { left: 0; right: -135px; max-height: min(300px, 42dvh, max(100px, calc(100dvh - var(--keyboard-inset, 0px) - 180px))); }
+    .city-suggestion { color: var(--ui-ink); font-size: 14px; }
+    .city-suggestion:hover,.city-suggestion:focus-visible,.city-suggestion.active { background: #edf5f0; }
+    .city-suggestion-count { background: #e8f2ec; color: var(--ui-accent); }
+    .course-filter-menu { width: 270px; max-width: min(270px, calc(100vw - 48px)); padding: 7px; }
+    .course-filter-option { border-radius: 10px; min-height: 43px; align-items: center; padding: 8px 10px; color: var(--ui-ink); }
+    .course-filter-option:has(input:checked) { background: #edf6f0; border-color: #d8ebe0; color: #175a50; }
+    .course-filter-option:hover { background: #f2f7f4; }
+    .course-filter-swatch { margin-top: 0; }
+
+    .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large { background: rgba(202,125,36,.17); }
+    .marker-cluster-small div,.marker-cluster-medium div,.marker-cluster-large div {
+      background: #f6cc88; color: #644018; border: 1.5px solid white;
+      box-shadow: 0 2px 6px rgba(96,63,24,.17); font: 750 12px/27px system-ui,sans-serif;
+    }
+    .marker-cluster-medium div { background: #f2b45e; }
+    .marker-cluster-large div { background: #db923d; color: #342611; }
+    .course-marker-dot {
+      width: 16px; height: 16px; border: 2px solid white;
+      box-shadow: 0 1px 4px rgba(29,50,54,.43);
+    }
+    .course-label-card {
+      padding: 4px 8px; border: 1px solid #e0e9e5; border-left: 3px solid var(--course-color,#64748b);
+      border-radius: 8px; background: #fff; box-shadow: 0 2px 5px rgba(29,50,54,.14);
+      backdrop-filter: none;
+    }
+    .pin-course-label { color: var(--ui-ink); font-size: 10px; font-weight: 780; }
+    .pin-date-label { color: #61716e; font-size: 9px; font-weight: 600; }
+
+    .leaflet-popup-content-wrapper { border-radius: 18px; box-shadow: var(--ui-shadow); }
+    .popup { padding: 16px; color: var(--ui-ink); }
+    .popup h3 { color: var(--ui-accent); font-size: 19px; font-weight: 800; letter-spacing: -.35px; padding-right: 82px; margin-bottom: 12px; }
+    .popup .course-code { top: 15px; right: 29px; color: #667a74; background: #edf3ef; padding: 4px 7px; }
+    .popup .summary { gap: 7px; }
+    .popup .row { color: #415752; line-height: 1.42; font-size: 13px; overflow-wrap: anywhere; }
+    .popup .label { color: #263f39; font-weight: 700; }
+    .popup a.course-share { position: static; float: right; width: 33px; height: 33px; margin: 30px 0 4px 9px; }
+    .popup .buttons { clear: both; gap: 7px; margin-top: 13px; }
+    .popup a.btn { border-radius: 10px; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 5px; font-weight: 700; box-shadow: none; border: 1px solid transparent; }
+    .popup a.register:not(.disabled) { background: var(--ui-accent); color: #fff; }
+    .popup a.whatsapp:not(.disabled) { background: #e5f5e9; color: #16633a; border-color: #c1e5cb; }
+    .popup a.call:not(.disabled) { background: #edf3fb; color: #235d9c; border-color: #d6e3f5; }
+    .leaflet-popup:not(.ashram-programme-popup) a.leaflet-popup-close-button {
+      width: 30px !important; height: 30px !important; color: #61736e;
+      font: 23px/29px system-ui,sans-serif !important; top: 2px; right: 2px;
+    }
+    .leaflet-control-attribution { background: rgba(255,255,255,.88) !important; color: #63746e; }
+    .leaflet-control-attribution a { color: #476b65; }
+
+    @media (max-width: 800px) {
+      .top-panel {
+        left: 50%; transform: translateX(-50%); right: auto;
+        width: min(446px, calc(100vw - 24px)) !important;
+        max-width: calc(100vw - 24px) !important;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px)) !important;
+        gap: 7px !important; padding: 11px; border-radius: 19px;
+      }
+      .dock-title { font-size: 14px; }
+      .top-panel .count-pill { font-size: 10.5px; max-width: 62%; }
+      .search-combo { height: 53px; }
+      .search-row { padding-left: 9px; padding-right: 4px; gap: 5px; }
+      #searchInput { font-size: 16px; }
+      .search-combo .course-filter-card { flex-basis: 112px; width: 112px; }
+      .search-combo .course-filter-trigger { grid-template-columns: 15px minmax(0,1fr) 6px; gap: 5px; padding: 0 7px; font-size: 11px; min-height: 44px; }
+      .search-combo .course-filter-trigger::before { width: 15px; }
+      .city-suggestions { right: -112px; }
+      .top-panel .credit-text { display: none !important; }
+      .top-panel { grid-template-areas: "head" "search" "actions" !important; }
+      .top-panel .map-action .map-action-label { font-size: 12px; }
+      .top-panel .map-action { min-height: 46px; gap: 6px; padding: 5px 7px; }
+      .popup a.btn { flex-direction: column; }
+      .popup { padding: 13px 14px; }
+      .popup h3 { font-size: 18px; }
+      .popup a.course-share { width: 36px; height: 36px; }
+    }
+    @media (max-width: 360px) {
+      .top-panel { padding: 8px; width: calc(100vw - 16px) !important; max-width: calc(100vw - 16px) !important; }
+      .dock-title { font-size: 13px; }
+      .top-panel .count-pill { font-size: 10px; }
+      .search-row { gap: 4px; padding-left: 6px; }
+      .search-icon { width: 20px; flex-basis: 20px; }
+      .voice-search { width: 36px; flex-basis: 36px; }
+      .voice-search::before { left: 14px; }
+      .voice-search::after { left: 10px; }
+      .clear-search { width: 25px; flex-basis: 25px; }
+      .search-combo .course-filter-card { width: 102px; flex-basis: 102px; }
+      .search-combo .course-filter-trigger { font-size: 10.5px; padding: 0 5px; gap: 4px; }
+      .city-suggestions { right: -102px; }
+      .top-panel .map-action .map-action-label { font-size: 11.5px; gap: 5px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .top-panel { left: 12px; transform: none; width: 446px !important; max-width: calc(100vw - 24px) !important; bottom: calc(8px + env(safe-area-inset-bottom, 0px) + var(--keyboard-inset, 0px)) !important; padding: 8px; gap: 6px !important; }
+      .top-panel .map-actions { display: grid; }
+      .top-panel .credit-text { display: none !important; }
+      .top-panel { grid-template-areas: "head" "search" "actions" !important; }
+      .course-filter-menu, .city-suggestions { max-height: max(105px, min(50dvh, calc(100dvh - 165px - var(--keyboard-inset, 0px)))); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .top-panel .map-action, .search-combo, .search-combo .course-filter-trigger { transition: none; }
+    }
+
 </style>
   <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B3FD80G096"></script>
@@ -1389,7 +1657,8 @@
 
 
 
-	  <div class="top-panel">
+	  <div class="top-panel" aria-label="Course Finder controls">
+      <div class="dock-heading"><h1 class="dock-title">Course Finder</h1><div id="stats" class="count-pill" role="status" aria-live="polite">Loading courses...</div></div>
   <section id="emptyResults" class="empty-results" aria-labelledby="emptyResultsTitle" hidden>
     <h2 id="emptyResultsTitle" aria-live="polite"></h2>
     <p>You may also want to explore:</p>
@@ -1399,10 +1668,10 @@
         <div class="search-combo">
         <div class="search-card">
           <div class="search-row">
-            <span class="search-icon">🔍</span>
-            <input id="searchInput" type="text" placeholder="" autocomplete="off" aria-autocomplete="list" aria-controls="citySuggestions" />
+            <span class="search-icon" aria-hidden="true"></span>
+            <input id="searchInput" type="text" placeholder="" autocomplete="off" aria-label="Search courses, cities or teachers" aria-autocomplete="list" aria-controls="citySuggestions" />
             <button id="clearSearchBtn" class="clear-search" onclick="resetFilters()" title="Clear search">×</button>
-            <button id="voiceSearchBtn" class="voice-search" type="button" title="Search by voice" aria-label="Search by voice">🎙</button>
+            <button id="voiceSearchBtn" class="voice-search" type="button" title="Search by voice" aria-label="Search by voice"></button>
             <div id="citySuggestions" class="city-suggestions" role="listbox" aria-label="City suggestions"></div>
           </div>
         </div>
@@ -1413,12 +1682,10 @@
         </div>
       </div>
       <div class="map-actions">
-		<div class="map-action">
-		  <button class="map-action-btn" onclick="goToMyLocation()" title="Near Me">
-			<span class="near-me-blue-dot"></span>
-		  </button>
-		  <div class="map-action-label">Near Me</div>
-		</div>
+		<button class="map-action near-me-action" type="button" onclick="goToMyLocation()" title="Near Me">
+          <span class="map-action-btn" aria-hidden="true"><span class="near-me-blue-dot"></span></span>
+          <span class="map-action-label">Near Me</span>
+        </button>
         <button id="ashramCoursesBtn" class="map-action map-action-shortcut" type="button"
           onclick="showAshramCourses()" role="switch" aria-checked="false" data-active="false" title="Show only Ashram courses">
           <span class="map-action-btn" aria-hidden="true"><span class="ashram-map-marker-pin"></span></span>
@@ -1426,7 +1693,7 @@
         </button>
 	  </div>
 
-	  <div id="stats" class="count-pill">Loading courses...</div>
+	  
 	  <div class="credit-text">Designed by Tejas Samel for greater good</div>
 	</div>
 
@@ -1521,7 +1788,7 @@
     const INDIA_OVERVIEW_ZOOM = 5;
 
     function fitIndiaOverview() {
-      map.setView(INDIA_OVERVIEW_CENTER, INDIA_OVERVIEW_ZOOM, { animate: false });
+      map.setView(INDIA_OVERVIEW_CENTER, window.matchMedia("(max-width: 600px)").matches ? 4 : INDIA_OVERVIEW_ZOOM, { animate: false });
     }
 
     function initMap() {
@@ -1531,7 +1798,7 @@
         tap: true,
         touchZoom: true,
         doubleClickZoom: true
-      }).setView(INDIA_OVERVIEW_CENTER, INDIA_OVERVIEW_ZOOM);
+      }).setView(INDIA_OVERVIEW_CENTER, window.matchMedia("(max-width: 600px)").matches ? 4 : INDIA_OVERVIEW_ZOOM);
       // Zoom is handled by pinch/touch gestures; omit +/- buttons to keep the map clear.
 
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -4318,7 +4585,8 @@
       } else if ((searchTerm || smartSearch) && visibleLatLngs.length > 1) {
         map.stop();
         map.fitBounds(L.latLngBounds(visibleLatLngs), {
-          padding: [60, 60],
+          paddingTopLeft: window.matchMedia("(max-width: 800px)").matches ? [32, 32] : [60, 60],
+          paddingBottomRight: window.matchMedia("(max-width: 800px)").matches ? [32, 178] : [60, 60],
           maxZoom: 13,
           animate: false
         });
