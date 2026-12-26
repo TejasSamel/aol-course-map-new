@@ -1648,6 +1648,90 @@
       .top-panel .map-action, .search-combo, .search-combo .course-filter-trigger { transition: none; }
     }
 
+
+    /* Floating capsules: no enclosing rectangle; keep the map visible between controls. */
+    .top-panel {
+      grid-template-areas: "actions" "search" "head" "credit" !important;
+      width: 428px !important;
+      max-width: calc(100vw - 36px) !important;
+      gap: 8px !important; padding: 0; border: 0; border-radius: 0;
+      background: transparent; box-shadow: none; pointer-events: none;
+    }
+    .dock-heading { justify-content: flex-start; padding: 0; pointer-events: none; }
+    .dock-title {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip-path: inset(50%); white-space: nowrap; margin: -1px;
+    }
+    .dock-title::before { display: none; }
+    .top-panel .count-pill {
+      display: inline-flex; max-width: 100%; min-height: 27px; padding: 5px 11px;
+      background: rgba(255,255,255,.97); border-radius: 999px;
+      box-shadow: 0 2px 9px rgba(28,53,57,.13); border: 1px solid rgba(220,231,228,.95);
+      color: #395955; text-align: left; font-size: 11px; pointer-events: auto;
+    }
+    .top-panel .credit-text {
+      width: auto; padding-left: 4px; justify-self: start; text-align: left;
+      color: #596d67; text-shadow: 0 1px 3px #fff;
+    }
+    .search-combo {
+      height: 56px; border-radius: 999px; padding: 0;
+      background: rgba(255,255,255,.98); box-shadow: var(--ui-shadow);
+    }
+    .search-combo .search-card { border-radius: 999px; }
+    .search-combo:focus-within { box-shadow: 0 0 0 2px rgba(22,103,94,.18), var(--ui-shadow); }
+    .search-row { padding-left: 14px; }
+    .voice-search, .clear-search { border-radius: 50%; }
+    .voice-search { background: #e9f3ef; }
+    .search-combo .course-filter-card { border-radius: 999px; padding: 4px; }
+    .search-combo .course-filter-trigger {
+      border-radius: 999px; padding: 0 13px; background: var(--ui-accent);
+    }
+    .top-panel .map-actions {
+      display: flex; gap: 8px; width: auto; justify-self: start !important;
+      pointer-events: none;
+    }
+    .top-panel .map-action {
+      width: auto; min-height: 46px; gap: 7px; padding: 5px 13px 5px 6px;
+      border-radius: 999px; background: rgba(255,255,255,.97);
+      border: 1px solid rgba(220,231,228,.98);
+      box-shadow: 0 3px 11px rgba(28,53,57,.13); pointer-events: auto;
+    }
+    .top-panel .map-action .map-action-btn { width: 34px; height: 34px; flex-basis: 34px; }
+    .top-panel .map-action-shortcut .ashram-map-marker-pin { width: 30px; height: 30px; }
+    .top-panel .map-action-shortcut[data-active="true"] {
+      background: #e6f3eb; border-color: #6da698;
+    }
+    .city-suggestions, .course-filter-menu, .empty-results { border-radius: 23px; }
+    .city-suggestion, .course-filter-option { border-radius: 999px; }
+    .leaflet-popup-content-wrapper { border-radius: 23px; }
+    .popup a.btn, .ashram-course-action { border-radius: 999px; }
+    .popup .course-code { border-radius: 999px; }
+    .ashram-panel, .ashram-programme-popup .leaflet-popup-content-wrapper { border-radius: 23px; }
+    @media (max-width: 800px) {
+      .top-panel {
+        grid-template-areas: "actions" "search" "head" !important;
+        width: min(428px, calc(100vw - 24px)) !important;
+        max-width: calc(100vw - 24px) !important;
+        gap: 7px !important; padding: 0;
+      }
+      .top-panel .map-actions { justify-self: end !important; }
+      .top-panel .count-pill { min-height: 25px; }
+      .top-panel .map-action { min-height: 44px; padding: 4px 11px 4px 5px; }
+      .top-panel .map-action .map-action-btn { width: 33px; height: 33px; flex-basis: 33px; }
+      .search-combo { height: 54px; }
+      .search-row { padding-left: 10px; }
+      .search-combo .course-filter-trigger { padding: 0 8px; }
+    }
+    @media (max-width: 360px) {
+      .top-panel { width: calc(100vw - 16px) !important; max-width: calc(100vw - 16px) !important; }
+      .top-panel .map-action { padding-right: 9px; }
+      .search-combo .course-filter-trigger { padding: 0 6px; }
+    }
+    @media (max-height: 520px) and (orientation: landscape) {
+      .top-panel { grid-template-areas: "actions" "search" "head" !important; padding: 0; }
+      .top-panel .map-actions { justify-self: start !important; }
+    }
+
 </style>
   <!-- Google Analytics -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-B3FD80G096"></script>
