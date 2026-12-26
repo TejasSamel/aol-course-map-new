@@ -1,0 +1,70 @@
+name: Test VVMVP Live Feed
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install requests
+        run: pip install requests
+
+      - name: Test VVMVP extraction
+        run: |
+          python <<'PY'
+          import requests
+          import json
+          import re
+          from collections import Counter
+
+          url = "https://programs.vvmvp.org/ashrams/bangalore/"
+
+          response = requests.get(
+              url,
+              headers={"User-Agent": "Mozilla/5.0"},
+              timeout=60
+          )
+          response.raise_for_status()
+
+          print("HTTP status:", response.status_code)
+          print("Response size:", len(response.content))
+          print("Final URL:", response.url)
+
+          match = re.search(
+              r"(?:var\s+)?vvmvp_event_list\s*=\s*(\{)",
+              response.text
+          )
+
+          if not match:
+              raise SystemExit("VVMVP data not found")
+
+          data, _ = json.JSONDecoder().raw_decode(
+              response.text[match.start(1):]
+          )
+
+          events = data["events"]
+          ashrams = data["ashrams"]
+
+          events = list(events.values()) if isinstance(events, dict) else events
+          ashrams = list(ashrams.values()) if isinstance(ashrams, dict) else ashrams
+
+          names = {
+              str(a["id"]): a["ashram"]
+              for a in ashrams
+          }
+
+          counts = Counter(str(e["ashram_id"]) for e in events)
+
+          print("Total programmes:", len(events))
+          print("Total Ashrams:", len(ashrams))
+
+          for aid, count in counts.most_common():
+              print(f"{names.get(aid, 'Unknown'):40} {count:4}")
+          PY
