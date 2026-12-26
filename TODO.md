@@ -406,3 +406,8 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 - [ ] Confirm canonical Ashram names, dates, public visibility, status handling and registration destinations for all retained records.
 - [ ] Review Dharamshala Linktree, Siliguri Manonmani and Itanagar adapter results; keep Bengal and Amravati excluded.
 - [ ] Only after the source audit, plan the separate Ashram dataset merge into the final map pipeline. Do not merge during this validation stage.
+
+### VVMVP source audit items — 26 December 2026
+- [ ] Verify the generated registration destination for the six Kollam events with blank source link tokens: 5345, 4862, 5437, 5107, 4890, and 5020.
+- [ ] Recheck event 5442 at Diphu after the source owner corrects its inverted date range; until then it is skipped from valid map output.
+- [ ] Inspect Kollam ID 16/27 disambiguation in the live index status and confirm six ID 16 records are retained.
