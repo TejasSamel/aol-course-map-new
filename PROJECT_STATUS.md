@@ -606,3 +606,8 @@ Supersedes the earlier unresolved VVMVP/587-record notes. Only the optimization 
 - Only TejasSamel/aol-course-map-new optimization; original production, single combined JSON, regular fetch schedule, Mac 72-hour process and visible UI layout unchanged. Search changes 532c65f, 69416a8; test files added/updated; isolated search-regression GitHub Actions workflow a4c35ad.
 
 - Follow-up: 461 distinctive full Ashram titles (four or more normalized words, excluding general indexed aliases) tested automatically. Fixed exact title recognition including Rishikesh Special Winter Fiesta Youth AMP (event 4562); all 13 regression tests pass. Commits 0fd7860 and fcff5cf. Final deduplicated deployment showed 5,683 programmes; the six targeted browser searches were repeated successfully after deduplication. Initial GitHub regression workflow run 51932878074 succeeded. Combined JSON remained byte-identical.
+
+
+### 26 Dec 2026 — Nationwide geographical audit
+Screened all 5,780 regular source records (5,773 public) and 553 Ashram programmes. The public combined total remains 6,326. 58 regular courses had independently corroborated severe/location discrepancies and were corrected, with evidence in location_audit_verified.json. Includes 0HL21645 (Sonarpur, West Bengal; conflicting Musiri address text retained) and IP23798 (Dahisar East, Mumbai). No Ashram coordinate changes. The initial 396 >50 km PIN-reference discrepancies reduced to 339; 35 possible wrong-state, 179 missing PIN reference, 6 invalid coordinates remain diagnostic, not verified errors. PIN centroid quality and historical state boundary limitations prevent blanket relocation.
+

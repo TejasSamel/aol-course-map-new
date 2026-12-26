@@ -3155,3 +3155,9 @@
 - Only TejasSamel/aol-course-map-new optimization; original production, single combined JSON, regular fetch schedule, Mac 72-hour process and visible UI layout unchanged. Search changes 532c65f, 69416a8; test files added/updated; isolated search-regression GitHub Actions workflow a4c35ad.
 
 - Follow-up: 461 distinctive full Ashram titles (four or more normalized words, excluding general indexed aliases) tested automatically. Fixed exact title recognition including Rishikesh Special Winter Fiesta Youth AMP (event 4562); all 13 regression tests pass. Commits 0fd7860 and fcff5cf. Final deduplicated deployment showed 5,683 programmes; the six targeted browser searches were repeated successfully after deduplication. Initial GitHub regression workflow run 51932878074 succeeded. Combined JSON remained byte-identical.
+
+
+### 26 Dec 2026 — Verified course coordinate corrections
+- Added 58 manual corrections, preserving previous CSV rows. Applied them when building the unified feed, including push-only updates; exact verified full address + PIN matches can correct recurring courses with new IDs only when >15 km away. Explicit manual overrides take precedence; conflicting addresses are excluded from venue reuse.
+- Added automated nationwide geography diagnostics and five regression tests. No changes to UI/search, regular schedule, Mac Ashram refresh or unified JSON architecture.
+

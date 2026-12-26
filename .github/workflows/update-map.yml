@@ -8,6 +8,10 @@ on:
       - 'ashram_programs.json'
       - 'ashrams.json'
       - 'build_combined_map_data.py'
+      - 'manual_location_fixes.csv'
+      - 'location_audit_verified.json'
+      - 'validate_geography.py'
+      - 'tests/test_geography.py'
       - '.github/workflows/update-map.yml'
       - 'website/courses_for_map_final.json'
   schedule:
@@ -115,7 +119,9 @@ jobs:
               cp "$RUNNER_TEMP/regular-map-data.json" website/courses_for_map_final.json
             fi
 
+            python -m unittest discover -s tests -p 'test_geography.py'
             python build_combined_map_data.py
+            python validate_geography.py
             git add website/courses_for_map_final.json website/course_map_data.json
             if git diff --cached --quiet; then
               echo "No data changes to publish."

@@ -8,6 +8,7 @@ from datetime import datetime
 from urllib.parse import urlparse, parse_qs
 from zoneinfo import ZoneInfo
 from pathlib import Path
+from validate_geography import apply_manual_locations, manual_locations, verified_venues
 
 REGULAR = Path("website/courses_for_map_final.json")
 ASHRAM = Path("ashram_programs.json")
@@ -191,7 +192,16 @@ def combine(regular, ashram, registry, today=None):
 
 
 def main():
-    data, counts = combine(read_json(REGULAR), read_json(ASHRAM), read_json(REGISTRY))
+    regular = read_json(REGULAR)
+    corrected = apply_manual_locations(regular, manual_locations(), verified_venues())
+    data, counts = combine(regular, read_json(ASHRAM), read_json(REGISTRY))
+    if corrected:
+        temporary_regular = REGULAR.with_suffix(".json.tmp")
+        with temporary_regular.open("w", encoding="utf-8", newline="\n") as file:
+            json.dump(regular, file, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+            file.write("\n")
+        temporary_regular.replace(REGULAR)
+    print(f"Manual coordinates updated in regular snapshot: {corrected}")
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     temporary = OUTPUT.with_suffix(".json.tmp")
     with temporary.open("w", encoding="utf-8", newline="\n") as file:
