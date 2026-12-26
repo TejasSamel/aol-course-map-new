@@ -84,3 +84,11 @@ test('Exact duplicate VVMVP events prefer the Ashram record; unrelated batches r
  const ashramKeys=new Set(eligible.filter(c=>c.is_ashram_programme).map(key).filter(Boolean));
  assert.ok(eligible.filter(c=>!c.is_ashram_programme).every(c=>!ashramKeys.has(key(c))));
 });
+test('Distinctive full Ashram titles are searchable without treating title words as locations',()=>{
+ const normalize=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const titles=new Set(eligible.filter(c=>c.is_ashram_programme).map(c=>c.title).filter(t=>normalize(t).split(' ').length>=4&&!a.knownCourseSearchTerms.some(item=>item.term===normalize(t))));
+ for(const title of titles){
+  const found=ids(title);
+  for(const c of eligible.filter(c=>c.is_ashram_programme&&normalize(c.title)===normalize(title))) assert.ok(found.has(c),title);
+ }
+});
