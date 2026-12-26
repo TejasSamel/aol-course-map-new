@@ -451,3 +451,9 @@ Tasks are grouped by priority. Update checkboxes as work is completed and keep t
 ### Special Ashram programme search — 26 December 2026
 - [x] Trace Experiential Wisdom to raw and combined feed, diagnose frontend and fix generalized source-type/search visibility. Audit 45 unclassified Ashram title rows; verify real source data and add three regression tests.
 - [ ] Include special programme, teacher/date searches and focused filters in next broader mobile/warm-cache deployment regression. Retain existing pending scheduling and Mac unattended verification tasks.
+
+
+### Comprehensive search QA — 26 December 2026 (optimization)
+- [x] Inventory audit of every indexed teacher, city, populated campus, classified category and indexed special/alias term; fix verified search defects and exact cross-feed duplicates. Added 12 passing automated tests and separate optimization search CI.
+- [ ] Review the five Pune source-label/coordinate discrepancies separately if the user wants to change the existing 25 km city policy; do not silently expand Pune.
+- [ ] On-device real microphone recognition, mobile viewport and warm-cache verification; cloud tests cover normalization strings and search logic, not speech engines. Existing Mac unattended checks and pending source-specific integrations remain unchanged.
