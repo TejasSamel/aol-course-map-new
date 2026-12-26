@@ -2,6 +2,14 @@ name: Update AOL Course Map
 
 on:
   workflow_dispatch:
+  push:
+    branches: [optimization]
+    paths:
+      - 'ashram_programs.json'
+      - 'ashrams.json'
+      - 'build_combined_map_data.py'
+      - '.github/workflows/update-map.yml'
+      - 'website/courses_for_map_final.json'
   schedule:
     # Daily at 8:00 AM India time (02:30 UTC)
     - cron: "30 2 * * *"
@@ -16,6 +24,7 @@ permissions:
 
 jobs:
   update-map:
+    if: github.ref_name == 'optimization'
     runs-on: ubuntu-latest
 
     steps:
@@ -32,23 +41,29 @@ jobs:
           python-version: "3.11"
 
       - name: Install Python dependencies
+        if: github.event_name != 'push'
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
       - name: Fetch all in-person program types across India
+        if: github.event_name != 'push'
         run: python fetch_all_india_hp.py
 
       - name: Prepare map data
+        if: github.event_name != 'push'
         run: python prepare_map_ready_courses.py
 
       - name: Apply manual location fixes
+        if: github.event_name != 'push'
         run: python merge_manual_locations.py
 
       - name: Build minimized public map data
+        if: github.event_name != 'push'
         run: python build_public_map_data.py
 
       - name: Get course count
+        if: github.event_name != 'push'
         id: course_count
         shell: bash
         run: |
@@ -58,20 +73,42 @@ jobs:
           echo "updated_at=$UPDATED_AT" >> "$GITHUB_OUTPUT"
           echo "Prepared $COUNT courses at $UPDATED_AT"
 
-      - name: Commit and publish refreshed data
+      - name: Build and publish a single current map feed
         shell: bash
         run: |
+          set -euo pipefail
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add website/courses_for_map_final.json
 
-          if git diff --cached --quiet; then
-            echo "No data changes to publish."
-            exit 0
+          # On a regular refresh, retain the newly generated input across
+          # checkout retries. On a Mac push, reuse the latest regular snapshot.
+          if [ "$GITHUB_EVENT_NAME" != "push" ]; then
+            cp website/courses_for_map_final.json "$RUNNER_TEMP/regular-map-data.json"
           fi
 
-          git commit -m "Auto update map data"
+          # A Mac push can arrive while the regular fetch is running. Always
+          # rebuild from the newest committed Ashram + registry inputs and
+          # publish both snapshots together, without force-pushing.
+          for attempt in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git reset --hard FETCH_HEAD
+            if [ "$GITHUB_EVENT_NAME" != "push" ]; then
+              cp "$RUNNER_TEMP/regular-map-data.json" website/courses_for_map_final.json
+            fi
 
-          # Incorporate any UI or documentation commits made while data was being fetched.
-          git pull --rebase origin "$GITHUB_REF_NAME"
-          git push origin "HEAD:$GITHUB_REF_NAME"
+            python build_combined_map_data.py
+            git add website/courses_for_map_final.json website/course_map_data.json
+            if git diff --cached --quiet; then
+              echo "No data changes to publish."
+              exit 0
+            fi
+
+            git commit -m "Publish combined course map data"
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            echo "Publication raced with another update; rebuilding from latest branch."
+            sleep 3
+          done
+          echo "Unable to publish after three attempts."
+          exit 1
