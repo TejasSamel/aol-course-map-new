@@ -39,7 +39,7 @@
     "city": "Vadodara",
     "latitude": 22.490658366195095,
     "longitude": 73.08575542842199,
-    "programs_url": "https://register.vvmvp.org/ekam/index.php/public/campus/index/0102"
+    "programs_url": "https://programs.vvmvp.org/ashrams/vasad/"
   },
   {
     "name": "Kailash Ashram",
@@ -146,7 +146,8 @@
     "longitude": 87.1722037,
     "programs_url": "https://www.facebook.com/srisribengalashram.kajora",
     "address": "Plot No. 7789 bearing No. 3401, Andal, Rajhat, Paschim Bardhaman, West Bengal, India, 713321",
-    "location_verified_from": "Art of Living registration event 1045943"
+    "location_verified_from": "Art of Living registration event 1045943",
+    "active_for_index": false
   },
   {
     "name": "Siliguri Ashram",
@@ -181,6 +182,7 @@
     "city": "Amravati",
     "latitude": 20.8524481,
     "longitude": 77.811942,
-    "programs_url": "https://register.vvmvp.org/ekam/index.php/public/campus/index/0128"
+    "programs_url": "https://register.vvmvp.org/ekam/index.php/public/campus/index/0128",
+    "active_for_index": false
   }
 ]
